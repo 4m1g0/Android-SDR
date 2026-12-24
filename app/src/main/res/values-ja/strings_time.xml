@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live">ライブ</string>
+    <string name="go_live">⏭ ライブ</string>
+    <string name="keep">保存</string>
+    <string name="past_hint">バーをドラッグすると過去に戻れます</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rewind">Máquina del tiempo</string>
+    <string name="rewind_hint">Máquina del tiempo: arrastra la barra, o la cascada hacia arriba, para volver a oír lo que ha pasado</string>
+    <string name="rewind_idle">Máquina del tiempo: con la radio en marcha podrás volver a oír los últimos %1$d min</string>
+    <string name="rewind_live">⏱ Máquina del tiempo: %1$s guardado</string>
+    <string name="rewind_past">⏱ Oyendo lo recibido hace %1$s</string>
+    <string name="rewind_last_minute">Último minuto</string>
+    <string name="rewind_size">Guarda toda la banda. Ocupa hasta %1$s, solo mientras la radio está en marcha. Al cambiar el tiempo se empieza de nuevo.</string>
+    <string name="rewind_minutes">Minutos (1–%1$d)</string>
+    <string name="rewind_no_space">Máquina del tiempo: falta espacio libre, necesita %1$s y 1 GB más. Elige menos minutos en Ajustes.</string>
+    <string name="rewind_failed">Máquina del tiempo: ha fallado el almacenamiento y no se guarda el pasado.</string>
+    <string name="rewind_loop">🔁 Repetir desde aquí</string>
+    <string name="rewind_loop_to">🔁 …hasta aquí</string>
+    <string name="rewind_loop_end">🔁 No repetir</string>
+    <string name="rewind_save">Guardar</string>
+    <string name="rewind_saving">Guardando: %1$d %%</string>
+    <string name="rewind_saved">Guardado en %1$s</string>
+    <string name="rewind_not_saved">No se ha guardado</string>
+    <string name="rewind_the_loop">Lo que se repite</string>
+    <string name="rewind_from_here">Desde aquí hasta ahora</string>
+    <string name="rewind_to_here">Hasta aquí</string>
+    <string name="rewind_all">Todo</string>
+    <string name="rewind_audio">Audio (WAV)</string>
+    <string name="rewind_iq">Banda completa (IQ)</string>
+    <string name="rewind_audio_info">Como suena con la emisora, el modo y el silenciador de ahora. Va a la carpeta Music.</string>
+    <string name="rewind_iq_info">Muestras sin procesar (cu8) para otros programas de SDR. Va a la carpeta Download.</string>
+</resources>

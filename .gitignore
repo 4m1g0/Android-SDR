@@ -1,0 +1,8 @@
+.gradle/
+.kotlin/
+.cxx/
+build/
+local.properties
+*.apk
+*.cu8
+.idea/

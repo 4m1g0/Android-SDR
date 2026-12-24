@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="native_map">
+        <item>Under way using engine|Navegando a motor</item>
+        <item>At anchor|Fondeado</item>
+        <item>Not under command|Sin gobierno</item>
+        <item>Restricted manoeuvrability|Maniobra restringida</item>
+        <item>Constrained by her draught|Limitado por su calado</item>
+        <item>Moored|Amarrado</item>
+        <item>Aground|Varado</item>
+        <item>Engaged in fishing|Pescando</item>
+        <item>Under way sailing|Navegando a vela</item>
+        <item>Reserved (HSC)|Reservado (HSC)</item>
+        <item>Reserved (WIG)|Reservado (WIG)</item>
+        <item>Towing astern|Remolcando por popa</item>
+        <item>Pushing ahead / towing alongside|Empujando o abarloado</item>
+        <item>Reserved|Reservado</item>
+        <item>AIS-SART active|AIS-SART activo</item>
+        <item>Fishing|Pesquero</item>
+        <item>Towing|Remolque</item>
+        <item>Towing (large)|Remolque grande</item>
+        <item>Dredging|Draga</item>
+        <item>Diving|Buceo</item>
+        <item>Military|Militar</item>
+        <item>Sailing|Velero</item>
+        <item>Pleasure craft|Recreo</item>
+        <item>Pilot vessel|Práctico</item>
+        <item>Search and rescue|Búsqueda y rescate</item>
+        <item>Tug|Remolcador</item>
+        <item>Port tender|Servicio de puerto</item>
+        <item>Anti-pollution|Anticontaminación</item>
+        <item>Law enforcement|Policía o aduanas</item>
+        <item>Local vessel|Barco local</item>
+        <item>Medical transport|Transporte médico</item>
+        <item>Non-combatant|No combatiente</item>
+        <item>Wing in ground|Ekranoplano</item>
+        <item>High-speed craft|Alta velocidad</item>
+        <item>Passenger|Pasajeros</item>
+        <item>Cargo|Carguero</item>
+        <item>Tanker|Petrolero o cisterna</item>
+        <item>Other|Otro</item>
+        <item>Type #|Tipo #</item>
+        <item>*, hazardous A|*, carga peligrosa A</item>
+        <item>*, hazardous B|*, carga peligrosa B</item>
+        <item>*, hazardous C|*, carga peligrosa C</item>
+        <item>*, hazardous D|*, carga peligrosa D</item>
+        <item>Aid to navigation|Ayuda a la navegación</item>
+        <item>Reference point|Punto de referencia</item>
+        <item>Fixed structure off shore|Estructura fija en el mar</item>
+        <item>Emergency wreck marking buoy|Boya de naufragio</item>
+        <item>Light, without sectors|Luz sin sectores</item>
+        <item>Light, with sectors|Luz con sectores</item>
+        <item>Leading light front|Luz de enfilación anterior</item>
+        <item>Leading light rear|Luz de enfilación posterior</item>
+        <item>Beacon, cardinal *|Baliza cardinal *</item>
+        <item>Beacon, port hand|Baliza de babor</item>
+        <item>Beacon, starboard hand|Baliza de estribor</item>
+        <item>Beacon, preferred channel port hand|Baliza de canal principal, babor</item>
+        <item>Beacon, preferred channel starboard hand|Baliza de canal principal, estribor</item>
+        <item>Beacon, isolated danger|Baliza de peligro aislado</item>
+        <item>Beacon, safe water|Baliza de aguas navegables</item>
+        <item>Beacon, special mark|Baliza especial</item>
+        <item>Cardinal mark *|Marca cardinal *</item>
+        <item>Port hand mark|Marca de babor</item>
+        <item>Starboard hand mark|Marca de estribor</item>
+        <item>Preferred channel port hand|Canal principal, babor</item>
+        <item>Preferred channel starboard hand|Canal principal, estribor</item>
+        <item>Isolated danger|Peligro aislado</item>
+        <item>Safe water|Aguas navegables</item>
+        <item>Special mark|Marca especial</item>
+        <item>Light vessel / LANBY / rig|Buque faro o plataforma</item>
+        <item>* (overlay)|* (con marca)</item>
+        <item>Police|Policía</item>
+        <item>Digipeater|Repetidor</item>
+        <item>Phone|Teléfono</item>
+        <item>DX cluster|Clúster DX</item>
+        <item>HF gateway|Pasarela HF</item>
+        <item>Gateway|Pasarela</item>
+        <item>Small aircraft|Avioneta</item>
+        <item>Large aircraft|Avión grande</item>
+        <item>Aircraft|Avión</item>
+        <item>Mobile satellite station|Estación móvil por satélite</item>
+        <item>Wheelchair|Silla de ruedas</item>
+        <item>Snowmobile|Moto de nieve</item>
+        <item>Red Cross|Cruz Roja</item>
+        <item>House (QTH)|Casa (QTH)</item>
+        <item>House (HF)|Casa (HF)</item>
+        <item>Red dot|Punto rojo</item>
+        <item>Fire|Incendio</item>
+        <item>Campground|Campamento</item>
+        <item>Motorcycle|Moto</item>
+        <item>Railroad engine|Locomotora</item>
+        <item>Car|Coche</item>
+        <item>File server|Servidor de archivos</item>
+        <item>Hurricane|Huracán</item>
+        <item>Aid station|Puesto de socorro</item>
+        <item>Canoe|Canoa</item>
+        <item>Farm vehicle|Vehículo agrícola</item>
+        <item>Grid square|Cuadrícula</item>
+        <item>School|Escuela</item>
+        <item>NTS station|Estación NTS</item>
+        <item>Balloon|Globo</item>
+        <item>Recreational vehicle|Autocaravana</item>
+        <item>Space shuttle|Transbordador espacial</item>
+        <item>Bus|Autobús</item>
+        <item>Weather service|Servicio meteorológico</item>
+        <item>Weather station|Estación meteorológica</item>
+        <item>Helicopter|Helicóptero</item>
+        <item>Yacht|Yate</item>
+        <item>Person|Persona</item>
+        <item>DF triangle|Triángulo de radiogoniometría</item>
+        <item>Post office|Correos</item>
+        <item>Dish antenna|Antena parabólica</item>
+        <item>Ambulance|Ambulancia</item>
+        <item>Bicycle|Bicicleta</item>
+        <item>Incident command post|Puesto de mando</item>
+        <item>Fire department|Bomberos</item>
+        <item>Horse|Caballo</item>
+        <item>Fire truck|Camión de bomberos</item>
+        <item>Glider|Planeador</item>
+        <item>Truck|Camión</item>
+        <item>Laptop|Portátil</item>
+        <item>Mic-E repeater|Repetidor Mic-E</item>
+        <item>Node|Nodo</item>
+        <item>Antenna|Antena</item>
+        <item>Ship|Barco</item>
+        <item>Boat|Barca</item>
+        <item>Truck stop|Área de camiones</item>
+        <item>Truck (# wheeler)|Camión (# ruedas)</item>
+        <item>Van|Furgoneta</item>
+        <item>Water station|Puesto de agua</item>
+        <item>Yagi at QTH|Yagi en casa</item>
+        <item>Shelter|Refugio</item>
+        <item>Numbered circle #|Círculo #</item>
+        <item>Circle|Círculo</item>
+        <item>Crash site|Lugar de accidente</item>
+        <item>Box|Caja</item>
+        <item>SUV|Todoterreno</item>
+        <item>Ham store|Tienda de radio</item>
+        <item>Restrooms|Aseos</item>
+        <item>Information|Información</item>
+        <item>Bank|Banco</item>
+        <item>Power plant|Central eléctrica</item>
+        <item>Cloud|Nube</item>
+        <item>Cloudy|Nublado</item>
+        <item>Snow|Nieve</item>
+        <item>Church|Iglesia</item>
+        <item>Waypoint|Punto de ruta</item>
+        <item>Hail|Granizo</item>
+        <item>Park|Parque</item>
+        <item>Advisory|Aviso</item>
+        <item>Info kiosk|Punto de información</item>
+        <item>Emergency|Emergencia</item>
+        <item>Priority|Prioridad</item>
+        <item>Special|Especial</item>
+        <item>Committed|Comprometido</item>
+        <item>Returning|De vuelta</item>
+        <item>In Service|En servicio</item>
+        <item>En Route|En camino</item>
+        <item>Off Duty|Fuera de servicio</item>
+        <item>Blowing snow|Ventisca</item>
+        <item>Coast Guard|Guardacostas</item>
+        <item>Drizzle|Llovizna</item>
+        <item>Smoke|Humo</item>
+        <item>Freezing rain|Lluvia helada</item>
+        <item>Snow shower|Chubasco de nieve</item>
+        <item>Haze|Calima</item>
+        <item>Rain shower|Chubasco</item>
+        <item>Lightning|Rayos</item>
+        <item>Lighthouse|Faro</item>
+        <item>Navigation buoy|Boya</item>
+        <item>Rocket|Cohete</item>
+        <item>Parking|Aparcamiento</item>
+        <item>Earthquake|Terremoto</item>
+        <item>Restaurant|Restaurante</item>
+        <item>Satellite|Satélite</item>
+        <item>Thunderstorm|Tormenta</item>
+        <item>Sunny|Soleado</item>
+        <item>Pharmacy|Farmacia</item>
+        <item>Yacht club|Club náutico</item>
+    </string-array>
+</resources>

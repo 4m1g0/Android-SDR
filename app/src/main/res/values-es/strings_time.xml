@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live">En directo</string>
+    <string name="go_live">⏭ Directo</string>
+    <string name="keep">guardar</string>
+    <string name="past_hint">Arrastra la barra para volver atrás en el tiempo</string>
+</resources>

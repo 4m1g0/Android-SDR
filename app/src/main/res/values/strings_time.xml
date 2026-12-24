@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live">Live</string>
+    <string name="go_live">⏭ Live</string>
+    <string name="keep">keep</string>
+    <string name="past_hint">Drag the bar to go back in time</string>
+</resources>

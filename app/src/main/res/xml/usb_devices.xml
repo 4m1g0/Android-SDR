@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <usb-device vendor-id="3034" product-id="10290" /> <!-- 0bda:2832 -->
+    <usb-device vendor-id="3034" product-id="10296" /> <!-- 0bda:2838 -->
+    <usb-device vendor-id="7504" product-id="24713" /> <!-- 1d50:6089 HackRF One and Pro -->
+    <usb-device vendor-id="7504" product-id="24651" /> <!-- 1d50:604b Jawbreaker -->
+    <usb-device vendor-id="7504" product-id="52245" /> <!-- 1d50:cc15 rad1o -->
+</resources>

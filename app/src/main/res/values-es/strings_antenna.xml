@@ -1,0 +1,598 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ant_about">Sobre estos números</string>
+    <string name="ant_about_estimate">Estimación con fórmulas, no simulada: tómala como punto de partida y mide el resultado.</string>
+    <string name="ant_about_simulated">Calculado con el método de los momentos para hilos finos (%1$d segmentos; balance de potencia %2$s %%), %3$s. El suelo real, el mástil, el coaxial y los objetos cercanos cambian la impedancia y, sobre todo, el diagrama de elevación. Las longitudes suelen acertar con un error del 1–2 %%: corta largo y ajusta con un analizador.</string>
+    <string name="ant_add">Añadir antena</string>
+    <string name="ant_after_match">adaptada, de %1$s Ω a %2$d Ω</string>
+    <string name="ant_against">Comparadas con %1$s</string>
+    <string name="ant_against_reference">Ganancia, con %1$s como referencia</string>
+    <string name="ant_all_around">en todas</string>
+    <string name="ant_amp_gain">Ganancia del amplificador</string>
+    <string name="ant_amp_noise">Figura de ruido del amplificador</string>
+    <string name="ant_amplifier">amplificador %1$s dB</string>
+    <string name="ant_ask_again_turn">Vuelve a apuntar el frente al transmisor, como en la primera posición</string>
+    <string name="ant_ask_again_walk">Vuelve con el transmisor al frente de la antena</string>
+    <string name="ant_ask_front_turn">Apunta el frente de la antena al transmisor</string>
+    <string name="ant_ask_front_walk">Pon el transmisor frente a la antena</string>
+    <string name="ant_ask_turn">Gira la antena hasta %1$s</string>
+    <string name="ant_ask_walk">Lleva el transmisor a %1$s</string>
+    <string name="ant_at_antenna">Señal en la antena</string>
+    <string name="ant_at_feed">en el punto de alimentación</string>
+    <string name="ant_auto_gain">La ganancia automática estropea la comparación: elige una ganancia fija.</string>
+    <string name="ant_average">media</string>
+    <string name="ant_axial">relación axial %1$s dB</string>
+    <string name="ant_azimuth">Diagrama de acimut</string>
+    <string name="ant_azimuth_at">acimut %1$s°</string>
+    <string name="ant_azimuth_note">A %1$s° de elevación, visto desde arriba</string>
+    <string name="ant_bad_file">No es un catálogo de antenas válido, o tiene demasiadas. No se ha cambiado nada.</string>
+    <string name="ant_bad_range">El rango debe ir de una frecuencia menor a una mayor.</string>
+    <string name="ant_band">Banda</string>
+    <string name="ant_beam">Haz (−3 dB)</string>
+    <string name="ant_beam_wide">haz de %1$s°</string>
+    <string name="ant_behind">, por detrás</string>
+    <string name="ant_below">Por debajo del ruido: de esta posición solo se guarda un límite superior.</string>
+    <string name="ant_below_40">menos de −40</string>
+    <string name="ant_beyond">%1$s km queda más allá del horizonte radioeléctrico con estas alturas: espera una señal mucho más débil que la indicada, o ninguna.</string>
+    <string name="ant_breakpoint">Punto de ruptura</string>
+    <string name="ant_bursts">mensajes cortos (LoRa, 433 MHz…)</string>
+    <string name="ant_by_itself">Seguir solo con la posición siguiente</string>
+    <string name="ant_cable">Cable</string>
+    <string name="ant_cable_length">Longitud del cable</string>
+    <string name="ant_cable_loss">Pérdida del cable</string>
+    <string name="ant_cables">Cables</string>
+    <string name="ant_cables_note">Pérdida en dB por 100 m, cable nuevo, 50 Ω salvo indicación</string>
+    <string name="ant_calculate_loss">Calcular la pérdida del cable</string>
+    <string name="ant_check_field">Revisa este valor: %1$s</string>
+    <string name="ant_choose">elige…</string>
+    <string name="ant_clipped">Saturado: este nivel es menor que el real. Baja la ganancia en una prueba nueva o aleja el transmisor.</string>
+    <string name="ant_connectors">Conectores</string>
+    <string name="ant_continue">Continuar</string>
+    <string name="ant_continuous">continua (portadora, FM…)</string>
+    <string name="ant_copy">Copiar</string>
+    <string name="ant_cover">Ganancia según la elevación</string>
+    <string name="ant_cover_note">En dBi, alrededor de todo el acimut</string>
+    <string name="ant_damaged">No se ha podido leer un archivo de antenas o de pruebas; se ha guardado una copia.</string>
+    <string name="ant_defaults">Por defecto</string>
+    <string name="ant_delete">Borrar</string>
+    <string name="ant_delete_one">¿Borrar «%1$s»?</string>
+    <string name="ant_delete_run">¿Borrar las medidas de «%1$s»?</string>
+    <string name="ant_delete_test">¿Borrar la prueba «%1$s» y sus medidas?</string>
+    <string name="ant_delivered">Llega al receptor</string>
+    <string name="ant_delivered_note">de la potencia de la señal, sin amplificador</string>
+    <string name="ant_dimensions">Medidas</string>
+    <string name="ant_distance">Distancia</string>
+    <string name="ant_done">Terminada.</string>
+    <string name="ant_done_first">Ahora pon otra antena en el mismo sitio para compararla.</string>
+    <string name="ant_drawing">Dibujo</string>
+    <string name="ant_edit">Editar</string>
+    <string name="ant_edit_title">Editar antena</string>
+    <string name="ant_eff_note">pérdidas del metal y de la línea</string>
+    <string name="ant_efficiency">Eficiencia</string>
+    <string name="ant_elevation">Diagrama de elevación</string>
+    <string name="ant_elevation_at">elevación %1$s°</string>
+    <string name="ant_elevation_note">Corte vertical en el acimut %1$s°</string>
+    <string name="ant_elevation_short">Elevación</string>
+    <string name="ant_empty">Aún no hay antenas. Añade las que tengas o guarda una desde el diseñador.</string>
+    <string name="ant_every">%1$s: cada %2$s°</string>
+    <string name="ant_export">Exportar</string>
+    <string name="ant_exported">Catálogo guardado</string>
+    <string name="ant_extrapolated">Extrapolado por encima de 250 MHz.</string>
+    <string name="ant_fair">~ Regular para %1$s</string>
+    <string name="ant_feed_z">Impedancia de alimentación</string>
+    <string name="ant_feed_z_note">Resuena donde la reactancia es cero</string>
+    <string name="ant_final_check">comprobación final</string>
+    <string name="ant_first_antenna">Primera antena</string>
+    <string name="ant_floor">Suelo de ruido</string>
+    <string name="ant_free_loss">Pérdida en espacio libre</string>
+    <string name="ant_free_space">en espacio libre</string>
+    <string name="ant_free_space_db">espacio libre %1$s dB</string>
+    <string name="ant_from">Desde</string>
+    <string name="ant_from_front">a %1$s° del frente</string>
+    <string name="ant_from_mine">De mis antenas</string>
+    <string name="ant_front_back">Delante / detrás</string>
+    <string name="ant_full">El catálogo está lleno (100 antenas).</string>
+    <string name="ant_gain">Ganancia</string>
+    <string name="ant_gain_at">hacia %1$s° de elevación</string>
+    <string name="ant_gain_fixed">Fija, como la frecuencia: cambiarla estropearía la comparación.</string>
+    <string name="ant_gain_hint">Antes de empezar, con tu mejor antena apuntando al transmisor.</string>
+    <string name="ant_go_on">Seguir</string>
+    <string name="ant_good">✓ Buena para %1$s</string>
+    <string name="ant_highest">máxima</string>
+    <string name="ant_hollow">bajo el ruido: ese nivel o menos</string>
+    <string name="ant_horizon">Horizonte radio</string>
+    <string name="ant_horizon_note">tierra lisa, sin obstáculos</string>
+    <string name="ant_how">Mide el diagrama y la ganancia de antenas reales</string>
+    <string name="ant_how_1">Al aire libre y sin obstáculos. Deja un transmisor pequeño en un lugar fijo: un nodo LoRa, un generador de portadora, un walkie en un canal legal.</string>
+    <string name="ant_how_2">Primera antena: una conocida, como un dipolo (2,15 dBi). Es la referencia que pasa las demás a dBi. Sin ella sabrás igualmente cuál es mejor y por cuánto.</string>
+    <string name="ant_how_3">El teléfono pide una posición tras otra; tú giras la antena y pulsas un botón, o dejas que siga solo.</string>
+    <string name="ant_how_4">Siguiente antena, con todo lo demás igual: lugar, altura, cable, ganancia y transmisor.</string>
+    <string name="ant_how_note">No mide la adaptación (ROE): un receptor solo no puede.</string>
+    <string name="ant_i_turn">Giro la antena</string>
+    <string name="ant_i_walk">Doy la vuelta con el transmisor</string>
+    <string name="ant_impedance">Impedancia</string>
+    <string name="ant_import">Importar…</string>
+    <string name="ant_imported">Antenas importadas: %1$d</string>
+    <string name="ant_in_seconds">%1$d s… (cancelar)</string>
+    <string name="ant_keep_gain">Guardar ganancia</string>
+    <string name="ant_known">conocida, %1$s dBi</string>
+    <string name="ant_known_gain">Conozco su ganancia: usarla como referencia</string>
+    <string name="ant_least">Al menos %1$s m a esta frecuencia (10 longitudes de onda), más con antenas grandes.</string>
+    <string name="ant_limits">%1$s – %2$s %3$s</string>
+    <string name="ant_locked">Ya hay medidas, así que lo que las haría incomparables no se puede cambiar.</string>
+    <string name="ant_lowest">mínima</string>
+    <string name="ant_margin">Margen</string>
+    <string name="ant_mark">objetivo</string>
+    <string name="ant_matching">Adaptación</string>
+    <string name="ant_measuring">Midiendo… (cancelar)</string>
+    <string name="ant_mine">Mis antenas</string>
+    <string name="ant_mismatch">pérdida por desadaptación %1$s dB</string>
+    <string name="ant_moves">Qué se mueve</string>
+    <string name="ant_n_positions">posiciones: %1$d</string>
+    <string name="ant_new">Antena nueva</string>
+    <string name="ant_new_test">Prueba nueva</string>
+    <string name="ant_next_antenna">Siguiente antena</string>
+    <string name="ant_no_curve">Sin curva: para este tipo solo hay una regla práctica (ROE menor de 2–2,5 en su rango).</string>
+    <string name="ant_no_level">No hay nivel con el que trabajar: pon en marcha el receptor, con ganancia fija.</string>
+    <string name="ant_no_receiver">Conecta el receptor y ponlo en marcha para medir.</string>
+    <string name="ant_no_runs">aún sin antenas</string>
+    <string name="ant_no_signal">sin señal</string>
+    <string name="ant_noise_note">El suelo de ruido se refiere a los terminales de la antena en %1$s kHz. Ruido externo: %2$s K (%3$s, mediana de ITU-R P.372); una interferencia local puede ser mucho más fuerte.</string>
+    <string name="ant_none_saved">aún no hay ninguna</string>
+    <string name="ant_not_listed">no está en la lista</string>
+    <string name="ant_not_resonant">no resonante</string>
+    <string name="ant_not_same">El receptor no admite la frecuencia y la ganancia de esta prueba.</string>
+    <string name="ant_notes">Notas de construcción</string>
+    <string name="ant_only_gain">1: solo comparar ganancias</string>
+    <string name="ant_open">Abrir</string>
+    <string name="ant_open_design">Abrir diseño</string>
+    <string name="ant_opposite">contraria</string>
+    <string name="ant_or_wider">, o más ancho</string>
+    <string name="ant_other">otra frecuencia</string>
+    <string name="ant_over_ground">sobre un suelo perfecto</string>
+    <string name="ant_over_noise">%1$s dB sobre el ruido</string>
+    <string name="ant_overloaded">Saturado: baja la ganancia o aleja el transmisor.</string>
+    <string name="ant_own_noise">Perdido por ruido propio</string>
+    <string name="ant_own_notes">Notas</string>
+    <string name="ant_own_scale">Cada una a su máximo</string>
+    <string name="ant_parameters">Parámetros</string>
+    <string name="ant_path">Trayecto</string>
+    <string name="ant_path_loss">Pérdida de trayecto</string>
+    <string name="ant_path_note">Más allá del punto de ruptura, la reflexión en el suelo hace crecer la pérdida con la cuarta potencia de la distancia. No se incluyen edificios, montes ni árboles. A la otra estación se le supone una antena de 0 dBi.</string>
+    <string name="ant_pattern_above">Diagrama, visto desde arriba</string>
+    <string name="ant_plan">Plano</string>
+    <string name="ant_points_done">%1$d de %2$d posiciones</string>
+    <string name="ant_polarisation">Polarización</string>
+    <string name="ant_poor">✕ Mala para %1$s</string>
+    <string name="ant_position_of">posición %1$d de %2$d</string>
+    <string name="ant_positions">Posiciones</string>
+    <string name="ant_reactance">reactancia</string>
+    <string name="ant_receiver">Receptor y amplificador</string>
+    <string name="ant_reference">referencia, %1$s dBi</string>
+    <string name="ant_reference_dipole">Dipolo de referencia</string>
+    <string name="ant_reference_help">Dipolo de media onda 2,15 dBi; cuarto de onda sobre un buen plano de tierra, unos 2 a 5 dBi. Sujeta todas las antenas con la misma polarización que el transmisor (normalmente vertical).</string>
+    <string name="ant_repeat">Repetición</string>
+    <string name="ant_repeat_run">Repetir posiciones</string>
+    <string name="ant_resistance">resistencia</string>
+    <string name="ant_results">Resultados</string>
+    <string name="ant_results_note">Ganancia: en el máximo del diagrama, o la media alrededor si es igual en todas direcciones. Variación: posición más fuerte menos la más débil; en una antena que debería ser omnidireccional son sobre todo reflexiones del lugar. Repetición: cambio de la primera posición al medirla de nuevo al final.</string>
+    <string name="ant_rule_of_thumb">regla práctica</string>
+    <string name="ant_same_scale">Misma escala</string>
+    <string name="ant_save">Guardar</string>
+    <string name="ant_seconds">%1$s s</string>
+    <string name="ant_set_gain">Ajustar la ganancia por mí</string>
+    <string name="ant_setup">Montaje</string>
+    <string name="ant_share">Compartir</string>
+    <string name="ant_share_csv">Compartir como CSV</string>
+    <string name="ant_signal">Su señal</string>
+    <string name="ant_sim">sim. %1$s</string>
+    <string name="ant_simulated_design">simulada</string>
+    <string name="ant_skip">Omitir</string>
+    <string name="ant_snr">Señal a ruido</string>
+    <string name="ant_source">Fuente</string>
+    <string name="ant_start_from">Partir de mi antena</string>
+    <string name="ant_start_run">Empezar con esta antena</string>
+    <string name="ant_station">Cable y ruido</string>
+    <string name="ant_step_away">Después apártate de la antena: tu cuerpo cambia el diagrama.</string>
+    <string name="ant_stopped">Receptor parado</string>
+    <string name="ant_swr">ROE</string>
+    <string name="ant_swr_note">Cuanto menor, mejor; por debajo de 3 basta para escuchar</string>
+    <string name="ant_swr_on">ROE en %1$d Ω</string>
+    <string name="ant_system_nf">Figura de ruido total</string>
+    <string name="ant_tap_repeat">Toca una posición para volver a medirla.</string>
+    <string name="ant_target">Frecuencia objetivo</string>
+    <string name="ant_test_name">Prueba %1$s</string>
+    <string name="ant_test_settings">Ajustes de la prueba</string>
+    <string name="ant_to">Hasta</string>
+    <string name="ant_to_ohm">a %1$d Ω</string>
+    <string name="ant_to_scale">%1$s, a escala, en mm</string>
+    <string name="ant_too_near">Esta distancia es demasiado corta.</string>
+    <string name="ant_transmitter">Transmisor</string>
+    <string name="ant_trouble_clipped">el receptor se saturó en alguna posición y esos niveles son menores que los reales. Baja la ganancia o aleja el transmisor, en una prueba nueva.</string>
+    <string name="ant_trouble_drift">la primera posición cambió %1$s dB al repetirla: algo se movió o el transmisor no es estable.</string>
+    <string name="ant_trouble_moved">el nivel se movió más de 3 dB dentro de una posición: reflexiones, gente cerca u otro transmisor en el canal.</string>
+    <string name="ant_trouble_narrow">el haz es más estrecho que los pasos: usa más posiciones para ver su anchura.</string>
+    <string name="ant_trouble_silent">la señal nunca superó el ruido.</string>
+    <string name="ant_tune">Ajustar longitud a resonancia</string>
+    <string name="ant_tune_first">ajústala antes</string>
+    <string name="ant_tuning">Ajustando…</string>
+    <string name="ant_turn_it">Gírala con un dedo, acércala con dos. El anillo es horizontal; 0° es el frente.</string>
+    <string name="ant_two_ray">Dos rayos, suelo llano</string>
+    <string name="ant_type">Antena</string>
+    <string name="ant_uncovered">Ninguna antena cubre toda la banda habitual de: %1$s.</string>
+    <string name="ant_unknown">no se sabe</string>
+    <string name="ant_usable">Rango utilizable</string>
+    <string name="ant_usable_note">ROE menor de %1$s una vez adaptada</string>
+    <string name="ant_variation">Variación</string>
+    <string name="ant_wait">Esperar antes</string>
+    <string name="ant_wanted">deseada (%1$s)</string>
+    <string name="ant_where_amp">Dónde poner el amplificador</string>
+    <string name="ant_why_check">Indica si algo cambió mientras tanto. El resultado vale también sin ella.</string>
+    <string name="ant_why_front">Una antena omnidireccional no tiene frente: elige una marca en ella.</string>
+    <string name="ant_why_turn">%1$s° más a la derecha (sentido horario visto desde arriba), en el mismo sitio.</string>
+    <string name="ant_why_walk">%1$s° más a la derecha (sentido horario visto desde arriba), a la misma distancia.</string>
+    <string name="ant_width">Ancho</string>
+    <string name="ant_yours">el tuyo, %1$s m</string>
+
+    <!-- What native/core/antenna*.cpp writes: English|translation, see NativeText.kt. Empty in English. -->
+    <string-array name="native_antenna">
+        <item>Half-wave dipole|Dipolo de media onda</item>
+        <item>simulated|simulado</item>
+        <item>estimate|estimación</item>
+        <item>Mounted|Montaje</item>
+        <item>horizontal|horizontal</item>
+        <item>vertical|vertical</item>
+        <item>other|otra</item>
+        <item>Conductor diameter|Diámetro del conductor</item>
+        <item>Blank: a usual size for the band|Vacío: un tamaño habitual para la banda</item>
+        <item>Insulation factor|Factor de aislamiento</item>
+        <item>Bare wire #; PVC-insulated wire about #-#|Hilo desnudo #; hilo con PVC, #-# aprox.</item>
+        <item>Material|Material</item>
+        <item>copper|cobre</item>
+        <item>aluminium|aluminio</item>
+        <item>brass|latón</item>
+        <item>steel|acero</item>
+        <item>Length trim|Corrección de longitud</item>
+        <item>Multiplies the resonant length. “Tune” fills it in|Multiplica la longitud resonante. «Ajustar» la rellena</item>
+        <item>Surroundings|Entorno</item>
+        <item>free space|espacio libre</item>
+        <item>perfect ground|suelo perfecto</item>
+        <item>Perfect ground: a flat, perfectly conducting plane under the antenna|Suelo perfecto: un plano llano y conductor perfecto bajo la antena</item>
+        <item>Height above ground|Altura sobre el suelo</item>
+        <item>Only with perfect ground (to the lowest part of the antenna)|Solo con suelo perfecto (hasta la parte más baja de la antena)</item>
+        <item>V-dipole|Dipolo en V</item>
+        <item>Angle between arms|Ángulo entre brazos</item>
+        <item>Quarter-wave ground plane|Cuarto de onda con plano de tierra</item>
+        <item>Base|Base</item>
+        <item>radials|radiales</item>
+        <item>metal sheet|chapa metálica</item>
+        <item>Metal sheet: a large plate or car roof|Chapa metálica: una placa grande o el techo de un coche</item>
+        <item>Radials|Radiales</item>
+        <item>Radial droop|Caída de los radiales</item>
+        <item>#/# wave vertical|Vertical de #/# de onda</item>
+        <item>Radiator|Radiador</item>
+        <item>J-pole|J-pole</item>
+        <item>Tap height|Altura de la toma</item>
+        <item>% of stub|% del stub</item>
+        <item>Spacing|Separación</item>
+        <item>Slim jim|Slim jim</item>
+        <item>Coaxial collinear|Colineal coaxial</item>
+        <item>Half-wave sections|Secciones de media onda</item>
+        <item>Coax|Coaxial</item>
+        <item>Folded dipole|Dipolo plegado</item>
+        <item>Yagi|Yagi</item>
+        <item>Elements|Elementos</item>
+        <item>Design rule|Regla de diseño</item>
+        <item>auto|auto</item>
+        <item>NBS: #, #, # or # elements|NBS: #, #, # o # elementos</item>
+        <item>Element mounting|Montaje de los elementos</item>
+        <item>insulated / plastic boom|aislados / soporte de plástico</item>
+        <item>through metal boom, insulated|a través de soporte metálico, aislados</item>
+        <item>through metal boom, in contact|a través de soporte metálico, en contacto</item>
+        <item>Boom diameter|Diámetro del soporte</item>
+        <item>Moxon rectangle|Rectángulo Moxon</item>
+        <item>QFH (quadrifilar helix)|QFH (hélice cuadrifilar)</item>
+        <item>Width / height|Anchura / altura</item>
+        <item>Lower values give better coverage near the horizon|Los valores bajos cubren mejor cerca del horizonte</item>
+        <item>Turns|Vueltas</item>
+        <item>Polarisation|Polarización</item>
+        <item>Turnstile with reflector|Turnstile con reflector</item>
+        <item>Reflector|Reflector</item>
+        <item>crossed rods|varillas cruzadas</item>
+        <item>metal screen|malla metálica</item>
+        <item>none|ninguno</item>
+        <item>Height over reflector|Altura sobre el reflector</item>
+        <item>Phasing line|Línea de fase</item>
+        <item>Axial-mode helix|Hélice en modo axial</item>
+        <item>Circumference|Circunferencia</item>
+        <item>Pitch angle|Ángulo de paso</item>
+        <item>Full-wave loop|Cuadro de onda completa</item>
+        <item>Shape|Forma</item>
+        <item>square|cuadrado</item>
+        <item>diamond|rombo</item>
+        <item>triangle|triángulo</item>
+        <item>circle|círculo</item>
+        <item>Discone|Discono</item>
+        <item>Patch|Parche</item>
+        <item>linear|lineal</item>
+        <item>Circular: square patch with two truncated corners|Circular: parche cuadrado con dos esquinas recortadas</item>
+        <item>Relative permittivity|Permitividad relativa</item>
+        <item>FR-# about #, RO# #, PTFE #, air #|FR-# aprox. #, RO# #, PTFE #, aire #</item>
+        <item>Substrate thickness|Grosor del sustrato</item>
+        <item>Loss tangent|Tangente de pérdidas</item>
+        <item>FR-# about #, RO# #|FR-# aprox. #, RO# #</item>
+        <item>Small magnetic loop|Cuadro magnético pequeño</item>
+        <item>Loop diameter|Diámetro del cuadro</item>
+        <item>FM broadcast|Radio FM</item>
+        <item>Airband|Banda aérea</item>
+        <item>NOAA / Meteor satellites #|Satélites NOAA / Meteor #</item>
+        <item># m amateur band|Aficionados # m</item>
+        <item>ISS / amateur satellites #|ISS / satélites de aficionados #</item>
+        <item>Radiosondes #|Radiosondas #</item>
+        <item># cm amateur band|Aficionados # cm</item>
+        <item>LoRa / ISM #|LoRa / ISM #</item>
+        <item>Cable|Cable</item>
+        <item>Connector type|Tipo de conector</item>
+        <item>residential|residencial</item>
+        <item>city|ciudad</item>
+        <item>rural|rural</item>
+        <item>quiet rural|rural tranquilo</item>
+        <item>Frequency|Frecuencia</item>
+        <item>Length|Longitud</item>
+        <item>Connectors|Conectores</item>
+        <item>Amplifier gain|Ganancia del amplificador</item>
+        <item>Amplifier noise figure|Figura de ruido del amplificador</item>
+        <item>Receiver noise figure|Figura de ruido del receptor</item>
+        <item>Filter or jumper at the antenna|Filtro o latiguillo en la antena</item>
+        <item>Antenna gain|Ganancia de la antena</item>
+        <item>Bandwidth|Ancho de banda</item>
+        <item>Distance|Distancia</item>
+        <item>Your antenna height|Altura de tu antena</item>
+        <item>Height of the station heard|Altura de la estación escuchada</item>
+        <item>Its transmitter power|Potencia de su transmisor</item>
+        <item>Signal-to-noise needed|Señal a ruido necesaria</item>
+        <item>Total length|Longitud total</item>
+        <item>tip to tip, including the feed gap|de punta a punta, con el hueco de alimentación</item>
+        <item>Each arm|Cada brazo</item>
+        <item>cut two|corta dos</item>
+        <item>front view|vista frontal</item>
+        <item>Direct connection is fine.|La conexión directa sirve.</item>
+        <item>The antenna is balanced: use a balun or a choke at the feed point.|La antena es simétrica: usa un balun o un choque en el punto de alimentación.</item>
+        <item>Feed it at the centre through a #:# current balun: a ferrite clamp or #-# turns of the coax next to the feed point.|Aliméntalo en el centro con un balun de corriente #:#: una ferrita de pinza o #-# vueltas del coaxial junto al punto de alimentación.</item>
+        <item>Keep the coax at right angles to the arms for at least a quarter wave.|Mantén el coaxial perpendicular a los brazos al menos un cuarto de onda.</item>
+        <item>Cut a little long and trim both ends equally.|Corta un poco largo y recorta los dos extremos por igual.</item>
+        <item>Directional: point it at the station, or choose an omnidirectional type for all directions.|Direccional: apúntala a la estación, o elige un tipo omnidireccional para todas las direcciones.</item>
+        <item>Covers the whole band.|Cubre toda la banda.</item>
+        <item>Cancel the reactance (# Ω) first: use Tune, or # nH in series.|Cancela antes la reactancia (# Ω): usa Ajustar, o # nH en serie.</item>
+        <item>Cancel the reactance (# Ω) first: use Tune, or # pF in series.|Cancela antes la reactancia (# Ω): usa Ajustar, o # pF en serie.</item>
+        <item>Cancel the reactance (# Ω) with # nH in series.|Cancela la reactancia (# Ω) con # nH en serie.</item>
+        <item>Cancel the reactance (# Ω) with # pF in series.|Cancela la reactancia (# Ω) con # pF en serie.</item>
+        <item>Quarter-wave section of # Ω: # mm of solid-dielectric coax (velocity factor #) or # mm of foam (#).|Sección de cuarto de onda de # Ω: # mm de coaxial de dieléctrico macizo (factor de velocidad #) o # mm de espuma (#).</item>
+        <item>Nearest common one: *, which gives SWR #.|El habitual más cercano: *, que da una ROE de #.</item>
+        <item>two # Ω cables in parallel|dos cables de # Ω en paralelo</item>
+        <item>two # Ω cables in series|dos cables de # Ω en serie</item>
+        <item># Ω coax|coaxial de # Ω</item>
+        <item>RG-#, # Ω coax|RG-#, coaxial de # Ω</item>
+        <item>Or a #:# balun (SWR #).|O un balun #:# (ROE #).</item>
+        <item>Left as it is, reception loses about # dB.|Tal como está, la recepción pierde unos # dB.</item>
+        <item>Left as it is, reception loses about # dB: often acceptable for listening.|Tal como está, la recepción pierde unos # dB: a menudo aceptable para escuchar.</item>
+        <item>These signals are vertically polarised: mount it vertically (up to # dB of difference in line of sight).|Estas señales tienen polarización vertical: móntala en vertical (hasta # dB de diferencia con visión directa).</item>
+        <item>Good coverage of the sky.|Buena cobertura del cielo.</item>
+        <item>Not resonant at the target: tune it.|No resuena en la frecuencia objetivo: ajústala.</item>
+        <item>Receives from all directions around the horizon.|Recibe de todas las direcciones del horizonte.</item>
+        <item>Little gain toward the horizon.|Poca ganancia hacia el horizonte.</item>
+        <item>Its usable bandwidth (# MHz) is narrower than the band (# MHz), with somewhat more loss at the edges.|Su ancho utilizable (# MHz) es menor que la banda (# MHz), con algo más de pérdida en los bordes.</item>
+        <item>Its usable bandwidth (# MHz) is narrower than the band (# MHz).|Su ancho utilizable (# MHz) es menor que la banda (# MHz).</item>
+        <item>the ground model is limited to heights of # wavelengths (# m here)|el modelo de suelo está limitado a alturas de # longitudes de onda (# m aquí)</item>
+        <item>conductor too thick for this antenna at this frequency (limit # mm)|conductor demasiado grueso para esta antena a esta frecuencia (límite # mm)</item>
+        <item>It has a deep null in part of the sky.|Tiene un nulo profundo en parte del cielo.</item>
+        <item>* must be between # and #|*: debe estar entre # y #</item>
+        <item>* must be a number|*: debe ser un número</item>
+        <item>* must be a whole number|*: debe ser un número entero</item>
+        <item>*: choose one of the options|*: elige una de las opciones</item>
+        <item>Linear polarisation loses # dB on circularly polarised satellites.|La polarización lineal pierde # dB con satélites de polarización circular.</item>
+        <item>Vertical polarisation, as these signals use.|Polarización vertical, la de estas señales.</item>
+        <item>Angle between the arms|Ángulo entre los brazos</item>
+        <item>Tip to tip|De punta a punta</item>
+        <item>top view|vista desde arriba</item>
+        <item>For # MHz satellites lay it flat (arms horizontal), with the V pointing north or south and clear sky around it.|Para satélites de # MHz ponlo tumbado (brazos horizontales), con la V hacia el norte o el sur y el cielo despejado alrededor.</item>
+        <item>Being linear it loses # dB on circularly polarised satellites, but it has no null overhead and is very easy to build.|Al ser lineal pierde # dB con satélites de polarización circular, pero no tiene nulo en el cénit y es muy fácil de construir.</item>
+        <item>Two rods in a screw terminal block are enough; add a ferrite clamp on the coax.|Bastan dos varillas en una regleta de tornillos; añade una ferrita de pinza en el coaxial.</item>
+        <item>to the centre pin of the connector|al pin central del conector</item>
+        <item>cut #|corta #</item>
+        <item>below the horizontal|por debajo de la horizontal</item>
+        <item>side view|vista lateral</item>
+        <item>Radials bent down about #° bring the impedance near # ohm; flat ones give about # ohm.|Los radiales inclinados unos #° hacia abajo acercan la impedancia a # ohm; planos dan unos # ohm.</item>
+        <item>A panel connector (SO-#, N) is a handy base: radiator on the pin, radials on the four screws.|Un conector de panel (SO-#, N) es una base cómoda: el radiador en el pin y los radiales en los cuatro tornillos.</item>
+        <item>Put a ferrite clamp or a few turns of coax right below the radials, or the outside of the coax radiates too.|Pon una ferrita de pinza o unas vueltas de coaxial justo debajo de los radiales, o el exterior del coaxial también radiará.</item>
+        <item>no resonance found near this length|no se encuentra resonancia cerca de esta longitud</item>
+        <item>above the coil|por encima de la bobina</item>
+        <item>Series coil|Bobina en serie</item>
+        <item>for example # turns of # mm wire, Ø # mm, # mm long|por ejemplo # vueltas de hilo de # mm, Ø # mm, # mm de largo</item>
+        <item>The radiator is longer than resonance: the series coil at the base cancels its capacitive reactance.|El radiador es más largo que la resonancia: la bobina en serie de la base cancela su reactancia capacitiva.</item>
+        <item>The extra gain toward the horizon needs a large flat ground (car roof); on short radials the lobe rises.|La ganancia extra hacia el horizonte necesita un plano grande y llano (techo de coche); con radiales cortos el lóbulo se eleva.</item>
+        <item>Fine-tune by stretching or squeezing the coil.|Afina estirando o comprimiendo la bobina.</item>
+        <item>this type has no resonant length to tune|este tipo no tiene una longitud resonante que ajustar</item>
+        <item>Total height|Altura total</item>
+        <item>Stub|Stub</item>
+        <item>short side, from the bottom|lado corto, desde abajo</item>
+        <item>Tap|Toma</item>
+        <item>feed point, from the bottom|punto de alimentación, desde abajo</item>
+        <item>centre to centre|entre centros</item>
+        <item>tap # mm|toma # mm</item>
+        <item>Coax centre to the long side, shield to the stub side, both at the tap height; the bottom may be earthed.|El vivo del coaxial al lado largo y la malla al lado del stub, ambos a la altura de la toma; la base puede ir a tierra.</item>
+        <item>“Tune” finds the length and the tap for # ohm. When building, slide the tap for the lowest SWR.|«Ajustar» busca la longitud y la toma para # ohm. Al construirla, desliza la toma hasta la ROE mínima.</item>
+        <item>Needs a choke below the feed point: without it the coax becomes part of the antenna.|Necesita un choque debajo del punto de alimentación: sin él, el coaxial pasa a ser parte de la antena.</item>
+        <item>the spacing must be at least # conductor diameters|la separación debe ser al menos # diámetros del conductor</item>
+        <item>the spacing is too large for a transmission line (limit # mm)|la separación es demasiado grande para una línea de transmisión (límite # mm)</item>
+        <item>no # ohm match found with this spacing and diameter|no se encuentra adaptación a # ohm con esta separación y este diámetro</item>
+        <item>Gap above the stub|Hueco sobre el stub</item>
+        <item>A J-pole with a folded half-wave radiator; often made of # or # ohm ribbon (set the insulation factor to about #).|Una J-pole con el radiador de media onda plegado; suele hacerse con cinta de # o # ohm (pon el factor de aislamiento a # aprox.).</item>
+        <item>In free space the model gives practically the gain of a J-pole or a dipole, not the # dB sometimes claimed.|En espacio libre el modelo da prácticamente la ganancia de una J-pole o un dipolo, no los # dB que a veces se anuncian.</item>
+        <item>“Tune” finds the length and the tap for # ohm. Add a choke below the feed point.|«Ajustar» busca la longitud y la toma para # ohm. Añade un choque debajo del punto de alimentación.</item>
+        <item>Coax sections|Secciones de coaxial</item>
+        <item>cut #, electrical half waves (shield to shield)|corta #, medias ondas eléctricas (de malla a malla)</item>
+        <item>Top whip|Varilla superior</item>
+        <item>quarter wave, on the centre of the last section|cuarto de onda, en el vivo de la última sección</item>
+        <item>Bottom sleeve|Manguito inferior</item>
+        <item>quarter-wave tube over the feed coax, or a ferrite choke at this distance|tubo de cuarto de onda sobre el coaxial de bajada, o un choque de ferrita a esta distancia</item>
+        <item>*, # ohm, velocity factor #|*, # ohm, factor de velocidad #</item>
+        <item>At each joint (×) the centre conductor of one section goes to the shield of the next and the other way round.|En cada unión (×) el vivo de una sección va a la malla de la siguiente, y al revés.</item>
+        <item>Measure the velocity factor of your cable: # % of error in the sections spoils the pattern.|Mide el factor de velocidad de tu cable: un # % de error en las secciones estropea el diagrama.</item>
+        <item>Put it inside a PVC or fibreglass tube; the plastic lowers the frequency slightly.|Métela en un tubo de PVC o fibra de vidrio; el plástico baja un poco la frecuencia.</item>
+        <item>The model includes the outside of the shields, the sections as crossed lossy lines and an ideal choke below the sleeve.|El modelo incluye el exterior de las mallas, las secciones como líneas cruzadas con pérdidas y un choque ideal bajo el manguito.</item>
+        <item>Directional: it has to follow the satellite.|Direccional: tiene que seguir al satélite.</item>
+        <item>The model does not conserve power well here (wires too close or too thick): treat the numbers as rough.|Aquí el modelo no conserva bien la potencia (hilos demasiado juntos o gruesos): toma los números como aproximados.</item>
+        <item>Overall length|Longitud total</item>
+        <item>outside to outside|entre los bordes exteriores</item>
+        <item>centre to centre of the two conductors|entre centros de los dos conductores</item>
+        <item>Conductor needed|Conductor necesario</item>
+        <item>one piece, with the gap in the middle|una sola pieza, con el hueco en el centro</item>
+        <item>About #-# ohm: use a #:# balun (half-wave coax loop) for # ohm, which leaves a fair match on # ohm too.|Unos #-# ohm: usa un balun #:# (lazo de coaxial de media onda) para # ohm, que también queda aceptable en # ohm.</item>
+        <item>It has more bandwidth than a plain dipole; the middle of the unbroken side may be earthed to the mast.|Tiene más ancho de banda que un dipolo simple; el centro del lado sin cortar puede ir a tierra en el mástil.</item>
+        <item># ohm ribbon also works, with the insulation factor of the ribbon (about #).|La cinta de # ohm también sirve, con el factor de aislamiento de la cinta (# aprox.).</item>
+        <item>at # mm|a # mm</item>
+        <item>Driven element|Elemento excitado</item>
+        <item># mm from the reflector|a # mm del reflector</item>
+        <item>Director #|Director #</item>
+        <item>Boom|Soporte</item>
+        <item>between the outer elements; add a few cm at each end|entre los elementos extremos; añade unos cm en cada punta</item>
+        <item>Rule|Regla</item>
+        <item>NBS, published gain # dBi|NBS, ganancia publicada # dBi</item>
+        <item>The reflector goes at the back; the antenna receives best from the side of the directors.|El reflector va detrás; la antena recibe mejor por el lado de los directores.</item>
+        <item>The driven element must be insulated from a metal boom and split at the centre (or use a folded dipole of about the same length).|El elemento excitado debe ir aislado de un soporte metálico y partido en el centro (o usa un dipolo plegado de longitud parecida).</item>
+        <item>Cutting tolerance: about ±# mm for the directors.|Tolerancia de corte: unos ±# mm en los directores.</item>
+        <item>The elements are thinner than the published curves cover (# wavelengths).|Los elementos son más finos de lo que cubren las curvas publicadas (# longitudes de onda).</item>
+        <item>Boom correction|Corrección por el soporte</item>
+        <item>already added to the reflector and the directors|ya sumada al reflector y a los directores</item>
+        <item>The boom is too thick for the correction formula (more than # wavelengths): use insulated elements above the boom.|El soporte es demasiado grueso para la fórmula de corrección (más de # longitudes de onda): usa elementos aislados por encima del soporte.</item>
+        <item>the NBS tables cover #, #, # and # elements: choose one of those or the DL#WU rule|las tablas NBS cubren #, #, # y # elementos: elige uno de esos o la regla DL#WU</item>
+        <item>The DL#WU family is meant for # elements or more; shorter ones work, with a worse front-to-back ratio.|La familia DL#WU está pensada para # elementos o más; con menos funciona, con peor relación delante/detrás.</item>
+        <item>A: width|A: anchura</item>
+        <item>of both elements|de los dos elementos</item>
+        <item>B: driven element tails|B: colas del excitado</item>
+        <item>bent toward the reflector|dobladas hacia el reflector</item>
+        <item>C: gap between the tips|C: hueco entre las puntas</item>
+        <item>critical: fix it with a plastic tube|crítico: fíjalo con un tubo de plástico</item>
+        <item>D: reflector tails|D: colas del reflector</item>
+        <item>E: depth|E: fondo</item>
+        <item>Driven element wire|Hilo del excitado</item>
+        <item>split at the centre|partido en el centro</item>
+        <item>Reflector wire|Hilo del reflector</item>
+        <item>Direct # ohm feed at the centre of the driven element, with a #:# choke.|Alimentación directa de # ohm en el centro del excitado, con un choque #:#.</item>
+        <item>Very good front-to-back ratio in a small size; no metal boom correction is needed on a plastic or wooden frame.|Muy buena relación delante/detrás en poco tamaño; sobre un marco de plástico o madera no hace falta corrección por soporte.</item>
+        <item>Vertical mounting suits FM voice, AIS and TETRA; the pattern is then a wide cardioid in azimuth.|El montaje vertical va bien para voz en FM, AIS y TETRA; el diagrama es entonces una cardioide ancha en acimut.</item>
+        <item>The wire diameter is outside the range of the Moxon formulas (# to # wavelengths).|El diámetro del hilo queda fuera del rango de las fórmulas de Moxon (de # a # longitudes de onda).</item>
+        <item>right-hand circular|circular a derechas</item>
+        <item>left-hand circular|circular a izquierdas</item>
+        <item>Large loop: width|Lazo grande: anchura</item>
+        <item>horizontal tubes, centre to centre|tubos horizontales, entre centros</item>
+        <item>Large loop: height|Lazo grande: altura</item>
+        <item>Large loop: conductor|Lazo grande: conductor</item>
+        <item>total; each helical arm # mm|total; cada brazo helicoidal # mm</item>
+        <item>Small loop: width|Lazo pequeño: anchura</item>
+        <item>Small loop: height|Lazo pequeño: altura</item>
+        <item>Small loop: conductor|Lazo pequeño: conductor</item>
+        <item>Twist|Giro</item>
+        <item>from the top to the bottom|de arriba abajo</item>
+        <item>Self-phasing: the large loop is inductive and the small one capacitive, which gives the #° between them.|Autofasada: el lazo grande es inductivo y el pequeño capacitivo, lo que da los #° entre ellos.</item>
+        <item>Bring the coax up inside the mast and make the infinite balun: #-# turns of coax at the top or a ferrite.|Sube el coaxial por dentro del mástil y haz el balun infinito: #-# vueltas de coaxial arriba o una ferrita.</item>
+        <item>At the top the two halves of the feed each join one arm of the large loop and one of the small loop.|Arriba, cada mitad de la alimentación se une a un brazo del lazo grande y a uno del pequeño.</item>
+        <item>Seen from above, the arms turn counter-clockwise going down.|Vistos desde arriba, los brazos giran en sentido antihorario al bajar.</item>
+        <item>Seen from above, the arms turn clockwise going down.|Vistos desde arriba, los brazos giran en sentido horario al bajar.</item>
+        <item>A reversed twist gives the opposite polarisation: check this before drilling.|Con el giro al revés sale la polarización contraria: compruébalo antes de taladrar.</item>
+        <item>Circular polarisation loses # dB on vertical signals.|La polarización circular pierde # dB con señales verticales.</item>
+        <item>Right-hand circular polarisation, like these satellites.|Polarización circular a derechas, como estos satélites.</item>
+        <item>Wrong hand of circular polarisation: #-# dB of loss.|Sentido contrario de polarización circular: #-# dB de pérdida.</item>
+        <item>Dipoles|Dipolos</item>
+        <item>cut two pairs of arms of half this|corta dos pares de brazos de la mitad</item>
+        <item>Height over the reflector|Altura sobre el reflector</item>
+        <item>Reflector rods|Varillas del reflector</item>
+        <item>quarter wave of # ohm coax with velocity factor # (# for foam: # mm)|cuarto de onda de coaxial de # ohm con factor de velocidad # (# si es espuma: # mm)</item>
+        <item>Two crossed dipoles, the second one fed #° later through the phasing line: circular polarisation upward.|Dos dipolos cruzados, el segundo alimentado #° después por la línea de fase: polarización circular hacia arriba.</item>
+        <item>Swapping the two wires of one dipole reverses the sense.|Intercambiar los dos hilos de un dipolo invierte el sentido.</item>
+        <item>Weather satellites are RHCP.|Los satélites meteorológicos son RHCP.</item>
+        <item>#/# of a wave over the reflector gives a wide lobe; #/# concentrates it overhead.|A #/# de onda sobre el reflector el lóbulo es ancho; a #/# se concentra en el cénit.</item>
+        <item>Two dipoles in parallel give a low impedance; the model includes the phasing line without loss.|Dos dipolos en paralelo dan una impedancia baja; el modelo incluye la línea de fase sin pérdidas.</item>
+        <item>Screen|Malla</item>
+        <item>minimum width|anchura mínima</item>
+        <item>Diameter|Diámetro</item>
+        <item>centre to centre of the wire|entre centros del hilo</item>
+        <item>Turn spacing|Separación entre vueltas</item>
+        <item># turns|# vueltas</item>
+        <item>Wire needed|Hilo necesario</item>
+        <item>minimum diameter of the plate or mesh|diámetro mínimo de la placa o malla</item>
+        <item>Points along its axis (up in the pattern); wind it like a normal right-hand screw for RHCP.|Apunta a lo largo de su eje (hacia arriba en el diagrama); enróllala como un tornillo normal a derechas para RHCP.</item>
+        <item>Match it to # ohm with a quarter-wave section, or a flat strip on the first quarter turn close to the plate.|Adáptala a # ohm con una sección de cuarto de onda, o con una tira plana en el primer cuarto de vuelta junto a la placa.</item>
+        <item>The model uses an infinite reflector; with a real # wave plate there is some radiation backward.|El modelo usa un reflector infinito; con una placa real de # de onda hay algo de radiación hacia atrás.</item>
+        <item>Outside the axial-mode range of Kraus (circumference #-# wavelengths, pitch #-# degrees).|Fuera del rango de modo axial de Kraus (circunferencia #-# longitudes de onda, paso #-# grados).</item>
+        <item>Conductor length|Longitud del conductor</item>
+        <item>whole loop|todo el cuadro</item>
+        <item>Side|Lado</item>
+        <item>Receives best through the loop (front and back), about # dB more than a dipole.|Recibe mejor a través del cuadro (delante y detrás), unos # dB más que un dipolo.</item>
+        <item>Fed at the bottom or the top it is horizontally polarised, at a side vertically.|Alimentado abajo o arriba tiene polarización horizontal; en un lado, vertical.</item>
+        <item>About #-# ohm: a quarter-wave section of # ohm coax takes it to # ohm.|Unos #-# ohm: una sección de cuarto de onda de coaxial de # ohm lo lleva a # ohm.</item>
+        <item>Cone rods (slant)|Varillas del cono (inclinadas)</item>
+        <item># or more, #° cone|# o más, cono de #°</item>
+        <item>Cone base diameter|Diámetro de la base del cono</item>
+        <item>Disc diameter|Diámetro del disco</item>
+        <item># or more radial rods, or sheet|# o más varillas radiales, o chapa</item>
+        <item>Cone top diameter|Diámetro superior del cono</item>
+        <item>Gap disc to cone|Hueco entre disco y cono</item>
+        <item>The target frequency is the lowest one it covers; up to about # times that the SWR stays below #-#.|La frecuencia objetivo es la más baja que cubre; hasta unas # veces esa, la ROE queda por debajo de #-#.</item>
+        <item>Coax centre to the disc, shield to the cone.|El vivo del coaxial al disco y la malla al cono.</item>
+        <item>No balun is needed.|No hace falta balun.</item>
+        <item>Wide band means no selectivity: strong FM broadcast signals reach the receiver at full strength, so consider a filter.|Banda ancha significa sin selectividad: las emisoras fuertes de FM llegan enteras al receptor, así que piensa en un filtro.</item>
+        <item>Above about # times the lowest frequency the lobe tilts below or above the horizon.|Por encima de unas # veces la frecuencia más baja, el lóbulo se inclina por debajo o por encima del horizonte.</item>
+        <item>Patch length|Longitud del parche</item>
+        <item>resonant side|lado resonante</item>
+        <item>Patch width|Anchura del parche</item>
+        <item>Truncated corners|Esquinas recortadas</item>
+        <item>cut two opposite corners at #°, this long on each side|corta dos esquinas opuestas a #°, con esta medida en cada lado</item>
+        <item>Feed point from the edge|Punto de alimentación desde el borde</item>
+        <item>for # ohm, on the centre line|para # ohm, en la línea central</item>
+        <item>Ground plane|Plano de tierra</item>
+        <item>minimum; by # mm|mínimo; por # mm</item>
+        <item>Edge resistance|Resistencia en el borde</item>
+        <item>FR-# is lossy and its permittivity varies by several per cent between batches: make a first one to measure and rescale.|El FR-# tiene pérdidas y su permitividad varía varios por ciento entre lotes: haz uno primero para medir y corregir la escala.</item>
+        <item>Low-loss laminate (Rogers, PTFE) or air spacing gives far more gain and bandwidth.|Un laminado de bajas pérdidas (Rogers, PTFE) o separación de aire da mucha más ganancia y ancho de banda.</item>
+        <item>Points up in the pattern.|En el diagrama apunta hacia arriba.</item>
+        <item>For GNSS a ready-made active ceramic patch is cheaper; this one is good for learning.|Para GNSS es más barato un parche cerámico activo ya hecho; este sirve para aprender.</item>
+        <item>substrate too thick for the patch formulas (limit # mm here)|sustrato demasiado grueso para las fórmulas del parche (límite # mm aquí)</item>
+        <item>Very narrow: small errors of size or permittivity move it out of the band.|Muy estrecha: pequeños errores de tamaño o permitividad la sacan de la banda.</item>
+        <item>Use a thicker substrate.|Usa un sustrato más grueso.</item>
+        <item>vertical (loop standing up)|vertical (cuadro de pie)</item>
+        <item>Coupling loop diameter|Diámetro del lazo de acoplo</item>
+        <item>fed by the coax, opposite the capacitor|alimentado por el coaxial, enfrente del condensador</item>
+        <item>Tuning capacitor|Condensador de sintonía</item>
+        <item>with low loss (air)|de bajas pérdidas (aire)</item>
+        <item>Inductance|Inductancia</item>
+        <item>copper loss only|solo pérdidas del cobre</item>
+        <item>Below about # MHz external noise dominates, so a low efficiency hardly matters for reception; the deep nulls help to reject a local noise source.|Por debajo de unos # MHz domina el ruido externo, así que una eficiencia baja apenas importa al recibir; los nulos profundos ayudan a rechazar una fuente de ruido local.</item>
+        <item>It must be retuned with the capacitor for every frequency; the size of the coupling loop sets the match.|Hay que resintonizarla con el condensador en cada frecuencia; el tamaño del lazo de acoplo fija la adaptación.</item>
+        <item>Capacitor, solder joints and nearby objects lower the efficiency further.|El condensador, las soldaduras y los objetos cercanos bajan aún más la eficiencia.</item>
+        <item>the loop is not small at this frequency: its diameter must stay below # mm|el cuadro no es pequeño a esta frecuencia: su diámetro debe ser menor de # mm</item>
+        <item>the conductor is too thick for this loop|el conductor es demasiado grueso para este cuadro</item>
+        <item>no amplifier|sin amplificador</item>
+        <item>amplifier at the antenna|amplificador en la antena</item>
+        <item>amplifier at the receiver|amplificador en el receptor</item>
+        <item>An amplifier would improve the signal-to-noise ratio by only # dB: external noise already dominates here.|Un amplificador mejoraría la relación señal a ruido solo # dB: aquí ya domina el ruido externo.</item>
+        <item>This much gain overloads most SDR receivers near strong transmitters: put a band filter before it.|Tanta ganancia satura a la mayoría de receptores SDR cerca de transmisores fuertes: pon antes un filtro de banda.</item>
+        <item>An amplifier improves the signal-to-noise ratio by up to # dB; here it makes little difference where it goes.|Un amplificador mejora la relación señal a ruido hasta # dB; aquí importa poco dónde se ponga.</item>
+        <item>An amplifier improves the signal-to-noise ratio by up to # dB; at the antenna it is # dB better than at the receiver.|Un amplificador mejora la relación señal a ruido hasta # dB; en la antena es # dB mejor que en el receptor.</item>
+        <item>W#RP chart|gráfica de W#RP</item>
+        <item>SV#BSX table|tabla de SV#BSX</item>
+        <item>the model is not valid for these dimensions (wires too close or too thick)|el modelo no es válido con estas medidas (hilos demasiado juntos o gruesos)</item>
+        <item>the model of this antenna cannot be solved|no se puede resolver el modelo de esta antena</item>
+        <item>the frequency must be between # MHz and # GHz|la frecuencia debe estar entre # MHz y # GHz</item>
+        <item>unknown antenna type|tipo de antena desconocido</item>
+        <item>too many segments (#)|demasiados segmentos (#)</item>
+        <item>* must be between # and # mm|*: debe estar entre # y # mm</item>
+        <item>* must be between # and # m|*: debe estar entre # y # m</item>
+        <item>* must be between # and # ×|*: debe estar entre # y # ×</item>
+        <item>* must be between # and # °|*: debe estar entre # y # °</item>
+        <item>* must be between # and # λ|*: debe estar entre # y # λ</item>
+        <item>* must be between # and # Ω|*: debe estar entre # y # Ω</item>
+        <item>* must be between # and # % of stub|*: debe estar entre # y # % del stub</item>
+    </string-array>
+</resources>

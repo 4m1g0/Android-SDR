@@ -1,0 +1,598 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ant_about">この数値について</string>
+    <string name="ant_about_estimate">数式による概算で、シミュレーションではありません。出発点として使い、結果を測定してください。</string>
+    <string name="ant_about_simulated">細線モーメント法による計算（%1$d セグメント、電力収支 %2$s %%）、%3$s。実際の大地、マスト、同軸、周囲の物体により、インピーダンスと特に垂直面パターンが変わります。長さの誤差は通常 1～2 %% です。長めに切り、アナライザーで調整してください。</string>
+    <string name="ant_add">アンテナを追加</string>
+    <string name="ant_after_match">整合後（%1$s Ω → %2$d Ω）</string>
+    <string name="ant_against">%1$s との比較</string>
+    <string name="ant_against_reference">%1$s を基準とした利得</string>
+    <string name="ant_all_around">全方向</string>
+    <string name="ant_amp_gain">アンプの利得</string>
+    <string name="ant_amp_noise">アンプの雑音指数</string>
+    <string name="ant_amplifier">アンプ %1$s dB</string>
+    <string name="ant_ask_again_turn">最初の位置と同じように、もう一度正面を送信機に向けてください</string>
+    <string name="ant_ask_again_walk">送信機を持ってアンテナの正面に戻ってください</string>
+    <string name="ant_ask_front_turn">アンテナの正面を送信機に向けてください</string>
+    <string name="ant_ask_front_walk">送信機をアンテナの正面に置いてください</string>
+    <string name="ant_ask_turn">アンテナを %1$s まで回してください</string>
+    <string name="ant_ask_walk">送信機を %1$s の位置へ運んでください</string>
+    <string name="ant_at_antenna">アンテナでの信号</string>
+    <string name="ant_at_feed">給電点にて</string>
+    <string name="ant_auto_gain">自動利得では比較できません。固定の利得を選んでください。</string>
+    <string name="ant_average">平均</string>
+    <string name="ant_axial">軸比 %1$s dB</string>
+    <string name="ant_azimuth">水平面パターン</string>
+    <string name="ant_azimuth_at">方位角 %1$s°</string>
+    <string name="ant_azimuth_note">仰角 %1$s°、上から見た図</string>
+    <string name="ant_bad_file">有効なアンテナ一覧ではないか、数が多すぎます。何も変更していません。</string>
+    <string name="ant_bad_range">範囲は低い周波数から高い周波数へ指定してください。</string>
+    <string name="ant_band">バンド</string>
+    <string name="ant_beam">ビーム幅 (−3 dB)</string>
+    <string name="ant_beam_wide">ビーム幅 %1$s°</string>
+    <string name="ant_behind">（後方）</string>
+    <string name="ant_below">雑音以下：この位置は上限値だけを記録しました。</string>
+    <string name="ant_below_40">−40 未満</string>
+    <string name="ant_beyond">この高さでは %1$s km は電波の見通し距離を超えています。信号は表示よりずっと弱いか、届きません。</string>
+    <string name="ant_breakpoint">ブレークポイント</string>
+    <string name="ant_bursts">短いメッセージ（LoRa、433 MHz など）</string>
+    <string name="ant_by_itself">自動で次の位置へ進む</string>
+    <string name="ant_cable">ケーブル</string>
+    <string name="ant_cable_length">ケーブル長</string>
+    <string name="ant_cable_loss">ケーブル損失</string>
+    <string name="ant_cables">ケーブル一覧</string>
+    <string name="ant_cables_note">100 m あたりの損失 (dB)、新品、特記以外は 50 Ω</string>
+    <string name="ant_calculate_loss">ケーブル損失を計算</string>
+    <string name="ant_check_field">この値を確認してください：%1$s</string>
+    <string name="ant_choose">選択…</string>
+    <string name="ant_clipped">過大入力：この値は実際より低くなっています。新しいテストで利得を下げるか、送信機を遠ざけてください。</string>
+    <string name="ant_connectors">コネクター</string>
+    <string name="ant_continue">続ける</string>
+    <string name="ant_continuous">連続（搬送波、FM など）</string>
+    <string name="ant_copy">コピー</string>
+    <string name="ant_cover">仰角ごとの利得</string>
+    <string name="ant_cover_note">全方位について、dBi</string>
+    <string name="ant_damaged">アンテナまたはテストのファイルを読めませんでした。コピーを保存しました。</string>
+    <string name="ant_defaults">初期値に戻す</string>
+    <string name="ant_delete">削除</string>
+    <string name="ant_delete_one">「%1$s」を削除しますか？</string>
+    <string name="ant_delete_run">「%1$s」の測定値を削除しますか？</string>
+    <string name="ant_delete_test">テスト「%1$s」とその測定値を削除しますか？</string>
+    <string name="ant_delivered">受信機に届く割合</string>
+    <string name="ant_delivered_note">信号電力のうち（アンプなし）</string>
+    <string name="ant_dimensions">寸法</string>
+    <string name="ant_distance">距離</string>
+    <string name="ant_done">完了。</string>
+    <string name="ant_done_first">次は同じ場所に別のアンテナを置いて比べてください。</string>
+    <string name="ant_drawing">図面</string>
+    <string name="ant_edit">編集</string>
+    <string name="ant_edit_title">アンテナを編集</string>
+    <string name="ant_eff_note">金属と線路の損失</string>
+    <string name="ant_efficiency">効率</string>
+    <string name="ant_elevation">垂直面パターン</string>
+    <string name="ant_elevation_at">仰角 %1$s°</string>
+    <string name="ant_elevation_note">方位角 %1$s° の垂直断面</string>
+    <string name="ant_elevation_short">仰角</string>
+    <string name="ant_empty">アンテナはまだありません。お持ちのものを追加するか、設計から保存してください。</string>
+    <string name="ant_every">%1$s：%2$s° ごと</string>
+    <string name="ant_export">書き出し</string>
+    <string name="ant_exported">一覧を保存しました</string>
+    <string name="ant_extrapolated">250 MHz 以上は外挿値です。</string>
+    <string name="ant_fair">～ %1$s：まずまず</string>
+    <string name="ant_feed_z">給電点インピーダンス</string>
+    <string name="ant_feed_z_note">リアクタンスが 0 の点で共振</string>
+    <string name="ant_final_check">最終確認</string>
+    <string name="ant_first_antenna">最初のアンテナ</string>
+    <string name="ant_floor">雑音レベル</string>
+    <string name="ant_free_loss">自由空間損失</string>
+    <string name="ant_free_space">自由空間</string>
+    <string name="ant_free_space_db">自由空間 %1$s dB</string>
+    <string name="ant_from">下限</string>
+    <string name="ant_from_front">正面から %1$s°</string>
+    <string name="ant_from_mine">登録アンテナから</string>
+    <string name="ant_front_back">前後比</string>
+    <string name="ant_full">一覧がいっぱいです（100 本）。</string>
+    <string name="ant_gain">利得</string>
+    <string name="ant_gain_at">仰角 %1$s° 方向</string>
+    <string name="ant_gain_fixed">周波数と同じく固定です。変えると比較できなくなります。</string>
+    <string name="ant_gain_hint">開始前に、一番良いアンテナを送信機に向けて設定してください。</string>
+    <string name="ant_go_on">続ける</string>
+    <string name="ant_good">✓ %1$s：良好</string>
+    <string name="ant_highest">最大</string>
+    <string name="ant_hollow">雑音以下：その値かそれ未満</string>
+    <string name="ant_horizon">電波の見通し</string>
+    <string name="ant_horizon_note">平滑な地球、障害物なし</string>
+    <string name="ant_how">実際のアンテナのパターンと利得を測る</string>
+    <string name="ant_how_1">屋外の開けた場所で。LoRa ノード、搬送波発生器、合法チャンネルのハンディ機など小さな送信機を固定します。</string>
+    <string name="ant_how_2">最初のアンテナは、ダイポール (2.15 dBi) など既知のものを。これを基準に他を dBi に換算します。なくても、どれがどれだけ良いかは分かります。</string>
+    <string name="ant_how_3">画面が位置を順に指示します。アンテナを回してボタンを押すか、自動で進めます。</string>
+    <string name="ant_how_4">次のアンテナへ。場所、高さ、ケーブル、利得、送信機はすべて同じにします。</string>
+    <string name="ant_how_note">整合 (SWR) は測れません。受信機だけでは不可能です。</string>
+    <string name="ant_i_turn">アンテナを回す</string>
+    <string name="ant_i_walk">送信機を持って回る</string>
+    <string name="ant_impedance">インピーダンス</string>
+    <string name="ant_import">読み込み…</string>
+    <string name="ant_imported">読み込んだアンテナ：%1$d</string>
+    <string name="ant_in_seconds">%1$d 秒…（中止）</string>
+    <string name="ant_keep_gain">利得を保存</string>
+    <string name="ant_known">既知 %1$s dBi</string>
+    <string name="ant_known_gain">利得が分かっている（基準にする）</string>
+    <string name="ant_least">この周波数では %1$s m 以上（10 波長）、大型アンテナではさらに離します。</string>
+    <string name="ant_limits">%1$s～%2$s %3$s</string>
+    <string name="ant_locked">すでに測定値があるため、比較に影響する設定は変更できません。</string>
+    <string name="ant_lowest">最小</string>
+    <string name="ant_margin">余裕</string>
+    <string name="ant_mark">目標</string>
+    <string name="ant_matching">整合</string>
+    <string name="ant_measuring">測定中…（中止）</string>
+    <string name="ant_mine">マイアンテナ</string>
+    <string name="ant_mismatch">不整合損失 %1$s dB</string>
+    <string name="ant_moves">動かすもの</string>
+    <string name="ant_n_positions">位置：%1$d</string>
+    <string name="ant_new">新しいアンテナ</string>
+    <string name="ant_new_test">新しいテスト</string>
+    <string name="ant_next_antenna">次のアンテナ</string>
+    <string name="ant_no_curve">曲線なし：この形式は経験則のみです（範囲内の SWR は約 2～2.5 以下）。</string>
+    <string name="ant_no_level">レベルがありません。固定利得で受信機を起動してください。</string>
+    <string name="ant_no_receiver">測定するには受信機を接続して起動してください。</string>
+    <string name="ant_no_runs">アンテナはまだありません</string>
+    <string name="ant_no_signal">信号なし</string>
+    <string name="ant_noise_note">雑音レベルはアンテナ端子換算、帯域 %1$s kHz。外来雑音：%2$s K（%3$s、ITU-R P.372 の中央値）。近くの妨害源はこれよりずっと強いことがあります。</string>
+    <string name="ant_none_saved">未登録</string>
+    <string name="ant_not_listed">一覧にない</string>
+    <string name="ant_not_resonant">非共振</string>
+    <string name="ant_not_same">受信機をこのテストの周波数と利得に設定できません。</string>
+    <string name="ant_notes">製作メモ</string>
+    <string name="ant_only_gain">1：利得の比較のみ</string>
+    <string name="ant_open">開く</string>
+    <string name="ant_open_design">設計を開く</string>
+    <string name="ant_opposite">逆旋</string>
+    <string name="ant_or_wider">（さらに広い可能性あり）</string>
+    <string name="ant_other">その他の周波数</string>
+    <string name="ant_over_ground">完全大地上</string>
+    <string name="ant_over_noise">雑音より %1$s dB 上</string>
+    <string name="ant_overloaded">過大入力：利得を下げるか送信機を遠ざけてください。</string>
+    <string name="ant_own_noise">自己雑音による損失</string>
+    <string name="ant_own_notes">メモ</string>
+    <string name="ant_own_scale">各最大値を基準</string>
+    <string name="ant_parameters">パラメーター</string>
+    <string name="ant_path">伝搬路</string>
+    <string name="ant_path_loss">伝搬損失</string>
+    <string name="ant_path_note">ブレークポイントより先では大地反射により損失が距離の 4 乗で増えます。建物、丘、樹木は含みません。相手局のアンテナは 0 dBi と仮定します。</string>
+    <string name="ant_pattern_above">パターン（上から見た図）</string>
+    <string name="ant_plan">図面</string>
+    <string name="ant_points_done">%2$d 中 %1$d 位置</string>
+    <string name="ant_polarisation">偏波</string>
+    <string name="ant_poor">✕ %1$s：不向き</string>
+    <string name="ant_position_of">位置 %1$d / %2$d</string>
+    <string name="ant_positions">位置の数</string>
+    <string name="ant_reactance">リアクタンス</string>
+    <string name="ant_receiver">受信機とアンプ</string>
+    <string name="ant_reference">基準 %1$s dBi</string>
+    <string name="ant_reference_dipole">基準ダイポール</string>
+    <string name="ant_reference_help">半波長ダイポールは 2.15 dBi、良い地板上の 1/4 波長は約 2～5 dBi。どのアンテナも送信機と同じ偏波（通常は垂直）で保持してください。</string>
+    <string name="ant_repeat">再測定差</string>
+    <string name="ant_repeat_run">位置を測り直す</string>
+    <string name="ant_resistance">抵抗</string>
+    <string name="ant_results">結果</string>
+    <string name="ant_results_note">利得：パターンの最大値、全方向同じなら平均値。変動：最強と最弱の位置の差。無指向性のはずのアンテナでは主に周囲の反射です。再測定差：最後に最初の位置を測り直したときの変化。</string>
+    <string name="ant_rule_of_thumb">目安</string>
+    <string name="ant_same_scale">同じ目盛</string>
+    <string name="ant_save">保存</string>
+    <string name="ant_seconds">%1$s 秒</string>
+    <string name="ant_set_gain">利得を自動設定</string>
+    <string name="ant_setup">構成</string>
+    <string name="ant_share">共有</string>
+    <string name="ant_share_csv">CSV で共有</string>
+    <string name="ant_signal">信号の種類</string>
+    <string name="ant_sim">計算 %1$s</string>
+    <string name="ant_simulated_design">シミュレーション</string>
+    <string name="ant_skip">省略</string>
+    <string name="ant_snr">SN 比</string>
+    <string name="ant_source">出典</string>
+    <string name="ant_start_from">登録アンテナから入力</string>
+    <string name="ant_start_run">このアンテナで開始</string>
+    <string name="ant_station">ケーブルと雑音</string>
+    <string name="ant_step_away">その後アンテナから離れてください。体がパターンを変えます。</string>
+    <string name="ant_stopped">受信機停止中</string>
+    <string name="ant_swr">SWR</string>
+    <string name="ant_swr_note">低いほど良く、受信だけなら 3 以下で十分</string>
+    <string name="ant_swr_on">SWR (%1$d Ω)</string>
+    <string name="ant_system_nf">システム雑音指数</string>
+    <string name="ant_tap_repeat">位置をタップすると測り直せます。</string>
+    <string name="ant_target">目標周波数</string>
+    <string name="ant_test_name">テスト %1$s</string>
+    <string name="ant_test_settings">テストの設定</string>
+    <string name="ant_to">上限</string>
+    <string name="ant_to_ohm">%1$d Ω へ</string>
+    <string name="ant_to_scale">%1$s、縮尺どおり、mm</string>
+    <string name="ant_too_near">距離が近すぎます。</string>
+    <string name="ant_transmitter">送信機</string>
+    <string name="ant_trouble_clipped">過大入力の位置があり、その値は低すぎます。新しいテストで利得を下げるか送信機を遠ざけてください。</string>
+    <string name="ant_trouble_drift">最初の位置を測り直すと %1$s dB 変わりました。何かが動いたか、送信機が不安定です。</string>
+    <string name="ant_trouble_moved">同じ位置でレベルが 3 dB 以上動きました。反射、近くの人、または同じチャンネルの別の送信機が原因です。</string>
+    <string name="ant_trouble_narrow">ビームが測定間隔より狭いため、幅を見るには位置を増やしてください。</string>
+    <string name="ant_trouble_silent">信号が一度も雑音を超えませんでした。</string>
+    <string name="ant_tune">共振する長さに調整</string>
+    <string name="ant_tune_first">先に調整してください</string>
+    <string name="ant_tuning">調整中…</string>
+    <string name="ant_turn_it">1 本指で回転、2 本指で拡大。輪は水平面、0° が正面です。</string>
+    <string name="ant_two_ray">2 波モデル（平坦な大地）</string>
+    <string name="ant_type">アンテナ</string>
+    <string name="ant_uncovered">次の通常バンド全体をカバーするアンテナがありません：%1$s。</string>
+    <string name="ant_unknown">不明</string>
+    <string name="ant_usable">使用可能範囲</string>
+    <string name="ant_usable_note">整合後 SWR %1$s 以下</string>
+    <string name="ant_variation">変動</string>
+    <string name="ant_wait">開始前の待ち時間</string>
+    <string name="ant_wanted">希望偏波 (%1$s)</string>
+    <string name="ant_where_amp">アンプをどこに置くか</string>
+    <string name="ant_why_check">途中で何か変わらなかったかを確かめます。なくても結果は使えます。</string>
+    <string name="ant_why_front">無指向性アンテナに正面はありません。目印を一つ決めてください。</string>
+    <string name="ant_why_turn">同じ場所でさらに右へ %1$s°（上から見て時計回り）。</string>
+    <string name="ant_why_walk">同じ距離でさらに右へ %1$s°（上から見て時計回り）。</string>
+    <string name="ant_width">帯域幅</string>
+    <string name="ant_yours">自分の %1$s m</string>
+
+    <!-- What native/core/antenna*.cpp writes: English|translation, see NativeText.kt. Empty in English. -->
+    <string-array name="native_antenna">
+        <item>Half-wave dipole|半波長ダイポール</item>
+        <item>simulated|シミュレーション</item>
+        <item>estimate|概算</item>
+        <item>Mounted|取り付け</item>
+        <item>horizontal|水平</item>
+        <item>vertical|垂直</item>
+        <item>other|その他</item>
+        <item>Conductor diameter|導体の直径</item>
+        <item>Blank: a usual size for the band|空欄：バンドに応じた一般的な太さ</item>
+        <item>Insulation factor|絶縁係数</item>
+        <item>Bare wire #; PVC-insulated wire about #-#|裸線 #、PVC 被覆線は約 #～#</item>
+        <item>Material|材質</item>
+        <item>copper|銅</item>
+        <item>aluminium|アルミニウム</item>
+        <item>brass|真鍮</item>
+        <item>steel|鋼</item>
+        <item>Length trim|長さの補正</item>
+        <item>Multiplies the resonant length. “Tune” fills it in|共振長に掛ける係数。「調整」で自動入力</item>
+        <item>Surroundings|周囲の環境</item>
+        <item>free space|自由空間</item>
+        <item>perfect ground|完全大地</item>
+        <item>Perfect ground: a flat, perfectly conducting plane under the antenna|完全大地：アンテナ下の平坦な完全導体面</item>
+        <item>Height above ground|地上高</item>
+        <item>Only with perfect ground (to the lowest part of the antenna)|完全大地の場合のみ（アンテナの最下部まで）</item>
+        <item>V-dipole|V ダイポール</item>
+        <item>Angle between arms|エレメント間の角度</item>
+        <item>Quarter-wave ground plane|1/4 波長グラウンドプレーン</item>
+        <item>Base|ベース</item>
+        <item>radials|ラジアル</item>
+        <item>metal sheet|金属板</item>
+        <item>Metal sheet: a large plate or car roof|金属板：大きな板や車の屋根</item>
+        <item>Radials|ラジアル</item>
+        <item>Radial droop|ラジアルの傾き</item>
+        <item>#/# wave vertical|#/# 波長バーチカル</item>
+        <item>Radiator|放射エレメント</item>
+        <item>J-pole|J ポール</item>
+        <item>Tap height|タップの高さ</item>
+        <item>% of stub|スタブの %</item>
+        <item>Spacing|間隔</item>
+        <item>Slim jim|スリムジム</item>
+        <item>Coaxial collinear|同軸コリニア</item>
+        <item>Half-wave sections|半波長の段数</item>
+        <item>Coax|同軸</item>
+        <item>Folded dipole|折り返しダイポール</item>
+        <item>Yagi|八木</item>
+        <item>Elements|エレメント数</item>
+        <item>Design rule|設計則</item>
+        <item>auto|自動</item>
+        <item>NBS: #, #, # or # elements|NBS：#、#、#、# エレメント</item>
+        <item>Element mounting|エレメントの取り付け</item>
+        <item>insulated / plastic boom|絶縁 / 樹脂ブーム</item>
+        <item>through metal boom, insulated|金属ブーム貫通、絶縁</item>
+        <item>through metal boom, in contact|金属ブーム貫通、接触</item>
+        <item>Boom diameter|ブームの直径</item>
+        <item>Moxon rectangle|モクソンアンテナ</item>
+        <item>QFH (quadrifilar helix)|QFH（4 線ヘリカル）</item>
+        <item>Width / height|幅 / 高さ</item>
+        <item>Lower values give better coverage near the horizon|小さいほど地平線付近のカバーが良くなります</item>
+        <item>Turns|巻数</item>
+        <item>Polarisation|偏波</item>
+        <item>Turnstile with reflector|反射器付きターンスタイル</item>
+        <item>Reflector|反射器</item>
+        <item>crossed rods|交差ロッド</item>
+        <item>metal screen|金属スクリーン</item>
+        <item>none|なし</item>
+        <item>Height over reflector|反射器からの高さ</item>
+        <item>Phasing line|位相線路</item>
+        <item>Axial-mode helix|軸モードヘリカル</item>
+        <item>Circumference|円周</item>
+        <item>Pitch angle|ピッチ角</item>
+        <item>Full-wave loop|1 波長ループ</item>
+        <item>Shape|形状</item>
+        <item>square|正方形</item>
+        <item>diamond|ひし形</item>
+        <item>triangle|三角形</item>
+        <item>circle|円</item>
+        <item>Discone|ディスコーン</item>
+        <item>Patch|パッチ</item>
+        <item>linear|直線</item>
+        <item>Circular: square patch with two truncated corners|円偏波：2 つの角を切り落とした正方形パッチ</item>
+        <item>Relative permittivity|比誘電率</item>
+        <item>FR-# about #, RO# #, PTFE #, air #|FR-# 約 #、RO# #、PTFE #、空気 #</item>
+        <item>Substrate thickness|基板の厚さ</item>
+        <item>Loss tangent|誘電正接</item>
+        <item>FR-# about #, RO# #|FR-# 約 #、RO# #</item>
+        <item>Small magnetic loop|小型磁界ループ</item>
+        <item>Loop diameter|ループの直径</item>
+        <item>FM broadcast|FM 放送</item>
+        <item>Airband|航空無線</item>
+        <item>NOAA / Meteor satellites #|NOAA / Meteor 衛星 #</item>
+        <item># m amateur band|アマチュア # m バンド</item>
+        <item>ISS / amateur satellites #|ISS / アマチュア衛星 #</item>
+        <item>Radiosondes #|ラジオゾンデ #</item>
+        <item># cm amateur band|アマチュア # cm バンド</item>
+        <item>LoRa / ISM #|LoRa / ISM #</item>
+        <item>Cable|ケーブル</item>
+        <item>Connector type|コネクターの種類</item>
+        <item>residential|住宅地</item>
+        <item>city|都市部</item>
+        <item>rural|郊外</item>
+        <item>quiet rural|静かな郊外</item>
+        <item>Frequency|周波数</item>
+        <item>Length|長さ</item>
+        <item>Connectors|コネクターの数</item>
+        <item>Amplifier gain|アンプの利得</item>
+        <item>Amplifier noise figure|アンプの雑音指数</item>
+        <item>Receiver noise figure|受信機の雑音指数</item>
+        <item>Filter or jumper at the antenna|アンテナ側のフィルターやジャンパー</item>
+        <item>Antenna gain|アンテナの利得</item>
+        <item>Bandwidth|帯域幅</item>
+        <item>Distance|距離</item>
+        <item>Your antenna height|自分のアンテナの高さ</item>
+        <item>Height of the station heard|相手局の高さ</item>
+        <item>Its transmitter power|相手局の送信電力</item>
+        <item>Signal-to-noise needed|必要な SN 比</item>
+        <item>Total length|全長</item>
+        <item>tip to tip, including the feed gap|端から端まで、給電部の隙間を含む</item>
+        <item>Each arm|片側エレメント</item>
+        <item>cut two|2 本切る</item>
+        <item>front view|正面図</item>
+        <item>Direct connection is fine.|直結で問題ありません。</item>
+        <item>The antenna is balanced: use a balun or a choke at the feed point.|平衡アンテナです。給電点にバランかチョークを使ってください。</item>
+        <item>Feed it at the centre through a #:# current balun: a ferrite clamp or #-# turns of the coax next to the feed point.|中央に #:# 電流バランを介して給電します。クランプフェライトか、給電点のそばで同軸を #～# 回巻きます。</item>
+        <item>Keep the coax at right angles to the arms for at least a quarter wave.|同軸は少なくとも 1/4 波長の間、エレメントと直角に引き出してください。</item>
+        <item>Cut a little long and trim both ends equally.|少し長めに切り、両端を均等に切り詰めます。</item>
+        <item>Directional: point it at the station, or choose an omnidirectional type for all directions.|指向性：局に向けるか、全方向なら無指向性の形式を選んでください。</item>
+        <item>Covers the whole band.|バンド全体をカバーします。</item>
+        <item>Cancel the reactance (# Ω) first: use Tune, or # nH in series.|まずリアクタンス (# Ω) を打ち消します：「調整」を使うか、# nH を直列に。</item>
+        <item>Cancel the reactance (# Ω) first: use Tune, or # pF in series.|まずリアクタンス (# Ω) を打ち消します：「調整」を使うか、# pF を直列に。</item>
+        <item>Cancel the reactance (# Ω) with # nH in series.|リアクタンス (# Ω) を直列の # nH で打ち消します。</item>
+        <item>Cancel the reactance (# Ω) with # pF in series.|リアクタンス (# Ω) を直列の # pF で打ち消します。</item>
+        <item>Quarter-wave section of # Ω: # mm of solid-dielectric coax (velocity factor #) or # mm of foam (#).|# Ω の 1/4 波長区間：充実絶縁同軸 # mm（速度係数 #）または発泡 # mm (#)。</item>
+        <item>Nearest common one: *, which gives SWR #.|最も近い一般品：*（SWR #）。</item>
+        <item>two # Ω cables in parallel|# Ω ケーブル 2 本並列</item>
+        <item>two # Ω cables in series|# Ω ケーブル 2 本直列</item>
+        <item># Ω coax|# Ω 同軸</item>
+        <item>RG-#, # Ω coax|RG-#、# Ω 同軸</item>
+        <item>Or a #:# balun (SWR #).|または #:# バラン (SWR #)。</item>
+        <item>Left as it is, reception loses about # dB.|このままだと受信は約 # dB 低下します。</item>
+        <item>Left as it is, reception loses about # dB: often acceptable for listening.|このままだと受信は約 # dB 低下しますが、聞くだけなら多くの場合許容範囲です。</item>
+        <item>These signals are vertically polarised: mount it vertically (up to # dB of difference in line of sight).|これらの信号は垂直偏波です。垂直に取り付けてください（見通しで最大 # dB の差）。</item>
+        <item>Good coverage of the sky.|上空を良くカバーします。</item>
+        <item>Not resonant at the target: tune it.|目標周波数で共振していません。調整してください。</item>
+        <item>Receives from all directions around the horizon.|水平方向の全方位から受信します。</item>
+        <item>Little gain toward the horizon.|水平方向の利得が小さいです。</item>
+        <item>Its usable bandwidth (# MHz) is narrower than the band (# MHz), with somewhat more loss at the edges.|使用可能な帯域 (# MHz) がバンド (# MHz) より狭く、端で損失がやや増えます。</item>
+        <item>Its usable bandwidth (# MHz) is narrower than the band (# MHz).|使用可能な帯域 (# MHz) がバンド (# MHz) より狭いです。</item>
+        <item>the ground model is limited to heights of # wavelengths (# m here)|大地モデルは高さ # 波長まで（ここでは # m）です</item>
+        <item>conductor too thick for this antenna at this frequency (limit # mm)|この周波数のこのアンテナには導体が太すぎます（上限 # mm）</item>
+        <item>It has a deep null in part of the sky.|上空の一部に深いヌルがあります。</item>
+        <item>* must be between # and #|*：#～# の範囲にしてください</item>
+        <item>* must be a number|*：数値を入力してください</item>
+        <item>* must be a whole number|*：整数を入力してください</item>
+        <item>*: choose one of the options|*：選択肢から選んでください</item>
+        <item>Linear polarisation loses # dB on circularly polarised satellites.|直線偏波は円偏波の衛星で # dB 損をします。</item>
+        <item>Vertical polarisation, as these signals use.|これらの信号と同じ垂直偏波です。</item>
+        <item>Angle between the arms|エレメント間の角度</item>
+        <item>Tip to tip|端から端まで</item>
+        <item>top view|上面図</item>
+        <item>For # MHz satellites lay it flat (arms horizontal), with the V pointing north or south and clear sky around it.|# MHz 帯の衛星には水平に寝かせ（両エレメントとも水平）、V を北か南に向け、周囲の空が開けた場所に置きます。</item>
+        <item>Being linear it loses # dB on circularly polarised satellites, but it has no null overhead and is very easy to build.|直線偏波なので円偏波の衛星で # dB 損をしますが、天頂にヌルがなく、とても簡単に作れます。</item>
+        <item>Two rods in a screw terminal block are enough; add a ferrite clamp on the coax.|ねじ端子台に 2 本の棒で十分です。同軸にクランプフェライトを付けます。</item>
+        <item>to the centre pin of the connector|コネクターの中心ピンへ</item>
+        <item>cut #|# 本切る</item>
+        <item>below the horizontal|水平より下</item>
+        <item>side view|側面図</item>
+        <item>Radials bent down about #° bring the impedance near # ohm; flat ones give about # ohm.|ラジアルを約 #° 下げるとインピーダンスは # Ω に近づき、水平だと約 # Ω です。</item>
+        <item>A panel connector (SO-#, N) is a handy base: radiator on the pin, radials on the four screws.|パネル用コネクター (SO-#、N) がベースに便利です。ピンに放射エレメント、4 本のねじにラジアルを付けます。</item>
+        <item>Put a ferrite clamp or a few turns of coax right below the radials, or the outside of the coax radiates too.|ラジアルのすぐ下にクランプフェライトか同軸を数回巻いたチョークを入れます。ないと同軸の外側も放射します。</item>
+        <item>no resonance found near this length|この長さの近くに共振点がありません</item>
+        <item>above the coil|コイルより上</item>
+        <item>Series coil|直列コイル</item>
+        <item>for example # turns of # mm wire, Ø # mm, # mm long|例：# mm 線で # 回、Ø # mm、長さ # mm</item>
+        <item>The radiator is longer than resonance: the series coil at the base cancels its capacitive reactance.|放射エレメントは共振長より長く、ベースの直列コイルが容量性リアクタンスを打ち消します。</item>
+        <item>The extra gain toward the horizon needs a large flat ground (car roof); on short radials the lobe rises.|水平方向の利得増には広く平らな地板（車の屋根）が必要です。短いラジアルではローブが上を向きます。</item>
+        <item>Fine-tune by stretching or squeezing the coil.|コイルを伸縮させて微調整します。</item>
+        <item>this type has no resonant length to tune|この形式には調整する共振長がありません</item>
+        <item>Total height|全高</item>
+        <item>Stub|スタブ</item>
+        <item>short side, from the bottom|短い側、下端から</item>
+        <item>Tap|タップ</item>
+        <item>feed point, from the bottom|給電点、下端から</item>
+        <item>centre to centre|中心間</item>
+        <item>tap # mm|タップ # mm</item>
+        <item>Coax centre to the long side, shield to the stub side, both at the tap height; the bottom may be earthed.|同軸の芯線を長い側、シールドをスタブ側に、どちらもタップの高さで接続。下端は接地できます。</item>
+        <item>“Tune” finds the length and the tap for # ohm. When building, slide the tap for the lowest SWR.|「調整」で # Ω になる長さとタップを求めます。製作時は SWR が最小になるようタップを動かします。</item>
+        <item>Needs a choke below the feed point: without it the coax becomes part of the antenna.|給電点の下にチョークが必要です。ないと同軸がアンテナの一部になります。</item>
+        <item>the spacing must be at least # conductor diameters|間隔は導体直径の # 倍以上にしてください</item>
+        <item>the spacing is too large for a transmission line (limit # mm)|伝送線路としては間隔が広すぎます（上限 # mm）</item>
+        <item>no # ohm match found with this spacing and diameter|この間隔と直径では # Ω の整合点がありません</item>
+        <item>Gap above the stub|スタブ上の隙間</item>
+        <item>A J-pole with a folded half-wave radiator; often made of # or # ohm ribbon (set the insulation factor to about #).|半波長部を折り返した J ポール。# Ω や # Ω のリボンフィーダーでよく作られます（絶縁係数は約 # に）。</item>
+        <item>In free space the model gives practically the gain of a J-pole or a dipole, not the # dB sometimes claimed.|自由空間での計算利得は J ポールやダイポールとほぼ同じで、時に言われる # dB にはなりません。</item>
+        <item>“Tune” finds the length and the tap for # ohm. Add a choke below the feed point.|「調整」で # Ω になる長さとタップを求めます。給電点の下にチョークを入れてください。</item>
+        <item>Coax sections|同軸の各段</item>
+        <item>cut #, electrical half waves (shield to shield)|# 本切る、電気長で半波長（シールド間）</item>
+        <item>Top whip|先端エレメント</item>
+        <item>quarter wave, on the centre of the last section|1/4 波長、最終段の芯線に</item>
+        <item>Bottom sleeve|下部スリーブ</item>
+        <item>quarter-wave tube over the feed coax, or a ferrite choke at this distance|給電同軸にかぶせる 1/4 波長の管、またはこの距離にフェライトチョーク</item>
+        <item>*, # ohm, velocity factor #|*、# Ω、速度係数 #</item>
+        <item>At each joint (×) the centre conductor of one section goes to the shield of the next and the other way round.|各接続点 (×) で、ある段の芯線を次の段のシールドへ、シールドを芯線へとつなぎます。</item>
+        <item>Measure the velocity factor of your cable: # % of error in the sections spoils the pattern.|ケーブルの速度係数を測ってください。各段に # % の誤差があるとパターンが崩れます。</item>
+        <item>Put it inside a PVC or fibreglass tube; the plastic lowers the frequency slightly.|PVC かグラスファイバーの管に入れます。樹脂により周波数が少し下がります。</item>
+        <item>The model includes the outside of the shields, the sections as crossed lossy lines and an ideal choke below the sleeve.|モデルはシールドの外面、損失のある交差線路としての各段、スリーブ下の理想チョークを含みます。</item>
+        <item>Directional: it has to follow the satellite.|指向性：衛星を追尾する必要があります。</item>
+        <item>The model does not conserve power well here (wires too close or too thick): treat the numbers as rough.|ここではモデルの電力収支が合いません（線が近すぎるか太すぎる）。数値は大まかな目安です。</item>
+        <item>Overall length|全長</item>
+        <item>outside to outside|外側から外側まで</item>
+        <item>centre to centre of the two conductors|2 本の導体の中心間</item>
+        <item>Conductor needed|必要な導体</item>
+        <item>one piece, with the gap in the middle|1 本もの、中央に隙間</item>
+        <item>About #-# ohm: use a #:# balun (half-wave coax loop) for # ohm, which leaves a fair match on # ohm too.|約 #～# Ω。#:# バラン（半波長の同軸ループ）で # Ω になり、# Ω でもまずまず整合します。</item>
+        <item>It has more bandwidth than a plain dipole; the middle of the unbroken side may be earthed to the mast.|普通のダイポールより広帯域です。切れ目のない側の中央はマストに接地できます。</item>
+        <item># ohm ribbon also works, with the insulation factor of the ribbon (about #).|# Ω のリボンフィーダーも使えます。絶縁係数はリボンの値（約 #）にします。</item>
+        <item>at # mm|# mm の位置</item>
+        <item>Driven element|放射器</item>
+        <item># mm from the reflector|反射器から # mm</item>
+        <item>Director #|導波器 #</item>
+        <item>Boom|ブーム</item>
+        <item>between the outer elements; add a few cm at each end|両端のエレメント間。両側に数 cm 足してください</item>
+        <item>Rule|設計則</item>
+        <item>NBS, published gain # dBi|NBS、公表利得 # dBi</item>
+        <item>The reflector goes at the back; the antenna receives best from the side of the directors.|反射器が後ろです。導波器の側から最もよく受信します。</item>
+        <item>The driven element must be insulated from a metal boom and split at the centre (or use a folded dipole of about the same length).|放射器は金属ブームから絶縁し、中央で分割します（またはほぼ同じ長さの折り返しダイポールを使用）。</item>
+        <item>Cutting tolerance: about ±# mm for the directors.|切断の許容誤差：導波器で約 ±# mm。</item>
+        <item>The elements are thinner than the published curves cover (# wavelengths).|エレメントが公表曲線の範囲より細いです（# 波長）。</item>
+        <item>Boom correction|ブーム補正</item>
+        <item>already added to the reflector and the directors|反射器と導波器に加算済み</item>
+        <item>The boom is too thick for the correction formula (more than # wavelengths): use insulated elements above the boom.|ブームが補正式には太すぎます（# 波長超）。ブームの上に絶縁したエレメントを使ってください。</item>
+        <item>the NBS tables cover #, #, # and # elements: choose one of those or the DL#WU rule|NBS の表は #、#、#、# エレメントのみです。いずれかを選ぶか、DL#WU 則を使ってください</item>
+        <item>The DL#WU family is meant for # elements or more; shorter ones work, with a worse front-to-back ratio.|DL#WU 系は # エレメント以上向けです。短くても動作しますが、前後比は悪くなります。</item>
+        <item>A: width|A：幅</item>
+        <item>of both elements|両エレメント共通</item>
+        <item>B: driven element tails|B：放射器の折り曲げ部</item>
+        <item>bent toward the reflector|反射器の方へ曲げる</item>
+        <item>C: gap between the tips|C：先端の隙間</item>
+        <item>critical: fix it with a plastic tube|重要：樹脂管で固定する</item>
+        <item>D: reflector tails|D：反射器の折り曲げ部</item>
+        <item>E: depth|E：奥行き</item>
+        <item>Driven element wire|放射器の線材</item>
+        <item>split at the centre|中央で分割</item>
+        <item>Reflector wire|反射器の線材</item>
+        <item>Direct # ohm feed at the centre of the driven element, with a #:# choke.|放射器の中央に # Ω で直接給電し、#:# チョークを入れます。</item>
+        <item>Very good front-to-back ratio in a small size; no metal boom correction is needed on a plastic or wooden frame.|小型で前後比がとても良好です。樹脂や木の枠ならブーム補正は不要です。</item>
+        <item>Vertical mounting suits FM voice, AIS and TETRA; the pattern is then a wide cardioid in azimuth.|FM 音声、AIS、TETRA には垂直取り付けが適します。水平面パターンは幅広いカージオイドになります。</item>
+        <item>The wire diameter is outside the range of the Moxon formulas (# to # wavelengths).|線径がモクソンの計算式の範囲外です（#～# 波長）。</item>
+        <item>right-hand circular|右旋円</item>
+        <item>left-hand circular|左旋円</item>
+        <item>Large loop: width|大ループ：幅</item>
+        <item>horizontal tubes, centre to centre|水平の管、中心間</item>
+        <item>Large loop: height|大ループ：高さ</item>
+        <item>Large loop: conductor|大ループ：導体</item>
+        <item>total; each helical arm # mm|合計。らせん部は各 # mm</item>
+        <item>Small loop: width|小ループ：幅</item>
+        <item>Small loop: height|小ループ：高さ</item>
+        <item>Small loop: conductor|小ループ：導体</item>
+        <item>Twist|ねじり</item>
+        <item>from the top to the bottom|上から下まで</item>
+        <item>Self-phasing: the large loop is inductive and the small one capacitive, which gives the #° between them.|自己位相型：大ループは誘導性、小ループは容量性で、両者の間に #° の位相差が生じます。</item>
+        <item>Bring the coax up inside the mast and make the infinite balun: #-# turns of coax at the top or a ferrite.|同軸はマスト内を通し、上部で同軸を #～# 回巻くかフェライトで無限バランを作ります。</item>
+        <item>At the top the two halves of the feed each join one arm of the large loop and one of the small loop.|上部で、給電の両極をそれぞれ大ループと小ループの片側につなぎます。</item>
+        <item>Seen from above, the arms turn counter-clockwise going down.|上から見て、導体は下へ向かって反時計回りです。</item>
+        <item>Seen from above, the arms turn clockwise going down.|上から見て、導体は下へ向かって時計回りです。</item>
+        <item>A reversed twist gives the opposite polarisation: check this before drilling.|ねじりが逆だと偏波も逆になります。穴をあける前に確認してください。</item>
+        <item>Circular polarisation loses # dB on vertical signals.|円偏波は垂直偏波の信号で # dB 損をします。</item>
+        <item>Right-hand circular polarisation, like these satellites.|これらの衛星と同じ右旋円偏波です。</item>
+        <item>Wrong hand of circular polarisation: #-# dB of loss.|円偏波の回転が逆です：#～# dB の損失。</item>
+        <item>Dipoles|ダイポール</item>
+        <item>cut two pairs of arms of half this|この半分の長さのエレメントを 2 組切る</item>
+        <item>Height over the reflector|反射器からの高さ</item>
+        <item>Reflector rods|反射器のロッド</item>
+        <item>quarter wave of # ohm coax with velocity factor # (# for foam: # mm)|# Ω 同軸の 1/4 波長、速度係数 #（発泡は #：# mm）</item>
+        <item>Two crossed dipoles, the second one fed #° later through the phasing line: circular polarisation upward.|交差した 2 本のダイポール。2 本目は位相線路で #° 遅らせて給電し、上方に円偏波を作ります。</item>
+        <item>Swapping the two wires of one dipole reverses the sense.|一方のダイポールの 2 線を入れ替えると旋回方向が逆になります。</item>
+        <item>Weather satellites are RHCP.|気象衛星は RHCP です。</item>
+        <item>#/# of a wave over the reflector gives a wide lobe; #/# concentrates it overhead.|反射器から #/# 波長で広いローブに、#/# 波長で天頂に集中します。</item>
+        <item>Two dipoles in parallel give a low impedance; the model includes the phasing line without loss.|2 本のダイポールの並列でインピーダンスは低くなります。モデルは無損失の位相線路を含みます。</item>
+        <item>Screen|スクリーン</item>
+        <item>minimum width|最小幅</item>
+        <item>Diameter|直径</item>
+        <item>centre to centre of the wire|線の中心間</item>
+        <item>Turn spacing|巻線の間隔</item>
+        <item># turns|# 回巻き</item>
+        <item>Wire needed|必要な線材</item>
+        <item>minimum diameter of the plate or mesh|板または網の最小直径</item>
+        <item>Points along its axis (up in the pattern); wind it like a normal right-hand screw for RHCP.|軸方向（パターンでは上）を向きます。RHCP には通常の右ねじと同じ向きに巻きます。</item>
+        <item>Match it to # ohm with a quarter-wave section, or a flat strip on the first quarter turn close to the plate.|1/4 波長区間、または最初の 1/4 回転を板に近い平たい帯にして # Ω に整合します。</item>
+        <item>The model uses an infinite reflector; with a real # wave plate there is some radiation backward.|モデルは無限大の反射板です。実際の # 波長の板では後方にも少し放射します。</item>
+        <item>Outside the axial-mode range of Kraus (circumference #-# wavelengths, pitch #-# degrees).|Kraus の軸モードの範囲外です（円周 #～# 波長、ピッチ #～# 度）。</item>
+        <item>Conductor length|導体の長さ</item>
+        <item>whole loop|ループ全体</item>
+        <item>Side|一辺</item>
+        <item>Receives best through the loop (front and back), about # dB more than a dipole.|ループを貫く方向（前後）で最もよく受信し、ダイポールより約 # dB 高いです。</item>
+        <item>Fed at the bottom or the top it is horizontally polarised, at a side vertically.|下か上で給電すると水平偏波、横で給電すると垂直偏波になります。</item>
+        <item>About #-# ohm: a quarter-wave section of # ohm coax takes it to # ohm.|約 #～# Ω。# Ω 同軸の 1/4 波長区間で # Ω になります。</item>
+        <item>Cone rods (slant)|コーンのロッド（斜辺）</item>
+        <item># or more, #° cone|# 本以上、#° のコーン</item>
+        <item>Cone base diameter|コーン底部の直径</item>
+        <item>Disc diameter|ディスクの直径</item>
+        <item># or more radial rods, or sheet|放射状のロッド # 本以上、または板</item>
+        <item>Cone top diameter|コーン上部の直径</item>
+        <item>Gap disc to cone|ディスクとコーンの隙間</item>
+        <item>The target frequency is the lowest one it covers; up to about # times that the SWR stays below #-#.|目標周波数が下限です。その約 # 倍まで SWR は #～# 以下に収まります。</item>
+        <item>Coax centre to the disc, shield to the cone.|同軸の芯線をディスクへ、シールドをコーンへ。</item>
+        <item>No balun is needed.|バランは不要です。</item>
+        <item>Wide band means no selectivity: strong FM broadcast signals reach the receiver at full strength, so consider a filter.|広帯域なので選択性がなく、強い FM 放送がそのまま受信機に入ります。フィルターを検討してください。</item>
+        <item>Above about # times the lowest frequency the lobe tilts below or above the horizon.|下限周波数の約 # 倍を超えると、ローブが水平から上か下に傾きます。</item>
+        <item>Patch length|パッチの長さ</item>
+        <item>resonant side|共振する辺</item>
+        <item>Patch width|パッチの幅</item>
+        <item>Truncated corners|切り落とす角</item>
+        <item>cut two opposite corners at #°, this long on each side|対角の 2 か所を #° で、各辺この長さだけ切る</item>
+        <item>Feed point from the edge|端から給電点まで</item>
+        <item>for # ohm, on the centre line|# Ω 用、中心線上</item>
+        <item>Ground plane|地板</item>
+        <item>minimum; by # mm|最小、× # mm</item>
+        <item>Edge resistance|端の抵抗</item>
+        <item>FR-# is lossy and its permittivity varies by several per cent between batches: make a first one to measure and rescale.|FR-# は損失があり、誘電率はロットごとに数 % 変わります。まず 1 枚作って測定し、寸法を補正してください。</item>
+        <item>Low-loss laminate (Rogers, PTFE) or air spacing gives far more gain and bandwidth.|低損失基板（Rogers、PTFE）や空気層なら、利得も帯域もずっと大きくなります。</item>
+        <item>Points up in the pattern.|パターンでは上を向いています。</item>
+        <item>For GNSS a ready-made active ceramic patch is cheaper; this one is good for learning.|GNSS には市販のアクティブセラミックパッチの方が安価です。これは学習向きです。</item>
+        <item>substrate too thick for the patch formulas (limit # mm here)|パッチの計算式には基板が厚すぎます（ここでは上限 # mm）</item>
+        <item>Very narrow: small errors of size or permittivity move it out of the band.|帯域が非常に狭く、寸法や誘電率のわずかな誤差でバンドから外れます。</item>
+        <item>Use a thicker substrate.|より厚い基板を使ってください。</item>
+        <item>vertical (loop standing up)|垂直（ループを立てた状態）</item>
+        <item>Coupling loop diameter|結合ループの直径</item>
+        <item>fed by the coax, opposite the capacitor|同軸で給電、コンデンサーの反対側</item>
+        <item>Tuning capacitor|同調コンデンサー</item>
+        <item>with low loss (air)|低損失（空気）のもの</item>
+        <item>Inductance|インダクタンス</item>
+        <item>copper loss only|銅損のみ</item>
+        <item>Below about # MHz external noise dominates, so a low efficiency hardly matters for reception; the deep nulls help to reject a local noise source.|約 # MHz 以下では外来雑音が支配的なので、低い効率は受信にほとんど影響しません。深いヌルは近くの雑音源の除去に役立ちます。</item>
+        <item>It must be retuned with the capacitor for every frequency; the size of the coupling loop sets the match.|周波数ごとにコンデンサーで再同調が必要です。整合は結合ループの大きさで決まります。</item>
+        <item>Capacitor, solder joints and nearby objects lower the efficiency further.|コンデンサー、はんだ接続、周囲の物体により効率はさらに下がります。</item>
+        <item>the loop is not small at this frequency: its diameter must stay below # mm|この周波数では小型ループになりません。直径を # mm 未満にしてください</item>
+        <item>the conductor is too thick for this loop|このループには導体が太すぎます</item>
+        <item>no amplifier|アンプなし</item>
+        <item>amplifier at the antenna|アンプをアンテナ側に</item>
+        <item>amplifier at the receiver|アンプを受信機側に</item>
+        <item>An amplifier would improve the signal-to-noise ratio by only # dB: external noise already dominates here.|アンプによる SN 比の改善は # dB だけです。ここではすでに外来雑音が支配的です。</item>
+        <item>This much gain overloads most SDR receivers near strong transmitters: put a band filter before it.|これだけの利得は、強い送信所の近くでは多くの SDR 受信機を飽和させます。前段にバンドフィルターを入れてください。</item>
+        <item>An amplifier improves the signal-to-noise ratio by up to # dB; here it makes little difference where it goes.|アンプで SN 比が最大 # dB 改善します。ここでは設置場所による差はわずかです。</item>
+        <item>An amplifier improves the signal-to-noise ratio by up to # dB; at the antenna it is # dB better than at the receiver.|アンプで SN 比が最大 # dB 改善します。アンテナ側に置くと受信機側より # dB 良くなります。</item>
+        <item>W#RP chart|W#RP のグラフ</item>
+        <item>SV#BSX table|SV#BSX の表</item>
+        <item>the model is not valid for these dimensions (wires too close or too thick)|この寸法ではモデルが無効です（線が近すぎるか太すぎる）</item>
+        <item>the model of this antenna cannot be solved|このアンテナのモデルを解けません</item>
+        <item>the frequency must be between # MHz and # GHz|周波数は # MHz～# GHz にしてください</item>
+        <item>unknown antenna type|不明なアンテナ形式</item>
+        <item>too many segments (#)|セグメントが多すぎます (#)</item>
+        <item>* must be between # and # mm|*：#～# mm の範囲にしてください</item>
+        <item>* must be between # and # m|*：#～# m の範囲にしてください</item>
+        <item>* must be between # and # ×|*：#～# × の範囲にしてください</item>
+        <item>* must be between # and # °|*：#～# ° の範囲にしてください</item>
+        <item>* must be between # and # λ|*：#～# λ の範囲にしてください</item>
+        <item>* must be between # and # Ω|*：#～# Ω の範囲にしてください</item>
+        <item>* must be between # and # % of stub|*：#～# (スタブの %) の範囲にしてください</item>
+    </string-array>
+</resources>

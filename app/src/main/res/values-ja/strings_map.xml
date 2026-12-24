@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="native_map">
+        <item>Under way using engine|機走中</item>
+        <item>At anchor|錨泊中</item>
+        <item>Not under command|運転不自由</item>
+        <item>Restricted manoeuvrability|操縦性能制限</item>
+        <item>Constrained by her draught|喫水制限</item>
+        <item>Moored|係留中</item>
+        <item>Aground|座礁</item>
+        <item>Engaged in fishing|漁労中</item>
+        <item>Under way sailing|帆走中</item>
+        <item>Reserved (HSC)|予約 (HSC)</item>
+        <item>Reserved (WIG)|予約 (WIG)</item>
+        <item>Towing astern|船尾曳航中</item>
+        <item>Pushing ahead / towing alongside|押航・横抱き曳航中</item>
+        <item>Reserved|予約</item>
+        <item>AIS-SART active|AIS-SART 作動中</item>
+        <item>Fishing|漁船</item>
+        <item>Towing|曳航船</item>
+        <item>Towing (large)|曳航船(大型)</item>
+        <item>Dredging|浚渫船</item>
+        <item>Diving|潜水作業船</item>
+        <item>Military|軍艦</item>
+        <item>Sailing|帆船</item>
+        <item>Pleasure craft|プレジャーボート</item>
+        <item>Pilot vessel|水先船</item>
+        <item>Search and rescue|捜索救助船</item>
+        <item>Tug|タグボート</item>
+        <item>Port tender|港湾業務船</item>
+        <item>Anti-pollution|汚染防除船</item>
+        <item>Law enforcement|法執行船</item>
+        <item>Local vessel|地域船</item>
+        <item>Medical transport|医療輸送船</item>
+        <item>Non-combatant|非交戦国船</item>
+        <item>Wing in ground|表面効果翼船</item>
+        <item>High-speed craft|高速船</item>
+        <item>Passenger|旅客船</item>
+        <item>Cargo|貨物船</item>
+        <item>Tanker|タンカー</item>
+        <item>Other|その他</item>
+        <item>Type #|タイプ #</item>
+        <item>*, hazardous A|*、危険物 A</item>
+        <item>*, hazardous B|*、危険物 B</item>
+        <item>*, hazardous C|*、危険物 C</item>
+        <item>*, hazardous D|*、危険物 D</item>
+        <item>Aid to navigation|航路標識</item>
+        <item>Reference point|基準点</item>
+        <item>Fixed structure off shore|洋上固定構造物</item>
+        <item>Emergency wreck marking buoy|沈船標識ブイ</item>
+        <item>Light, without sectors|灯(分弧なし)</item>
+        <item>Light, with sectors|灯(分弧あり)</item>
+        <item>Leading light front|導灯(前)</item>
+        <item>Leading light rear|導灯(後)</item>
+        <item>Beacon, cardinal *|立標・方位 *</item>
+        <item>Beacon, port hand|立標・左舷</item>
+        <item>Beacon, starboard hand|立標・右舷</item>
+        <item>Beacon, preferred channel port hand|立標・優先航路左舷</item>
+        <item>Beacon, preferred channel starboard hand|立標・優先航路右舷</item>
+        <item>Beacon, isolated danger|立標・孤立障害</item>
+        <item>Beacon, safe water|立標・安全水域</item>
+        <item>Beacon, special mark|立標・特殊</item>
+        <item>Cardinal mark *|方位標識 *</item>
+        <item>Port hand mark|左舷標識</item>
+        <item>Starboard hand mark|右舷標識</item>
+        <item>Preferred channel port hand|優先航路左舷</item>
+        <item>Preferred channel starboard hand|優先航路右舷</item>
+        <item>Isolated danger|孤立障害標識</item>
+        <item>Safe water|安全水域標識</item>
+        <item>Special mark|特殊標識</item>
+        <item>Light vessel / LANBY / rig|灯船・大型ブイ・リグ</item>
+        <item>* (overlay)|*(重ね文字)</item>
+        <item>Police|警察</item>
+        <item>Digipeater|デジピーター</item>
+        <item>Phone|電話</item>
+        <item>DX cluster|DX クラスター</item>
+        <item>HF gateway|HF ゲートウェイ</item>
+        <item>Gateway|ゲートウェイ</item>
+        <item>Small aircraft|小型機</item>
+        <item>Large aircraft|大型機</item>
+        <item>Aircraft|航空機</item>
+        <item>Mobile satellite station|移動衛星局</item>
+        <item>Wheelchair|車椅子</item>
+        <item>Snowmobile|スノーモービル</item>
+        <item>Red Cross|赤十字</item>
+        <item>House (QTH)|自宅 (QTH)</item>
+        <item>House (HF)|自宅 (HF)</item>
+        <item>Red dot|赤い点</item>
+        <item>Fire|火災</item>
+        <item>Campground|キャンプ場</item>
+        <item>Motorcycle|オートバイ</item>
+        <item>Railroad engine|機関車</item>
+        <item>Car|自動車</item>
+        <item>File server|ファイルサーバー</item>
+        <item>Hurricane|ハリケーン</item>
+        <item>Aid station|救護所</item>
+        <item>Canoe|カヌー</item>
+        <item>Farm vehicle|農業車両</item>
+        <item>Grid square|グリッドスクエア</item>
+        <item>School|学校</item>
+        <item>NTS station|NTS 局</item>
+        <item>Balloon|気球</item>
+        <item>Recreational vehicle|キャンピングカー</item>
+        <item>Space shuttle|スペースシャトル</item>
+        <item>Bus|バス</item>
+        <item>Weather service|気象機関</item>
+        <item>Weather station|気象局</item>
+        <item>Helicopter|ヘリコプター</item>
+        <item>Yacht|ヨット</item>
+        <item>Person|人</item>
+        <item>DF triangle|方探三角</item>
+        <item>Post office|郵便局</item>
+        <item>Dish antenna|パラボラアンテナ</item>
+        <item>Ambulance|救急車</item>
+        <item>Bicycle|自転車</item>
+        <item>Incident command post|現場指揮所</item>
+        <item>Fire department|消防署</item>
+        <item>Horse|馬</item>
+        <item>Fire truck|消防車</item>
+        <item>Glider|グライダー</item>
+        <item>Truck|トラック</item>
+        <item>Laptop|ノートパソコン</item>
+        <item>Mic-E repeater|Mic-E リピーター</item>
+        <item>Node|ノード</item>
+        <item>Antenna|アンテナ</item>
+        <item>Ship|船</item>
+        <item>Boat|ボート</item>
+        <item>Truck stop|トラックストップ</item>
+        <item>Truck (# wheeler)|トラック(#輪)</item>
+        <item>Van|バン</item>
+        <item>Water station|給水所</item>
+        <item>Yagi at QTH|自宅の八木アンテナ</item>
+        <item>Shelter|避難所</item>
+        <item>Numbered circle #|番号 #</item>
+        <item>Circle|円</item>
+        <item>Crash site|墜落現場</item>
+        <item>Box|箱</item>
+        <item>SUV|SUV</item>
+        <item>Ham store|無線ショップ</item>
+        <item>Restrooms|トイレ</item>
+        <item>Information|案内</item>
+        <item>Bank|銀行</item>
+        <item>Power plant|発電所</item>
+        <item>Cloud|雲</item>
+        <item>Cloudy|曇り</item>
+        <item>Snow|雪</item>
+        <item>Church|教会</item>
+        <item>Waypoint|ウェイポイント</item>
+        <item>Hail|ひょう</item>
+        <item>Park|公園</item>
+        <item>Advisory|注意報</item>
+        <item>Info kiosk|案内所</item>
+        <item>Emergency|緊急</item>
+        <item>Priority|優先</item>
+        <item>Special|特別</item>
+        <item>Committed|任務中</item>
+        <item>Returning|帰還中</item>
+        <item>In Service|運用中</item>
+        <item>En Route|移動中</item>
+        <item>Off Duty|非番</item>
+        <item>Blowing snow|地吹雪</item>
+        <item>Coast Guard|沿岸警備隊</item>
+        <item>Drizzle|霧雨</item>
+        <item>Smoke|煙</item>
+        <item>Freezing rain|着氷性の雨</item>
+        <item>Snow shower|にわか雪</item>
+        <item>Haze|煙霧</item>
+        <item>Rain shower|にわか雨</item>
+        <item>Lightning|雷</item>
+        <item>Lighthouse|灯台</item>
+        <item>Navigation buoy|航路ブイ</item>
+        <item>Rocket|ロケット</item>
+        <item>Parking|駐車場</item>
+        <item>Earthquake|地震</item>
+        <item>Restaurant|レストラン</item>
+        <item>Satellite|衛星</item>
+        <item>Thunderstorm|雷雨</item>
+        <item>Sunny|晴れ</item>
+        <item>Pharmacy|薬局</item>
+        <item>Yacht club|ヨットクラブ</item>
+    </string-array>
+</resources>
