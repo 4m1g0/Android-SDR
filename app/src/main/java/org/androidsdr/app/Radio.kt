@@ -20,6 +20,8 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -144,6 +146,8 @@ object Radio {
         Antennas.init(app)
         Rewind.init(app)
         History.init(app)
+        TetraCodec.init(app.noBackupFilesDir)
+        scope.launch { state.map { it.app to it.phase }.distinctUntilChanged().collect { if (it.first == AppId.TETRA) TetraCodec.prepare() } }
         scope.launch { for (x in retunes) if (_state.value.phase == Phase.RUNNING) Native.tune(_state.value.center) }
         scope.launch {
             val s = DoubleArray(8)

@@ -101,7 +101,9 @@
     <string name="voice">voice</string>
     <string name="no_signal">No signal on this channel</string>
     <string name="network_encrypted">Encrypted network: calls are listed but cannot be heard</string>
-    <string name="no_codec">Built without the voice codec</string>
+    <string name="codec_preparing">Preparing the voice codec (it is downloaded from ETSI, only once)…</string>
+    <string name="codec_offline">No voice: its codec has to be downloaded from ETSI, once. Tap to try again.</string>
+    <string name="codec_failed">No voice: its codec could not be prepared. Tap to try again.</string>
     <string name="idle_usb">Connect an RTL-SDR or a HackRF</string>
     <string name="map_range">" · farthest %1$.0f km"</string>
     <string name="traffic">TRAFFIC</string>

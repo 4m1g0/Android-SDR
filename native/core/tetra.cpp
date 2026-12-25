@@ -30,14 +30,17 @@ constexpr int kJudged = 10;                        // the last frames that say w
 constexpr size_t kMaxCalls = 64, kMaxCarriers = 64, kMaxSeen = 64;
 
 #ifdef HAVE_TETRA_CODEC
-constexpr bool kHaveCodec = true;
+bool haveCodec() { return tetra_codec_ready(); }        // on the phone it can come at any moment
 class Speech {
 public:
-    Speech() : c_(tetra_codec_new()) {}
+    Speech() = default;
     ~Speech() { tetra_codec_free(c_); }
     Speech(const Speech&) = delete;
     Speech& operator=(const Speech&) = delete;
-    void reset() { if (c_) tetra_codec_reset(c_); }
+    void reset() {
+        if (c_) tetra_codec_reset(c_);
+        else c_ = tetra_codec_new();
+    }
     bool decode(const Bits& bits, std::vector<float>& pcm) {        // false: the CRC failed
         int16_t s[TETRA_CODEC_SAMPLES];
         pcm.clear();
@@ -48,10 +51,10 @@ public:
     }
 
 private:
-    tetra_codec* c_;
+    tetra_codec* c_ = nullptr;
 };
 #else
-constexpr bool kHaveCodec = false;
+bool haveCodec() { return false; }
 class Speech {
 public:
     void reset() {}
@@ -462,7 +465,7 @@ private:
             s.frames = 0;
             s.held.clear();
             s.judged = s.speech = false;
-        } else if (type4 && kHaveCodec) {
+        } else if (type4 && haveCodec()) {
             voiceFrame(s, tn, *type4);
         }
         follow(t_);
@@ -562,7 +565,7 @@ private:
         number(j, "src", k.who.talker);
         number(j, "dst", k.who.group);
         // Not encrypted as far as is known, but what arrives is not speech: null.
-        j.add("group", true).raw("encrypted", k.encrypted ? "true" : k.samples || !kHaveCodec ? "false" : "null");
+        j.add("group", true).raw("encrypted", k.encrypted ? "true" : k.samples || !haveCodec() ? "false" : "null");
         number(j, "mcc", k.mcc);
         number(j, "mnc", k.mnc);
         j.add("level_db", 10 * std::log10(static_cast<double>(power_) + 1e-13), 1).add("audio_s", static_cast<double>(k.samples) / 8000, 2);
@@ -586,7 +589,7 @@ private:
             listening_ = fixedSlot_;
             return;
         }
-        auto audible = [&](const Slot& s) { return t - s.last < kGap && !s.encrypted && (!s.judged || s.speech) && kHaveCodec; };
+        auto audible = [&](const Slot& s) { return t - s.last < kGap && !s.encrypted && (!s.judged || s.speech) && haveCodec(); };
         if (listening_) {
             const Slot& s = slots_[listening_ - 1];
             const Call* c = callOf(s);
@@ -766,7 +769,7 @@ private:
         if (lock && freqError_) j.add("freq_error_hz", *freqError_, 0);
         else j.null("freq_error_hz");
         j.add("quality", lock ? static_cast<double>(quality_) : 0.0, 3).add("ber", ber_, 2);
-        j.add("bursts_ok", okBlocks_).add("bursts_bad", badBlocks_).add("traffic_slots", trafficSlots_).add("codec", kHaveCodec);
+        j.add("bursts_ok", okBlocks_).add("bursts_bad", badBlocks_).add("traffic_slots", trafficSlots_).add("codec", haveCodec());
         j.raw("slot_mode", fixedSlot_ ? std::to_string(fixedSlot_) : "\"auto\"");
         if (listening_) j.add("listening", listening_);
         else j.null("listening");

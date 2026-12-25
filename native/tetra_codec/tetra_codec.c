@@ -86,6 +86,8 @@ void tetra_codec_reset(tetra_codec *c) {
     save(c);
 }
 
+int tetra_codec_ready(void) { return 1; }
+
 tetra_codec *tetra_codec_new(void) {
     tetra_codec *c = (tetra_codec *)malloc(sizeof *c);
     if (c) tetra_codec_reset(c);

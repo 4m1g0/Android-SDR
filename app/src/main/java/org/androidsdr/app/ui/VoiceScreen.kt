@@ -65,6 +65,7 @@ import org.androidsdr.app.Playback
 import org.androidsdr.app.R
 import org.androidsdr.app.Radio
 import org.androidsdr.app.RadioState
+import org.androidsdr.app.TetraCodec
 import org.androidsdr.app.VoiceEvent
 import org.androidsdr.app.VoiceState
 import org.androidsdr.app.VoiceText
@@ -144,7 +145,14 @@ private fun Status(app: AppId, s: VoiceState) = Column(Modifier.fillMaxWidth().b
     val locked = signal?.optBoolean(if (dmr) "locked" else "lock") == true
     Text(if (locked) (if (dmr) dmrNetwork(m, signal!!) else tetraNetwork(m!!)) else stringResource(R.string.no_signal), color = if (locked) Accent else Color.Gray, fontSize = 13.sp)
     if (locked && !dmr && m!!.optBoolean("encryption")) Text(stringResource(R.string.network_encrypted), fontSize = 12.sp, color = Amber)
-    if (!dmr && m?.optBoolean("codec") == false) Text(stringResource(R.string.no_codec), fontSize = 12.sp, color = Amber)
+    if (dmr) return@Column
+    val codec by TetraCodec.state.collectAsStateWithLifecycle()
+    when (codec) {
+        TetraCodec.State.NONE, TetraCodec.State.READY -> {}
+        TetraCodec.State.PREPARING -> Text(stringResource(R.string.codec_preparing), fontSize = 12.sp, color = Color.Gray)
+        TetraCodec.State.OFFLINE, TetraCodec.State.FAILED -> Text(stringResource(if (codec == TetraCodec.State.OFFLINE) R.string.codec_offline else R.string.codec_failed),
+            Modifier.clickable { TetraCodec.prepare() }, fontSize = 12.sp, color = Amber)
+    }
 }
 
 @Composable

@@ -60,8 +60,11 @@ class CallsTest {
     }
 
     @Test fun tetraRecordsWhatIsNotHeard() {
+        TetraCodec.prepare()                                          // the first time it needs the network
+        val end = System.currentTimeMillis() + 40_000
+        while (TetraCodec.state.value == TetraCodec.State.PREPARING && System.currentTimeMillis() < end) Thread.sleep(50)
+        assertEquals(TetraCodec.State.READY, TetraCodec.state.value)
         val (calls, recordings) = run(AppId.TETRA, "tetra", 392.0e6, "392100000", "1")
-        assumeTrue("no codec", recordings.isNotEmpty())
         assertEquals(setOf(2), recordings.map { it.getJSONObject("call").getInt("slot") }.toSet())
         assertTrue(calls.any { it.getInt("slot") == 3 && it.optBoolean("encrypted") })
     }

@@ -44,4 +44,5 @@ object Native {
     external fun rewindSave(fd: Int, from: Double, to: Double, iq: Boolean, center: Double, mode: Int, vfo: Double, bandwidth: Double, squelch: Boolean, squelchDb: Double): Double
     external fun rewindCancel()
     external fun rewindSaved(): Double
+    external fun tetraCodec(names: Array<String>, files: Array<ByteArray>): String?
 }

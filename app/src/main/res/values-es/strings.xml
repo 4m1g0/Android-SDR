@@ -101,7 +101,9 @@
     <string name="voice">voz</string>
     <string name="no_signal">Sin señal en este canal</string>
     <string name="network_encrypted">Red cifrada: se ven las llamadas, pero no se pueden oír</string>
-    <string name="no_codec">Compilada sin el códec de voz</string>
+    <string name="codec_preparing">Preparando el códec de voz (se descarga de ETSI, solo una vez)…</string>
+    <string name="codec_offline">Sin voz: hay que descargar su códec de ETSI, una vez. Toca para reintentar.</string>
+    <string name="codec_failed">Sin voz: no se ha podido preparar su códec. Toca para reintentar.</string>
     <string name="idle_usb">Conecta un RTL-SDR o un HackRF</string>
     <string name="map_range">" · máximo %1$.0f km"</string>
     <string name="traffic">TRÁFICO</string>

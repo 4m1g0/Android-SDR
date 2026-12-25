@@ -3,6 +3,8 @@
 Native SDR receiver for Android with RTL-SDR dongles or a HackRF, based on [web-sdr](../web-sdr). Kotlin and Compose for the interface, C++ for the
 radio, the DSP and the audio.
 
+![A LoRaWAN packet: received, with what it says, and its chirps with the value of each symbol](docs/img/lora-packet.png)
+
 ## Status
 
 | Application | State |
@@ -13,7 +15,7 @@ radio, the DSP and the audio.
 | Replay of TETRA and DMR calls (clear ones, 10 to 120 minutes) | Tested on the PC and on the phone, **synthetic signals only** |
 | Analyzer, scanner (with recordings) | Idem, synthetic signals and demo only. No transcription and no "discover" mode |
 | ADS-B | Idem; real aircraft received |
-| AIS, TETRA (needs the ETSI codec for voice), DMR | Idem, **synthetic signals only** |
+| AIS, TETRA, DMR | Idem, **synthetic signals only** |
 | APRS, radiosondes, LoRa (LoRaWAN, Meshtastic), satellites (map of the orbits, APT, SSTV, LRPT, passes) | Idem, **synthetic signals only** |
 | Sensors (rtl_433 25.12) | Compared with rtl_433 on real captures; not with a receiver |
 | Antennas: designer with 3D view, cable and noise, field test, my antennas | The calculations and the results of a test, compared with the original; the field test, synthetic signals only |
@@ -36,8 +38,9 @@ Needs JDK 21, and the Android SDK with `platforms;android-37.2`, `build-tools;37
 ```bash
 export JAVA_HOME=~/Android/jdk            # local.properties: sdk.dir=<path of the SDK>
 ./gradlew :app:assembleDebug              # app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:assembleRelease            # to distribute; signed with the debug key
 ~/Android/Sdk/platform-tools/adb install -r app/build/outputs/apk/debug/app-debug.apk
-python3 native/tetra_codec/fetch.py       # optional, once: TETRA voice. The ETSI codec cannot be distributed, nor an APK that has it
+python3 native/tetra_codec/fetch.py       # optional, once: the voice of TETRA in the tests on the PC. The application does not use it (see below)
 native/tests/run.sh [path to web-sdr]     # tests on the PC; the others in native/tests/test_*.sh, one for each part
 native/tests/make_demo_*.py               # recordings with synthetic signals, in build/demo
 
@@ -54,8 +57,8 @@ adb shell am instrument -w org.androidsdr.app.test/androidx.test.runner.AndroidJ
 native/core/           DSP, engine, analyzer, scanner, decoders and demo source: plain C++17, also built on the PC
 native/tests/          tests, most of them comparisons with web-sdr
 native/ism/            rtl_433 behind the interface of the decoders
-native/tetra_codec/    wrapper of the ETSI speech codec (fetched, not included)
-native/third_party/    libusb, librtlsdr, libhackrf, mbelib and rtl_433 (versions and changes in its README)
+native/tetra_codec/    wrapper of the ETSI speech codec (not included), and what compiles it on the phone
+native/third_party/    libusb, librtlsdr, libhackrf, mbelib, rtl_433 and TinyCC (versions and changes in its README)
 app/src/main/cpp/      RTL-SDR and HackRF sources, AAudio output, JNI
 app/src/main/java/     Radio (owner of the receiver), Feeds (what the applications receive), RadioService, MainActivity, ui/
 ```
@@ -65,6 +68,10 @@ let an app enumerate USB devices from C, so Kotlin opens the dongle and passes i
 
 The audio output is closed after 10 seconds of silence and opened again when there is sound: HyperOS mutes an application in the background whose output
 has only carried zeros for a minute, and does not unmute it until it is on screen. Checked with TETRA in the background; not with the screen off.
+
+The speech codec of TETRA cannot be distributed. The first time that TETRA is opened, the application downloads its source code from etsi.org (361 KB, with a
+known SHA-256) and keeps it; TinyCC compiles it in memory in every start, in about 10 ms (`TetraCodec.kt`, `codec_run.cpp`). Without a network the first time there
+is signalling but no voice. Its audio is identical to that of clang (`native/tests/test_codec_run.sh`, on a phone).
 
 An application is a `Runner` of the engine. The decoders implement `Decoder` (`decoder.h`): samples in; JSON messages and audio out. `Radio`
 polls the messages and gives them to `Feeds`, which the screens observe. Map tiles come from OpenStreetMap and are kept 30 days. Orbits come from CelesTrak,

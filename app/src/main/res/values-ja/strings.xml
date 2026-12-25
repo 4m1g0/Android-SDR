@@ -101,7 +101,9 @@
     <string name="voice">音声</string>
     <string name="no_signal">このチャンネルに信号がありません</string>
     <string name="network_encrypted">暗号化ネットワーク：通話は一覧に出ますが聞けません</string>
-    <string name="no_codec">音声コーデックなしでビルドされています</string>
+    <string name="codec_preparing">音声コーデックを準備中（初回のみETSIからダウンロード）…</string>
+    <string name="codec_offline">音声なし：コーデックをETSIから一度ダウンロードする必要があります。タップで再試行。</string>
+    <string name="codec_failed">音声なし：コーデックを準備できませんでした。タップで再試行。</string>
     <string name="idle_usb">RTL-SDR または HackRF を接続してください</string>
     <string name="map_range">" · 最遠 %1$.0f km"</string>
     <string name="traffic">交通情報</string>

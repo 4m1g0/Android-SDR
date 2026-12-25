@@ -13,7 +13,8 @@ extern "C" {
 
 typedef struct tetra_codec tetra_codec;
 
-tetra_codec *tetra_codec_new(void);         /* NULL if there is no memory */
+int tetra_codec_ready(void);                /* always, except where it is compiled on the go: codec_run.h */
+tetra_codec *tetra_codec_new(void);         /* NULL if it is not ready or there is no memory */
 void tetra_codec_free(tetra_codec *c);
 void tetra_codec_reset(tetra_codec *c);     /* start of a talk-spurt */
 

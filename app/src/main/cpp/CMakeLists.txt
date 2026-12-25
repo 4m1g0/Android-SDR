@@ -29,7 +29,12 @@ add_library(mbe STATIC ${TP}/mbelib/ambe3600x2450.c ${TP}/mbelib/ecc.c ${TP}/mbe
 target_include_directories(mbe PUBLIC ${TP}/mbelib)
 target_compile_options(mbe PRIVATE -O2 -w -Drand=mbe_noise)        # core/dmr_voice.cpp
 
-add_subdirectory(${NATIVE}/tetra_codec ${CMAKE_CURRENT_BINARY_DIR}/tetra_codec)
+# The ETSI speech codec cannot be distributed: it is never linked here, even if fetch.py has left it for the tests. The phone downloads and compiles it.
+add_library(tetra_codec STATIC ${NATIVE}/tetra_codec/codec_run.cpp ${TP}/tinycc/libtcc.c)
+target_include_directories(tetra_codec PUBLIC ${NATIVE}/tetra_codec PRIVATE ${TP}/tinycc)
+target_compile_definitions(tetra_codec PRIVATE TETRA_CODEC_DIR="${NATIVE}/tetra_codec")
+target_compile_options(tetra_codec PRIVATE -O2 -w)
+set_source_files_properties(${NATIVE}/tetra_codec/codec_run.cpp PROPERTIES OBJECT_DEPENDS "${NATIVE}/tetra_codec/tetra_codec.c;${NATIVE}/tetra_codec/tetra_codec.h")
 
 add_subdirectory(${NATIVE}/ism ${CMAKE_CURRENT_BINARY_DIR}/ism)
 
@@ -42,9 +47,6 @@ endforeach()
 add_library(androidsdr SHARED ${CORE} rtl_source.cpp hackrf_source.cpp audio_out.cpp jni.cpp)
 target_include_directories(androidsdr PRIVATE ${NATIVE}/core)
 target_compile_options(androidsdr PRIVATE -O3 -ffast-math -Wall -Wextra)
-target_link_libraries(androidsdr PRIVATE rtlsdr hackrf mbe ism aaudio log)
-if(TARGET tetra_codec)        # the ETSI speech codec cannot be distributed: see native/tetra_codec/fetch.py
-    target_compile_definitions(androidsdr PRIVATE HAVE_TETRA_CODEC=1)
-    target_link_libraries(androidsdr PRIVATE tetra_codec)
-endif()
+target_compile_definitions(androidsdr PRIVATE HAVE_TETRA_CODEC=1)
+target_link_libraries(androidsdr PRIVATE rtlsdr hackrf mbe ism tetra_codec aaudio log)
 target_link_options(androidsdr PRIVATE -Wl,-z,max-page-size=16384)
