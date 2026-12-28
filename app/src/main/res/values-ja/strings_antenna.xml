@@ -595,4 +595,19 @@
         <item>* must be between # and # Ω|*：#～# Ω の範囲にしてください</item>
         <item>* must be between # and # % of stub|*：#～# (スタブの %) の範囲にしてください</item>
     </string-array>
+    <string name="ant_want">何を受信しますか？</string>
+    <string name="ant_want_fm">FMラジオ</string>
+    <string name="ant_want_planes">航空機</string>
+    <string name="ant_want_ships">船舶</string>
+    <string name="ant_want_satellites">気象衛星</string>
+    <string name="ant_want_balloons">気象気球</string>
+    <string name="ant_want_pmr">特定小電力(PMR446)</string>
+    <string name="ant_want_sensors">433 MHzセンサー</string>
+    <string name="ant_want_lora">LoRa 868 MHz</string>
+    <string name="ant_want_aprs">APRS</string>
+    <string name="ant_want_tetra">TETRA</string>
+    <string name="ant_length">%1$s cmのエレメント2本</string>
+    <string name="ant_length_how">ダイポール：1本を上、1本を下にして同軸の2線につなぎます。金属の上に%1$s cmのロッド1本でも使えます。</string>
+    <string name="ant_length_satellite">衛星用Vダイポール：%1$s cmの2本を水平に120°開き、南北に向けて屋外に置きます。</string>
+    <string name="ant_detail">詳細設計</string>
 </resources>

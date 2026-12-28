@@ -15,12 +15,14 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import org.androidsdr.app.ui.LegalNotice
 import org.androidsdr.app.ui.ReceiverScreen
 
 private const val ACTION_PERMISSION = "org.androidsdr.app.USB_PERMISSION"
 
 class MainActivity : ComponentActivity() {
     private val usb by lazy { getSystemService(UsbManager::class.java) }
+    private var waiting = false
     private val notifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     private val permission = object : BroadcastReceiver() {
@@ -38,7 +40,10 @@ class MainActivity : ComponentActivity() {
         window.attributes = window.attributes.apply { preferredRefreshRate = 60f }      // the spectrum has 37 lines a second
         ContextCompat.registerReceiver(this, permission, IntentFilter(ACTION_PERMISSION), ContextCompat.RECEIVER_NOT_EXPORTED)
         if (Build.VERSION.SDK_INT >= 33) notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-        setContent { ReceiverScreen(onUsb = ::connect) }
+        setContent {
+            ReceiverScreen(onUsb = ::connect)
+            LegalNotice({ if (waiting) connect() }, ::finish)
+        }
         if (savedInstanceState == null) attached(intent)
     }
 
@@ -65,6 +70,8 @@ class MainActivity : ComponentActivity() {
     private fun dongle(): UsbDevice? = usb.deviceList.values.firstOrNull { isRtl(it) || isHackrf(it) }
 
     private fun connect() {
+        waiting = !Legal.accepted.value                 // plugged in before the notice was accepted: it goes on after
+        if (waiting) return
         val device = dongle() ?: return Radio.fail(R.string.no_dongle)
         if (usb.hasPermission(device)) return Radio.start(device)
         // Mutable: Android adds the answer to it.

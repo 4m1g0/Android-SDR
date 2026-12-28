@@ -1,5 +1,13 @@
 package org.androidsdr.app.ui
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.FlowRowScope
+import androidx.compose.foundation.BorderStroke
+import androidx.activity.compose.BackHandler
 import android.app.Activity
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
@@ -8,7 +16,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -18,9 +25,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -28,7 +32,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -100,6 +103,8 @@ fun ReceiverScreen(onUsb: () -> Unit) = MaterialTheme(colorScheme = Colors) {
         }
     }
     var settings by rememberSaveable { mutableStateOf(false) }
+    var folded by rememberSaveable { mutableStateOf("") }          // upright, the applications whose first steps were put away
+    var unfolded by rememberSaveable { mutableStateOf("") }        // lying down they start folded: these were opened
 
     Surface(Modifier.fillMaxSize(), color = Colors.background) {
         Column(Modifier.safeDrawingPadding()) {
@@ -108,7 +113,7 @@ fun ReceiverScreen(onUsb: () -> Unit) = MaterialTheme(colorScheme = Colors) {
                 AppMenu(s)
                 Controls(s, onUsb) { settings = !settings }
             } else AppMenu(s)
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Box(Modifier.weight(1f).fillMaxWidth().testTag("content")) {
                 Column(Modifier.fillMaxSize()) {
                     when (s.app) {
                         AppId.FM -> FmScreen(s)
@@ -122,15 +127,48 @@ fun ReceiverScreen(onUsb: () -> Unit) = MaterialTheme(colorScheme = Colors) {
                         AppId.ANTENNA -> AntennaScreen(s)
                     }
                 }
-                if (s.phase != Phase.RUNNING && (s.app != AppId.ANTENNA && s.app != AppId.SAT && (s.app != AppId.LORA || lora.packets.isEmpty()) || s.error != null)) {      // the calculator needs no receiver
-                    Text(s.error ?: stringResource(if (s.message == R.string.idle && !s.app.demo) R.string.idle_usb else s.message), Modifier.background(Colors.surface.copy(alpha = 0.85f)).padding(16.dp))
-                }
-                if (settings && wide) Settings(s, Modifier.align(Alignment.TopEnd).width(SIDE).fillMaxHeight())
+                if (settings) Settings(s, Modifier.align(if (wide) Alignment.TopEnd else Alignment.BottomCenter).then(if (wide) Modifier.width(SIDE).fillMaxHeight() else Modifier.fillMaxWidth())) { settings = false }
             }
-            if (settings && !wide) Settings(s, Modifier)
+            // Its own room under the application, never over it. The calculator of antennas needs no receiver, and the satellites say their own.
+            // What has gone wrong is always said.
+            val failed = s.error != null || s.message != R.string.idle && s.message != R.string.starting
+            val needed = s.app != AppId.ANTENNA && s.app != AppId.SAT && (s.app != AppId.LORA || lora.packets.isEmpty())
+            if (s.phase != Phase.RUNNING && (s.error != null || needed && !settings)) {        // the settings need the room
+                val name = "," + s.app.name + ","
+                val open = if (wide) name in unfolded else name !in folded
+                Start(s, failed, open) { if (wide) unfolded = if (open) unfolded.replace(name, "") else unfolded + name else folded = if (open) folded + name else folded.replace(name, "") }
+            }
             if (!wide) Row(Modifier.fillMaxWidth().padding(12.dp, 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { Controls(s, onUsb) { settings = !settings } }
         }
     }
+}
+
+/** What to do when nothing is running: the steps, what this application needs, and the demo. Folded, it is one line. */
+@Composable
+private fun Start(s: RadioState, failed: Boolean, open: Boolean, toggle: () -> Unit) =
+    Surface(Modifier.fillMaxWidth().padding(8.dp, 2.dp).testTag("start"), RoundedCornerShape(12.dp), Colors.surface, border = BorderStroke(1.dp, Accent.copy(alpha = 0.4f))) {
+        Column(Modifier.heightIn(max = if (wide()) 160.dp else 230.dp).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
+            val starting = s.phase == Phase.STARTING
+            Row(Modifier.fillMaxWidth().clickable(!starting, onClick = toggle).padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(if (starting) stringResource(R.string.starting) else if (failed) s.error ?: stringResource(s.message) else stringResource(R.string.home_start), Modifier.weight(1f),
+                    fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (failed) Warn else Color.White)
+                if (!starting) Text(stringResource(if (open) R.string.home_hide else R.string.home_show), Modifier.padding(start = 8.dp), fontSize = 12.sp, color = Accent)
+            }
+            if (starting || !open) return@Column
+            Text(stringResource(R.string.home_steps, stringResource(R.string.usb)), fontSize = 12.sp, lineHeight = 16.sp)
+            Text(stringResource(need(s.app)), Modifier.padding(vertical = 4.dp), fontSize = 12.sp, lineHeight = 16.sp, color = Accent)
+            if (s.app.demo) Row(Modifier.padding(bottom = 6.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+                OutlinedButton({ Radio.startDemo() }) { Text(stringResource(R.string.home_try_demo), fontSize = 13.sp) }
+                Text(stringResource(R.string.home_demo_what), Modifier.weight(1f), fontSize = 11.sp, lineHeight = 14.sp, color = Dim)
+            } else Text(stringResource(R.string.home_no_demo), Modifier.padding(bottom = 8.dp), fontSize = 11.sp, color = Dim)
+        }
+    }
+
+private fun need(a: AppId) = when (a) {
+    AppId.FM -> R.string.home_need_fm; AppId.SWEEP -> R.string.home_need_sweep; AppId.SCANNER -> R.string.home_need_scanner; AppId.ADSB -> R.string.home_need_adsb
+    AppId.AIS -> R.string.home_need_ais; AppId.TETRA -> R.string.home_need_tetra; AppId.DMR -> R.string.home_need_dmr; AppId.LORA -> R.string.home_need_lora
+    AppId.ANTENNA -> R.string.home_need_antenna; AppId.APRS -> R.string.home_need_aprs; AppId.SONDE -> R.string.home_need_sonde; AppId.ISM -> R.string.home_need_ism
+    AppId.SAT -> R.string.home_need_sat
 }
 
 /** Start, stop and settings. */
@@ -146,21 +184,52 @@ private fun RowScope.Controls(s: RadioState, onUsb: () -> Unit, onSettings: () -
     TextButton(onSettings) { Text(stringResource(R.string.settings)) }
 }
 
-/** The application in use; a tap shows all of them. */
+/** What each application is for, in words for who does not know what ADS-B or TETRA are. */
+private fun purpose(a: AppId) = when (a) {
+    AppId.FM -> R.string.home_fm; AppId.SWEEP -> R.string.home_sweep; AppId.SCANNER -> R.string.home_scanner; AppId.ADSB -> R.string.home_adsb; AppId.AIS -> R.string.home_ais
+    AppId.TETRA -> R.string.home_tetra; AppId.DMR -> R.string.home_dmr; AppId.LORA -> R.string.home_lora; AppId.ANTENNA -> R.string.home_antenna; AppId.APRS -> R.string.home_aprs
+    AppId.SONDE -> R.string.home_sonde; AppId.ISM -> R.string.home_ism; AppId.SAT -> R.string.home_sat
+}
+
+private val GROUPS = listOf(
+    R.string.home_listen to listOf(AppId.FM, AppId.SCANNER, AppId.DMR, AppId.TETRA),
+    R.string.home_maps to listOf(AppId.ADSB, AppId.AIS, AppId.APRS, AppId.SONDE, AppId.SAT),
+    R.string.home_data to listOf(AppId.LORA, AppId.ISM),
+    R.string.home_tools to listOf(AppId.SWEEP, AppId.ANTENNA),
+)
+
+/** The application in use; a tap shows all of them. Not a lazy list: all of them exist at once. */
 @Composable
 private fun AppMenu(s: RadioState) {
     var open by rememberSaveable { mutableStateOf(false) }
     TextButton({ open = true }, Modifier.padding(horizontal = 4.dp).testTag("apps")) {
         Text("${s.app.icon}  ${stringResource(s.app.title)}  ▾", fontSize = 18.sp)
     }
-    if (open) Dialog({ open = false }, DialogProperties(usePlatformDefaultWidth = false)) {
+    if (!open) return
+    Dialog({ open = false }, DialogProperties(usePlatformDefaultWidth = false)) {
         val wide = wide()
-        LazyVerticalGrid(GridCells.Fixed(if (wide) 6 else 3), Modifier.width(if (wide) 620.dp else 330.dp).background(Colors.surface, RoundedCornerShape(16.dp)).padding(12.dp)) {
-            items(AppId.entries) { a ->
-                Column(Modifier.clickable { open = false; Radio.open(a) }.background(if (a == s.app) Accent.copy(alpha = 0.2f) else Color.Transparent, RoundedCornerShape(12.dp))
-                    .padding(4.dp, 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(a.icon, fontSize = 28.sp)
-                    Text(stringResource(a.title), fontSize = 13.sp, maxLines = 1)
+        @Composable fun item(a: AppId, modifier: Modifier) = Row(
+            modifier.clip(RoundedCornerShape(10.dp)).background(if (a == s.app) Accent.copy(alpha = 0.2f) else Color.White.copy(alpha = 0.04f)).clickable { open = false; Radio.open(a) }.padding(6.dp, 5.dp),
+            Arrangement.spacedBy(6.dp),
+        ) {
+            Text(a.icon, fontSize = 20.sp)
+            Column {
+                Text(stringResource(a.title), fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Text(stringResource(purpose(a)), fontSize = 11.sp, lineHeight = 13.sp, color = Dim)
+            }
+        }
+        @Composable fun head(name: Int) = Text(stringResource(name), Modifier.padding(4.dp, 6.dp, 4.dp, 0.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Accent)
+        Column(Modifier.fillMaxWidth(if (wide) 0.97f else 0.95f).background(Colors.surface, RoundedCornerShape(16.dp)).verticalScroll(rememberScrollState()).padding(8.dp), Arrangement.spacedBy(5.dp)) {
+            if (wide) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                for ((name, apps) in GROUPS) Column(Modifier.weight(1f), Arrangement.spacedBy(5.dp)) {
+                    head(name)
+                    for (a in apps) item(a, Modifier.fillMaxWidth())
+                }
+            } else for ((name, apps) in GROUPS) {
+                head(name)
+                for (pair in apps.chunked(2)) Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(6.dp)) {
+                    for (a in pair) item(a, Modifier.weight(1f).fillMaxHeight())
+                    if (pair.size == 1) Box(Modifier.weight(1f))
                 }
             }
         }
@@ -171,9 +240,7 @@ private fun AppMenu(s: RadioState) {
 private fun ColumnScope.FmScreen(s: RadioState) {
     Panes(1f, {
         Dial(s)
-        FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (m in Mode.entries) FilterChip(s.mode == m, { Radio.setMode(m) }, { Text(m.name, fontSize = 13.sp) })
-        }
+        ChipRow { for (m in Mode.entries) SmallChip(m.name, s.mode == m) { Radio.setMode(m) } }
         Meter(s)
         if (s.mode == Mode.WFM) RdsText()
     }, { if (wide()) Box(Modifier.verticalScroll(rememberScrollState())) { RewindControls(s) } }) { RewindPane(s) }
@@ -191,18 +258,19 @@ private fun RdsText() {
 }
 
 @Composable
-fun Spectrum(s: RadioState, onTap: ((Double) -> Unit)? = null) =
-    AndroidView(::SpectrumView, Modifier.fillMaxSize().clipToBounds()) { it.onTap = onTap; s.phase; it.invalidate() }
+fun Spectrum(s: RadioState, marks: List<SpectrumView.Mark>? = null, still: Boolean = false, onTap: ((Double) -> Unit)? = null) =
+    AndroidView(::SpectrumView, Modifier.fillMaxSize().clipToBounds()) { it.onTap = onTap; it.marks = marks; it.still = still; s.phase; it.invalidate() }
 
 @Composable
-fun Dial(s: RadioState) {
+fun Dial(s: RadioState, small: Boolean = wide(), modifier: Modifier = Modifier) {
     var editing by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth().padding(4.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = if (small) 0.dp else 4.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
         TextButton({ Radio.tune(s.vfo - s.step) }) { Text("−", fontSize = 30.sp) }
-        Text(
-            String.format(Locale.US, if (s.step < 1000) "%.4f" else if (s.step % 1000 != 0) "%.5f" else "%.3f", s.vfo / 1e6) + " MHz",
-            Modifier.clickable { editing = true }.padding(vertical = 8.dp), fontSize = if (wide()) 23.sp else 30.sp, fontFamily = FontFamily.Monospace,
-        )
+        Column(Modifier.clickable { editing = true }.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(String.format(Locale.US, if (s.step < 1000) "%.4f" else if (s.step % 1000 != 0) "%.5f" else "%.3f", s.vfo / 1e6) + " MHz",
+                fontSize = if (small) 23.sp else 30.sp, fontFamily = FontFamily.Monospace)
+            if (!small) Text(stringResource(R.string.home_dial), fontSize = 10.sp, lineHeight = 12.sp, color = Dim)     // lying down there is no height to spare
+        }
         TextButton({ Radio.tune(s.vfo + s.step) }) { Text("+", fontSize = 30.sp) }
     }
     if (!editing) return
@@ -234,6 +302,7 @@ fun Meter(s: RadioState) {
         }
     }
     val level = if (s.phase == Phase.RUNNING) status[4] else -130.0
+    var asked by remember { mutableStateOf(false) }
     Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
         Box(Modifier.fillMaxWidth().height(6.dp).background(Color(0xFF1B2740))) {
             val open = status[3] != 0.0
@@ -242,68 +311,102 @@ fun Meter(s: RadioState) {
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
             Text(String.format(Locale.US, "%.0f dBFS", level), fontSize = 12.sp)
             if (status[2] != 0.0 && s.phase == Phase.RUNNING) Text(stringResource(R.string.stereo), fontSize = 12.sp, color = Accent)
-            val load = (status[5] * 100).roundToInt()
             val fine = status[6] == 0.0 && status[7] == 0.0
-            Text(if (wide() && fine) "DSP $load %" else stringResource(R.string.stats, load, status[6].toLong(), status[7].toInt()), fontSize = 12.sp)
+            if (s.phase == Phase.RUNNING) Text(stringResource(if (fine) R.string.home_ok else R.string.home_losses) + " ⓘ", Modifier.clickable { asked = true }, fontSize = 12.sp, color = if (fine) Dim else Warn)
         }
+        val numbers = stringResource(R.string.stats, (status[5] * 100).roundToInt(), status[6].toLong(), status[7].toInt())
+        if (s.phase == Phase.RUNNING && (status[6] != 0.0 || status[7] != 0.0)) Text(numbers, fontSize = 11.sp, color = Dim)
+        if (asked) HelpDialog(stringResource(R.string.channel), numbers + "\n\n" + stringResource(R.string.home_stats_help)) { asked = false }
     }
 }
 
+/** The name of a setting; with [help], a tap explains it. */
 @Composable
-fun Setting(name: String, value: String, content: @Composable () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(name, Modifier.width(92.dp), fontSize = 13.sp)
+private fun Name(name: String, help: String?, modifier: Modifier = Modifier) {
+    var asked by remember { mutableStateOf(false) }
+    Text(if (help != null) "$name ⓘ" else name, modifier.clickable(help != null) { asked = true }.padding(vertical = 4.dp), fontSize = 13.sp)
+    if (asked) HelpDialog(name, help.orEmpty()) { asked = false }
+}
+
+@Composable
+fun Setting(name: String, value: String, help: String? = null, content: @Composable () -> Unit) {
+    if (value.isEmpty()) {                  // groups of chips: the whole width, under the name
+        Name(name, help)
+        content()
+    } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Name(name, help, Modifier.width(92.dp))
         Box(Modifier.weight(1f)) { content() }
-        Text(value, Modifier.width(64.dp).padding(start = 8.dp), fontSize = 13.sp)
+        Text(value, Modifier.width(72.dp).padding(start = 8.dp), fontSize = 14.sp, fontWeight = FontWeight.Bold)
     }
+}
+
+/** A setting of chips: they take the whole width, under the name. */
+@Composable
+private fun Chips(name: String, help: String? = null, content: @Composable FlowRowScope.() -> Unit) {
+    Name(name, help)
+    ChipRow(Modifier.offset(x = (-12).dp), content = content)          // ChipRow has its own margin, the panel already has one
 }
 
 @Composable
 private fun LanguageSetting() {
     val activity = LocalActivity.current ?: return
     val now = Language.of(activity)
-    Setting("🌐 " + stringResource(R.string.language), "") {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for ((tag, name) in listOf("" to stringResource(R.string.language_phone)) + Language.ALL) FilterChip(now == tag, { Language.set(activity, tag) }, { Text(name) })
-        }
+    Chips("🌐 " + stringResource(R.string.language)) {
+        for ((tag, name) in listOf("" to stringResource(R.string.language_phone)) + Language.ALL) SmallChip(name, now == tag) { Language.set(activity, tag) }
     }
 }
 
 @Composable
-private fun Settings(s: RadioState, modifier: Modifier) = Column(modifier.background(Colors.surface).verticalScroll(rememberScrollState()).padding(16.dp, 8.dp)) {
-    val auto = stringResource(R.string.auto)
-    val off = stringResource(R.string.off)
-    if (s.app == AppId.FM) Setting(stringResource(R.string.bandwidth), "") {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (b in s.mode.bandwidths) {
-                FilterChip(s.bandwidth == b, { Radio.setBandwidth(b) }, { Text(if (b % 1000 == 0) "${b / 1000}k" else String.format(Locale.US, "%.1fk", b / 1000.0)) })
+private fun Head(text: String) = Text(text, Modifier.padding(top = 10.dp, bottom = 2.dp), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Accent)
+
+/** What is of this application, of the receiver and of the phone. Closed with its button or with the key to go back. */
+@Composable
+private fun Settings(s: RadioState, modifier: Modifier, close: () -> Unit) = Surface(modifier, color = Colors.surface, border = BorderStroke(1.dp, Accent.copy(alpha = 0.3f))) {
+    BackHandler(onBack = close)
+    Column {
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("⚙  " + stringResource(s.app.title), Modifier.weight(1f), fontWeight = FontWeight.Bold)
+            OutlinedButton(close) { Text(stringResource(R.string.close)) }
+        }
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp, 0.dp, 16.dp, 8.dp)) {
+            val auto = stringResource(R.string.auto)
+            val off = stringResource(R.string.off)
+            Head(stringResource(R.string.home_this_app))
+            if (s.app == AppId.FM) Chips(stringResource(R.string.bandwidth), stringResource(R.string.home_help_bandwidth)) {
+                for (b in s.mode.bandwidths) SmallChip(if (b % 1000 == 0) "${b / 1000}k" else String.format(Locale.US, "%.1fk", b / 1000.0), s.bandwidth == b) { Radio.setBandwidth(b) }
             }
-        }
-    }
-    if (s.app == AppId.FM) RewindSetting()
-    if (s.gains.isNotEmpty()) {                         // position 0 = automatic, then the steps of the tuner
-        val at = if (s.gain < 0) 0 else 1 + s.gains.indices.minBy { abs(s.gains[it] - s.gain) }
-        Setting(stringResource(R.string.gain), if (at == 0) auto else String.format(Locale.US, "%.1f dB", s.gains[at - 1] / 10.0)) {
-            Slider(at.toFloat(), { v ->
-                val k = v.roundToInt()
-                if (k != at) Radio.setGain(if (k == 0) -1 else s.gains[k - 1])
-            }, valueRange = 0f..s.gains.size.toFloat())
-        }
-    }
-    if (s.app == AppId.FM) Setting(stringResource(R.string.squelch), s.squelch?.let { "$it dB" } ?: off) {
-        Slider((s.squelch ?: -100).toFloat(), { v -> Radio.setSquelch(v.roundToInt().takeIf { it > -100 }) }, valueRange = -100f..-10f)
-    }
-    if (!s.demo) {
-        Setting(stringResource(R.string.ppm), "${s.ppm} ppm") {
-            Row {
-                TextButton({ Radio.setPpm(s.ppm - 1) }) { Text("−") }
-                TextButton({ Radio.setPpm(s.ppm + 1) }) { Text("+") }
+            if (s.gains.isNotEmpty()) {                         // position 0 = automatic, then the steps of the tuner
+                val at = if (s.gain < 0) 0 else 1 + s.gains.indices.minBy { abs(s.gains[it] - s.gain) }
+                Setting(stringResource(R.string.gain), if (at == 0) auto else String.format(Locale.US, "%.1f dB", s.gains[at - 1] / 10.0), stringResource(R.string.home_help_gain)) {
+                    Slider(at.toFloat(), { v ->
+                        val k = v.roundToInt()
+                        if (k != at) Radio.setGain(if (k == 0) -1 else s.gains[k - 1])
+                    }, valueRange = 0f..s.gains.size.toFloat())
+                }
+            } else Text(stringResource(R.string.home_gain_later), fontSize = 12.sp, color = Dim)
+            if (s.app == AppId.FM) Setting(stringResource(R.string.squelch), s.squelch?.let { "$it dB" } ?: off, stringResource(R.string.home_help_squelch)) {
+                Slider((s.squelch ?: -100).toFloat(), { v -> Radio.setSquelch(v.roundToInt().takeIf { it > -100 }) }, valueRange = -100f..-10f)
             }
-        }
-        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            Text(stringResource(R.string.bias), fontSize = 13.sp)
-            Switch(s.bias, Radio::setBias, enabled = s.phase == Phase.RUNNING)
+            if (s.app == AppId.FM) RewindSetting()
+            if (!s.demo) {
+                Head(stringResource(R.string.home_receiver))
+                Setting(stringResource(R.string.ppm), "${s.ppm} ppm", stringResource(R.string.home_help_ppm)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton({ Radio.setPpm(s.ppm - 1) }) { Text("−") }
+                        OutlinedButton({ Radio.setPpm(s.ppm + 1) }) { Text("+") }
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                    Name(stringResource(R.string.bias), stringResource(R.string.home_help_bias), Modifier.weight(1f))
+                    Switch(s.bias, Radio::setBias, enabled = s.phase == Phase.RUNNING)
+                }
+                Text(stringResource(R.string.home_bias_warning), fontSize = 12.sp, color = Warn)
+            }
+            Head(stringResource(R.string.home_phone))
+            LanguageSetting()
+            var legal by rememberSaveable { mutableStateOf(false) }
+            TextButton({ legal = true }) { Text(stringResource(R.string.legal_title)) }
+            if (legal) LegalAgain { legal = false }
         }
     }
-    LanguageSetting()
 }

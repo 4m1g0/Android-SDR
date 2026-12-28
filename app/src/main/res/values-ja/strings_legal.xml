@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="legal_title">受信を始める前に</string>
+    <string name="legal_law">国によっては、特定の周波数帯の受信や、受信できる機器の所持が違法な場合があります。</string>
+    <string name="legal_private">私的な通信（通話、業務用・緊急用の無線、他人どうしのメッセージなど）は法律で保護されていることがあります。暗号化されていなくても、受信、録音、共有が犯罪になる場合があります。</string>
+    <string name="legal_you">このアプリを使う場所の現行の法令を確認してください。受信、録音、公開の内容については、ご自身が責任を負います。</string>
+    <string name="legal_accept">読んだうえで同意します</string>
+    <string name="legal_leave">終了</string>
+</resources>

@@ -1,12 +1,14 @@
 package org.androidsdr.app.ui
 
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -55,8 +56,11 @@ import org.json.JSONObject
 
 private fun clock(time: Long): String = DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(time))
 
+/** An action, apart from the chips that choose what is seen. */
 @Composable
-private fun Chip(on: Boolean, text: String, click: () -> Unit) = FilterChip(on, click, { Text(text, fontSize = 12.sp) })
+private fun Keys(set: Boolean, click: () -> Unit) = OutlinedButton(click, Modifier.height(34.dp), contentPadding = PaddingValues(12.dp, 0.dp)) {
+    Text("🔑 " + stringResource(R.string.keys) + if (set) " ●" else "", fontSize = 13.sp)
+}
 
 // ------------------------------------------------------------------ LoRaWAN
 
@@ -66,15 +70,15 @@ fun ColumnScope.WanPane(s: LoraState, packets: List<LoraPacket>, keys: () -> Uni
     var joins by rememberSaveable { mutableStateOf(false) }
     var chosen by rememberSaveable { mutableStateOf<String?>(null) }
     val join = remember(packets) { packets.filter { it.wan?.optString("mtype").orEmpty().startsWith("Join") } }
-    FlowRow(Modifier.padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp)) {
-        Chip(!joins, stringResource(R.string.devices) + " ${devices.size}") { joins = false }
-        Chip(joins, stringResource(R.string.lora_joins) + " ${join.size}") { joins = true }
-        Chip(s.wanKeys.isNotBlank(), stringResource(R.string.keys), keys)
+    ChipRow {
+        SmallChip(stringResource(R.string.devices) + " ${devices.size}", !joins) { joins = false }
+        SmallChip(stringResource(R.string.lora_joins) + " ${join.size}", joins) { joins = true }
+        Keys(s.wanKeys.isNotBlank(), keys)
     }
     LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
         if (joins) {
             if (join.isEmpty()) item { Empty(R.string.lora_no_joins) }
-            items(join, key = { it.id }) { PacketRow(it, open) }
+            items(join, key = { it.id }) { PacketRow(it, open = open) }
         } else {
             if (devices.isEmpty()) item { Empty(R.string.lora_no_devices) }
             items(devices, key = { it.id }) { d ->
@@ -85,19 +89,19 @@ fun ColumnScope.WanPane(s: LoraState, packets: List<LoraPacket>, keys: () -> Uni
                         Text((if (d.join) "⇄ " else "") + d.id, Modifier.weight(1f), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Text("▲${d.up} ▼${d.down}", fontSize = 13.sp)
                     }
-                    Text("SF${last.sf}  ${fixed(last.snr, 0)} dB  ${clock(last.time)}" + d.counter?.let { "  FCnt $it" }.orEmpty() + if (d.lost > 0) "  " + stringResource(R.string.lora_lost, d.lost) else "", fontSize = 12.sp, color = Color.LightGray)
+                    Text("${last.rate}  ${fixed(last.snr, 0)} dB  ${clock(last.time)}" + d.counter?.let { "  FCnt $it" }.orEmpty() + if (d.lost > 0) "  " + stringResource(R.string.lora_lost, d.lost) else "", fontSize = 12.sp, color = Color.LightGray)
                     if (!on) return@Column
                     Field(stringResource(R.string.lora_network), d.network ?: "—")
                     Field("MIC", micText(d.mic), micColor(d.mic))
                     if (d.up > 0 && !d.join) Field(stringResource(R.string.lora_loss), String.format(Locale.US, "%.1f %%", 100.0 * d.lost / (d.lost + d.up)))
                     if (d.repeated > 0) Field(stringResource(R.string.lora_repeated), "${d.repeated}")
                     if (d.restarts > 0) Field(stringResource(R.string.lora_restarted), "${d.restarts}")
-                    Field("SF", d.sfs.joinToString(" "))
+                    Field(stringResource(R.string.lora_data_rate), d.rates.joinToString(" "))
                     Field("FPort", d.ports.joinToString(" "))
                     d.battery?.let { Field(stringResource(R.string.lora_battery), it) }
                     TextButton({ filter(d.id) }) { Text(stringResource(R.string.lora_its_packets), fontSize = 12.sp) }
                     val recent = remember(packets) { packets.filter { it.device == d.id }.take(5) }
-                    for (p in recent) PacketRow(p, open)
+                    for (p in recent) PacketRow(p, open = open)
                 }
             }
         }
@@ -119,13 +123,13 @@ fun ColumnScope.MeshPane(s: LoraState, packets: List<LoraPacket>, nodes: List<Me
     fun name(id: String) = names[id]?.takeIf { it != id }?.let { "$it ($id)" } ?: id
     val texts = remember(packets) { packets.filter { it.decoded?.has("text") == true } }
     val routes = remember(packets) { packets.filter { p -> p.decoded?.let { it.has("route") || it.has("neighbors") || it.has("error_name") || it.has("route_request") || it.has("route_reply") || it.has("snr_towards_db") } == true } }
-    FlowRow(Modifier.padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp)) {
-        for (p in MeshPage.entries) Chip(page == p, stringResource(p.title) + " " + when (p) { MeshPage.TEXTS -> texts.size; MeshPage.NODES -> nodes.size; else -> routes.size }) { page = p }
-        Chip(s.meshKeys.isNotBlank(), stringResource(R.string.keys), keys)
+    ChipRow {
+        for (p in MeshPage.entries) SmallChip(stringResource(p.title) + " " + when (p) { MeshPage.TEXTS -> texts.size; MeshPage.NODES -> nodes.size; else -> routes.size }, page == p) { page = p }
+        Keys(s.meshKeys.isNotBlank(), keys)
     }
     if (page == MeshPage.TEXTS) {
         val channels = remember(texts) { texts.mapNotNull { it.mesh?.text("channel") }.distinct() }
-        if (channels.size > 1) FlowRow(Modifier.padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp)) { for (c in channels) Chip(channel == c, "# $c") { channel = if (channel == c) null else c } }
+        if (channels.size > 1) ChipRow(title = stringResource(R.string.lora_only_channel)) { for (c in channels) SmallChip("# $c", channel == c) { channel = if (channel == c) null else c } }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), reverseLayout = true) {        // as a conversation: the newest at the bottom
             if (texts.isEmpty()) item { Empty(R.string.lora_no_texts) }
             items(texts.filter { channel == null || it.mesh?.text("channel") == channel }, key = { it.id }) { p ->
@@ -170,7 +174,7 @@ private fun NodeRow(n: MeshNode, on: Boolean, relay: String, click: () -> Unit, 
         if (n.mqtt) Field("MQTT", yes(true))
         n.port?.let { Field(stringResource(R.string.lora_last_port), it) }
         val recent = remember(packets) { packets.filter { it.header?.optString("sender_str") == n.id }.take(5) }
-        for (p in recent) PacketRow(p, open)
+        for (p in recent) PacketRow(p, open = open)
     }
 }
 

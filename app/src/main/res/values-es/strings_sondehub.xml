@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hub_error_no_position">Indica tu posición para ver las sondas de SondeHub que hay a tu alrededor.</string>
+    <string name="hub_error_network">No se puede conectar con SondeHub. Comprueba la conexión a internet.</string>
+    <string name="hub_error_server">SondeHub no ha respondido bien (código %1$d).</string>
+    <string name="hub_error_reply">SondeHub ha enviado algo que no se ha podido leer.</string>
+    <string name="hub_error_unknown_software">SondeHub todavía no acepta datos de esta aplicación, así que no se está publicando nada.</string>
+    <string name="hub_error_refused">SondeHub no ha aceptado algunos datos: %1$s</string>
+</resources>

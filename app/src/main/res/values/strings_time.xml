@@ -2,6 +2,8 @@
 <resources>
     <string name="live">Live</string>
     <string name="go_live">⏭ Live</string>
-    <string name="keep">keep</string>
-    <string name="past_hint">Drag the bar to go back in time</string>
+    <string name="past_hint">⏱ Past: drag the bar to see what was received before</string>
+    <string name="speed">Speed</string>
+    <string name="keep_menu">Keep: %1$d min</string>
+    <string name="ism_empty">Sensors and remote controls that transmit at 315, 433, 868 or 915 MHz appear here: thermometers, weather stations, tyre pressure, doorbells…</string>
 </resources>

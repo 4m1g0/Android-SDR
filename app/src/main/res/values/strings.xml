@@ -117,7 +117,6 @@
     <string name="mesh_keys">Meshtastic channels, one per line: name PSK</string>
     <string name="clear">Clear</string>
     <string name="no_packets">Packets will appear here</string>
-    <string name="lora_stats">%1$d packets, %2$d good · activity %3$d %%</string>
     <string name="designer">Designer</string>
     <string name="field_test">Field test</string>
     <string name="measure">Measure</string>

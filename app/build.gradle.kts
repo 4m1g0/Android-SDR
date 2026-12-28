@@ -16,7 +16,7 @@ android {
         targetSdk = 36
         versionCode = 4
         versionName = "0.4.0"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "org.androidsdr.app.Runner"
         ndk { abiFilters += "arm64-v8a" }
     }
     buildTypes { release { signingConfig = signingConfigs.getByName("debug") } }
@@ -41,5 +41,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     androidTestImplementation(platform("androidx.compose:compose-bom:2026.12.00"))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    androidTestImplementation("androidx.test:runner:1.7.0")           // for the runner of our own
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

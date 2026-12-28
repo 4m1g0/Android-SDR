@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_bands">Bandas a escanear</string>
+    <string name="scan_no_bands">ninguna</string>
+    <string name="scan_band_count">%1$s · %2$d canales</string>
+    <string name="scan_my_channels">Mis canales</string>
+    <string name="scan_edit_channel">Editar canal</string>
+    <string name="scan_remove_channel">Quitar este canal</string>
+    <string name="scan_priority_mark">prioritario</string>
+    <string name="scan_skip_sub">vuelve en 30 s</string>
+    <string name="scan_lock_sub">no parar más aquí</string>
+    <string name="scan_squelch_help">Cuánto más fuerte que el ruido tiene que ser una señal para que el escáner se pare en ella y la grabe. Súbelo si se para en ruido; bájalo si se salta emisoras débiles.</string>
+    <string name="scan_all">Todas</string>
+    <string name="scan_favourites">★ Favoritas</string>
+    <string name="scan_no_favourites">Todavía no hay favoritas: toca ☆ en una grabación y no se borrará sola.</string>
+    <string name="scan_kept_for">Se guardan %1$s · %2$s</string>
+    <string name="scan_never_erased">No se borran · %1$s</string>
+    <string name="scan_minutes">%1$d min</string>
+    <string name="scan_day">24 h</string>
+    <string name="scan_never">Nunca</string>
+    <string name="scan_storage">Grabaciones</string>
+    <string name="scan_storage_help">Borrar las grabaciones pasado este tiempo, salvo las marcadas con ★:</string>
+    <string name="scan_usage">No favoritas: %1$d, %2$s\nFavoritas ★: %3$d, %4$s</string>
+    <string name="scan_erase_unkept">Borrar todo salvo ★</string>
+    <string name="scan_erase_all">Borrar todo, también ★</string>
+    <string name="scan_close">Cerrar</string>
+    <string name="scan_keep">Marcar como favorita</string>
+    <string name="scan_unkeep">Quitar de favoritas</string>
+    <string name="scan_erase">Borrar</string>
+    <string name="scan_erase_favourite">¿Borrar esta grabación favorita?</string>
+    <string name="scan_share">Compartir</string>
+    <string name="scan_save">Guardar en Descargas</string>
+    <string name="scan_saved">Guardada en Download/AndroidSDR</string>
+    <string name="scan_not_saved">No se pudo guardar o compartir la grabación</string>
+    <string name="scan_listen">Escuchar en la radio</string>
+    <string name="scan_expire_notice">Ahora las grabaciones caducan. Las anteriores se borrarán a partir del %1$s, salvo las que marques con ★.</string>
+    <string name="scan_expire_ask">A partir de ahora las grabaciones se borran a los %1$s, salvo las que marques con ★. Las que ya tienes no se tocan hasta que aceptes este aviso. Puedes cambiar el tiempo con el botón de arriba.</string>
+    <string name="scan_understood">Entendido</string>
+</resources>

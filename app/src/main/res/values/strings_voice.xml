@@ -6,7 +6,7 @@
     <string name="call_signalling">Signalling</string>
     <string name="call_network">Network</string>
     <string name="call_all_slots">All slots</string>
-    <string name="call_kept_calls">★ Kept</string>
+    <string name="call_kept_calls">★ Favourites</string>
     <string name="call_unheard">Not heard</string>
     <string name="call_only_group">Only %1$s ×</string>
     <string name="call_search">Search</string>
@@ -83,4 +83,25 @@
     <string name="call_mode_repeater">repeater</string>
     <string name="call_mode_simplex">simplex</string>
     <string name="call_mode_direct">direct, two slots</string>
+    <string name="call_slot">Slot</string>
+    <string name="call_listen">Listen to</string>
+    <string name="call_clear_filters">Clear filters</string>
+    <string name="call_help_title">What these mean</string>
+    <string name="call_h_slot">Slot: one channel carries several conversations in turns; each turn is a slot (4 in TETRA, 2 in DMR).</string>
+    <string name="call_h_colour">Colour code: a number that tells apart networks or repeaters that share a frequency.</string>
+    <string name="call_h_network">MCC / MNC: the country code and the number of the network in that country.</string>
+    <string name="call_h_area">Location area: the group of base stations this one belongs to.</string>
+    <string name="call_h_errors">Bit errors (BER): the share of bits that arrive wrong. The lower, the better the signal.</string>
+    <string name="call_h_late">Joined late: the call was already going on when it was picked up, so its beginning is missing.</string>
+    <string name="call_h_mer">MER: how clean the signal is, in dB. The higher, the better.</string>
+    <string name="call_s_country">country %1$s</string>
+    <string name="call_s_network">network %1$s</string>
+    <string name="call_s_area">area %1$s</string>
+    <string name="call_s_colour">colour code %1$s</string>
+    <string name="call_s_quality">quality %1$s</string>
+    <string name="call_s_errors">bit errors %1$s</string>
+    <string name="call_s_mer">MER %1$s</string>
+    <string name="call_f_mcc">Country (MCC)</string>
+    <string name="call_f_mnc">Network (MNC)</string>
+    <string name="call_filter">Filter</string>
 </resources>

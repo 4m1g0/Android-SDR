@@ -1,5 +1,10 @@
 package org.androidsdr.app.ui
 
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.offset
+import androidx.core.content.edit
+import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -7,25 +12,27 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,12 +40,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -48,11 +55,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import java.text.DateFormat
-import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
-import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import org.androidsdr.app.AppId
 import org.androidsdr.app.Feeds
@@ -71,57 +75,89 @@ import org.androidsdr.app.text
 import org.json.JSONObject
 
 private enum class LoraTab(@param:StringRes val title: Int) { PACKETS(R.string.packets), WAN(R.string.lora_wan), MESH(R.string.lora_mesh), TOOLS(R.string.lora_tools) }
-private enum class LoraLook(@param:StringRes val title: Int) { SPECTRUM(R.string.lora_look_spectrum), CHANNEL(R.string.lora_look_channel), CHIRPS(R.string.lora_look_chirps), MAP(R.string.lora_look_map) }
+private enum class LoraLook(@param:StringRes val title: Int) { SPECTRUM(R.string.lora_look_spectrum), CHANNEL(R.string.lora_look_channel), CHIRPS(R.string.lora_look_chirps), HOPS(R.string.fhss_look), MAP(R.string.lora_look_map) }
 
-/** [network]: "" = all. [who]: part of an address. */
-data class LoraFilter(val network: String = "", val who: String = "", val good: Boolean = false, val direction: Int = 0) {
-    fun takes(p: LoraPacket): Boolean = (network.isEmpty() || p.network == network) && (!good || p.crcOk == true) &&
+/** [network]: "" = all. [who]: part of an address. [direction]: 0 all, 1 up, 2 down. [modulation]: 0 all, 1 LoRa, 2 LR-FHSS. */
+data class LoraFilter(val network: String = "", val who: String = "", val good: Boolean = false, val direction: Int = 0, val modulation: Int = 0) {
+    fun takes(p: LoraPacket): Boolean = (network.isEmpty() || p.network == network) && (!good || p.crcOk == true) && (modulation == 0 || p.hopping == (modulation == 2)) &&
         (direction == 0 || (p.wan?.optBoolean("uplink", !p.inverted) ?: !p.inverted) == (direction == 1)) &&
         (who.isEmpty() || listOfNotNull(p.device, p.wan?.text("join_eui"), p.header?.text("sender_str"), p.header?.text("dest_str")).any { it.contains(who.removePrefix("0x").removePrefix("!"), true) })
 }
 
-fun packetInfo(p: LoraPacket): String = DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(p.time)) +
-    String.format(Locale.US, "  %.4f MHz  SF%d  %.0f dB  %d B", p.freq / 1e6, p.sf, p.snr, p.length) + if (p.inverted) "  ▼" else ""
+private val FilterSaver = listSaver<LoraFilter, Any>({ listOf(it.network, it.who, it.good, it.direction, it.modulation) },
+    { LoraFilter(it[0] as String, it[1] as String, it[2] as Boolean, it[3] as Int, it[4] as Int) })
+
+/** What is seldom changed, folded away with a line that says how it is set. Whether it is open is remembered. */
+@Composable
+fun MoreOptions(key: String, summary: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("ui", Context.MODE_PRIVATE) }
+    var open by remember { mutableStateOf(prefs.getBoolean("more_$key", false)) }
+    Column(modifier.fillMaxWidth()) {
+        OutlinedButton({ open = !open; prefs.edit { putBoolean("more_$key", open) } }, Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.home_more) + if (open) " ▴" else " ▾", fontSize = 13.sp) }
+        if (open) content() else Text(summary, Modifier.padding(top = 2.dp), fontSize = 12.sp, color = Dim)
+    }
+}
 
 @Composable
 fun ColumnScope.LoraScreen(radio: RadioState) {
     val s by Lora.state.collectAsStateWithLifecycle()
     val at = History.past.collectAsStateWithLifecycle().value.at
-    val packets = remember(s.packets, at) { if (at == null) s.packets else s.packets.filter { it.time <= at } }
+    val packets = remember(s.packets, at) { s.packets.filter { at == null || it.time <= at }.sortedByDescending { it.time } }         // they arrive when they end
     var tab by rememberSaveable { mutableStateOf(LoraTab.PACKETS) }
     var look by rememberSaveable { mutableStateOf(LoraLook.SPECTRUM) }
     var picked by rememberSaveable { mutableStateOf<Long?>(null) }
     var node by rememberSaveable { mutableStateOf<String?>(null) }
     var tuning by rememberSaveable { mutableStateOf(false) }
     var keys by rememberSaveable { mutableStateOf(false) }
-    var filter by remember { mutableStateOf(LoraFilter()) }
-    s.packets.find { it.id == picked }?.let { return LoraPacketScreen(it) { picked = null } }
+    var filter by rememberSaveable(stateSaver = FilterSaver) { mutableStateOf(LoraFilter()) }
+    s.packets.find { it.id == picked }?.let { return LoraPacketScreen(it, packets.filter { p -> p.id == picked || filter.takes(p) }, { picked = it }) { picked = null } }
     val nodes = remember(packets, at) { Lora.nodes(packets, at ?: System.currentTimeMillis()) }
 
-    Panes(0.4f, {
-        if (s.plan.isEmpty()) Dial(radio)
-        Row(Modifier.fillMaxWidth().clickable { tuning = true }.padding(horizontal = 16.dp, vertical = 6.dp)) { Text(receiving(s) + "  ▾", fontSize = 13.sp, color = Accent, maxLines = 2) }
-        FlowRow(Modifier.padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp)) { for (t in LoraTab.entries) FilterChip(tab == t, { tab = t }, { Text(stringResource(t.title), fontSize = 13.sp) }) }
+    val channels = loraChannels(s, radio, packets, at)
+    val plan = s.plan.isNotEmpty()
+    Panes(0.45f, {
+        val kind = if (plan) Kind.PLAN else if (s.mesh) Kind.MESH else Kind.CHANNEL
+        Segments(listOf(Kind.PLAN to stringResource(R.string.lora_all_channels), Kind.CHANNEL to stringResource(R.string.one_channel), Kind.MESH to stringResource(R.string.lora_mesh)), kind, Modifier.padding(horizontal = 8.dp)) {
+            if (it != kind) when (it) {
+                Kind.PLAN -> Lora.allChannels()
+                Kind.CHANNEL -> Lora.oneChannel()
+                Kind.MESH -> if (!Lora.useMesh(s.choice)) tuning = true
+            }
+        }
+        if (kind == Kind.CHANNEL) Dial(radio, true)
+        Row(Modifier.fillMaxWidth().clickable { tuning = true }.padding(horizontal = 14.dp, vertical = 7.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            Text(receiving(s), Modifier.weight(1f), fontSize = 12.sp, lineHeight = 15.sp, maxLines = 2, color = Color.LightGray)
+            Text(stringResource(R.string.lora_change) + " ▾", fontSize = 13.sp, color = Accent, fontWeight = FontWeight.Bold)
+        }
     }, {
-        PastBar(s.packets.takeIf { it.isNotEmpty() }?.let { it.last().time to System.currentTimeMillis() }, s.packets.take(300).map { it.time })
+        PastBar(s.packets.takeIf { it.isNotEmpty() }?.let { it.last().time to System.currentTimeMillis() }, s.packets.take(300).map { it.time }, true)
+        Column(Modifier.weight(1f).padding(8.dp, 2.dp).panel()) {
+        Tabs(LoraTab.entries.map { it to stringResource(it.title) }, tab, count = { packets.size.takeIf { _ -> it == LoraTab.PACKETS && !wide() } }) { tab = it }
         when (tab) {
             LoraTab.PACKETS -> PacketsPane(s, packets, filter, { filter = it }) { picked = it }
             LoraTab.WAN -> WanPane(s, packets, { keys = true }, { filter = LoraFilter("lorawan", it); tab = LoraTab.PACKETS }) { picked = it }
             LoraTab.MESH -> MeshPane(s, packets, nodes, node, { keys = true }, { node = it; if (it != null) look = LoraLook.MAP }) { picked = it }
             LoraTab.TOOLS -> ToolsPane(radio, s, packets)
         }
+        }
     }) {
-        Box(Modifier.fillMaxSize().clipToBounds()) {
+        Column(Modifier.padding(8.dp, 2.dp).panel()) {
+        Tabs(LoraLook.entries.map { it to stringResource(it.title) }, look) { look = it }
+        Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
             when (look) {
-                LoraLook.SPECTRUM -> Spectrum(radio)
+                LoraLook.SPECTRUM -> Spectrum(radio, loraMarks(s, channels, at == null), plan, if (!plan) null else { f -> channels.indices.minByOrNull { abs(channels[it].freq - f) }?.let(Lora::look) })
                 LoraLook.CHANNEL -> { KeepLive(); Channel() }
                 LoraLook.CHIRPS -> { KeepLive(); ChirpPane(null, null) {} }
+                LoraLook.HOPS -> HopsLive(s)
                 LoraLook.MAP -> NodeMap(nodes, node) { node = it; tab = LoraTab.MESH }
             }
-            Row(Modifier.align(if (look == LoraLook.CHIRPS) Alignment.BottomStart else Alignment.TopStart).padding(bottom = if (look == LoraLook.CHIRPS) 18.dp else 0.dp)) {
-                for (l in LoraLook.entries) Text(stringResource(l.title), Modifier.padding(3.dp).background(if (l == look) Accent.copy(alpha = 0.35f) else Colors.surface.copy(alpha = 0.75f), RoundedCornerShape(8.dp))
-                    .clickable { look = l }.padding(8.dp, 5.dp), fontSize = 12.sp, maxLines = 1)
-            }
+        }
+        // A touch takes the live views to that channel, until something arrives in another one.
+        if (plan) ChannelBoxes(channels, s.status?.optInt("shown", -1)?.takeIf { look == LoraLook.CHANNEL || look == LoraLook.CHIRPS }) {
+            Lora.look(it)
+            if (look == LoraLook.SPECTRUM || look == LoraLook.MAP) look = LoraLook.CHANNEL
+        }
         }
     }
     if (tuning) TuningDialog(radio, s) { tuning = false }
@@ -131,10 +167,10 @@ fun ColumnScope.LoraScreen(radio: RadioState) {
 /** What the receiver looks for, in a line. */
 @Composable
 private fun receiving(s: LoraState): String {
-    val what = if (s.plan.isNotEmpty()) Lora.plans.find { it.id.equals(s.plan, true) }?.name ?: s.plan
+    val what = if (s.plan.isNotEmpty()) (Lora.plans.find { it.id.equals(s.plan, true) }?.name ?: s.plan).replace("channels", stringResource(R.string.lora_channels).lowercase())
         else if (s.mesh) "Meshtastic ${s.choice.region} · ${s.choice.name.ifEmpty { s.choice.preset }}" else stringResource(R.string.one_channel)
-    return listOfNotNull(what, "${s.width / 1000} kHz", if (s.sf == 0) "SF7–12" else "SF${s.sf}", s.sync.takeIf { it.isNotEmpty() }?.let { "0x$it" },
-        when (s.direction) { "1" -> stringResource(R.string.lora_down); "both" -> "▲▼"; else -> null }, if (s.implicit.isNotEmpty()) stringResource(R.string.lora_implicit) else null).joinToString(" · ")
+    return listOfNotNull(what, Lora.slot(s.choice)?.takeIf { s.mesh }?.let { String.format(Locale.US, "%.3f MHz", it.freq / 1e6) }, "${s.width / 1000} kHz", if (s.sf == 0) "SF7–12" else "SF${s.sf}", s.sync.takeIf { it.isNotEmpty() }?.let { "0x$it" },
+        when (s.direction) { "1" -> stringResource(R.string.lora_down); "both" -> "▲▼"; else -> null }, if (s.implicit.isNotEmpty()) stringResource(R.string.lora_implicit) else null, "LR-FHSS".takeIf { s.fhss }).joinToString(" · ")
 }
 
 @Composable
@@ -183,45 +219,60 @@ private fun NodeMap(nodes: List<MeshNode>, selected: String?, select: (String?) 
 // ------------------------------------------------------------------ packets
 
 @Composable
-fun PacketRow(p: LoraPacket, open: (Long) -> Unit) = Column(Modifier.testTag("packet").fillMaxWidth().clickable { open(p.id) }.padding(12.dp, 5.dp)) {
-    Text(p.text?.let { "“$it”  " }.orEmpty() + p.summary, fontSize = 14.sp, color = if (p.good) Color.White else Bad, maxLines = 2)
-    Text(packetInfo(p), fontSize = 12.sp, color = Color.LightGray)
-}
-
-@Composable
 private fun ColumnScope.PacketsPane(s: LoraState, packets: List<LoraPacket>, f: LoraFilter, set: (LoraFilter) -> Unit, open: (Long) -> Unit) {
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
     var more by rememberSaveable { mutableStateOf(false) }
     val shown = remember(packets, f) { packets.filter(f::takes) }
-    val c = s.status?.optJSONObject("counters")
-    Row(Modifier.fillMaxWidth().padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.lora_stats, c?.optInt("packets") ?: packets.size, c?.optInt("crc_ok") ?: packets.count { it.crcOk == true }, ((s.status?.optDouble("activity", 0.0) ?: 0.0) * 100).roundToInt()),
-            Modifier.weight(1f), fontSize = 12.sp)
-        TextButton({ more = !more }) { Text(stringResource(R.string.lora_filter) + if (f != LoraFilter()) " ●" else "", fontSize = 12.sp) }
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 36.dp) { Row(Modifier.fillMaxWidth().height(36.dp).padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.lora_right_of, packets.count { it.crcOk == true }, packets.size), Modifier.weight(1f), fontSize = 12.sp, color = Dim, maxLines = 1)
+        TextButton({ more = true }) { Text(stringResource(R.string.lora_filter) + " ▾", fontSize = 12.sp) }
         Box {
-            TextButton({ menu = true }) { Text("☰") }
+            TextButton({ menu = true }) { Text(stringResource(R.string.lora_share) + " ▾", fontSize = 12.sp) }
             DropdownMenu(menu, { menu = false }) {
                 DropdownMenuItem({ Text(stringResource(R.string.lora_share) + " CSV") }, { menu = false; Lora.shareCsv(context, shown) })
                 DropdownMenuItem({ Text(stringResource(R.string.lora_share) + " JSON") }, { menu = false; Lora.shareJson(context, shown) })
                 DropdownMenuItem({ Text(stringResource(R.string.clear)) }, { menu = false; Lora.clear() })
             }
         }
+    } }
+    val networks = listOf("lorawan" to "LoRaWAN", "meshtastic" to "Meshtastic", "unknown" to stringResource(R.string.lora_other))
+    if (f != LoraFilter()) Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        val set_ = listOfNotNull(networks.find { it.first == f.network }?.second, stringResource(R.string.lora_crc_right).takeIf { f.good }, stringResource(R.string.lora_up).takeIf { f.direction == 1 },
+            stringResource(R.string.lora_down).takeIf { f.direction == 2 }, listOf(null, "LoRa", "LR-FHSS")[f.modulation], f.who.takeIf { it.isNotEmpty() })
+        Text(stringResource(R.string.lora_showing, set_.joinToString(" · ")), Modifier.weight(1f), fontSize = 12.sp, color = Accent)
+        TextButton({ set(LoraFilter()) }) { Text(stringResource(R.string.lora_show_all), fontSize = 12.sp) }
     }
-    if (more) {
-        FlowRow(Modifier.padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp)) {
-            for ((id, name) in listOf("lorawan" to "LoRaWAN", "meshtastic" to "Meshtastic", "unknown" to stringResource(R.string.lora_other)))
-                FilterChip(f.network == id, { set(f.copy(network = if (f.network == id) "" else id)) }, { Text(name, fontSize = 12.sp) })
-            FilterChip(f.good, { set(f.copy(good = !f.good)) }, { Text(stringResource(R.string.lora_crc_right), fontSize = 12.sp) })
-            FilterChip(f.direction == 1, { set(f.copy(direction = if (f.direction == 1) 0 else 1)) }, { Text(stringResource(R.string.lora_up), fontSize = 12.sp) })
-            FilterChip(f.direction == 2, { set(f.copy(direction = if (f.direction == 2) 0 else 2)) }, { Text(stringResource(R.string.lora_down), fontSize = 12.sp) })
-        }
-        OutlinedTextField(f.who, { set(f.copy(who = it.trim())) }, Modifier.fillMaxWidth().padding(horizontal = 12.dp), label = { Text(stringResource(R.string.lora_filter_who), fontSize = 11.sp) }, singleLine = true)
+    PacketHead()
+    val list = rememberLazyListState()
+    // The list keeps its place by the packet that is first in sight: at the top, the new ones would stay hidden over it.
+    var newest by remember { mutableStateOf(true) }                  // until the list is scrolled away from its top
+    LaunchedEffect(list) { snapshotFlow { list.isScrollInProgress }.collect { if (!it) newest = list.firstVisibleItemIndex == 0 } }
+    LaunchedEffect(shown.firstOrNull()?.id) { if (newest && !list.isScrollInProgress) list.scrollToItem(0) }
+    val now = s.status?.optDouble("t", 0.0)?.let { (it * 1000).toLong() } ?: 0
+    LazyColumn(Modifier.weight(1f).fillMaxWidth(), list) {
+        if (shown.isEmpty()) item { Text(stringResource(R.string.lora_empty), Modifier.padding(16.dp), color = Dim, fontSize = 13.sp) }
+        items(shown, key = { it.id }) { PacketRow(it, isFresh(it, now), open) }
     }
-    LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
-        if (shown.isEmpty()) item { Text(stringResource(R.string.no_packets), Modifier.padding(16.dp), color = Color.Gray) }
-        items(shown, key = { it.id }) { PacketRow(it, open) }
-    }
+    // A dialog: under the picture there is no room for all this.
+    if (more) AlertDialog({ more = false }, title = { Text(stringResource(R.string.lora_filter)) },
+        confirmButton = { TextButton({ more = false }) { Text(stringResource(R.string.close)) } },
+        dismissButton = { TextButton({ set(LoraFilter()) }, enabled = f != LoraFilter()) { Text(stringResource(R.string.lora_show_all)) } },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                val flush = Modifier.offset(x = (-12).dp)
+                ChipRow(flush, title = stringResource(R.string.lora_network)) { for ((id, name) in networks) SmallChip(name, f.network == id) { set(f.copy(network = if (f.network == id) "" else id)) } }
+                ChipRow(flush, title = stringResource(R.string.lora_direction)) {
+                    SmallChip(stringResource(R.string.lora_up), f.direction == 1) { set(f.copy(direction = if (f.direction == 1) 0 else 1)) }
+                    SmallChip(stringResource(R.string.lora_down), f.direction == 2) { set(f.copy(direction = if (f.direction == 2) 0 else 2)) }
+                }
+                ChipRow(flush, title = stringResource(R.string.lora_modulation)) {
+                    for ((i, name) in listOf(1 to "LoRa", 2 to "LR-FHSS")) SmallChip(name, f.modulation == i) { set(f.copy(modulation = if (f.modulation == i) 0 else i)) }
+                }
+                ChipRow(flush, title = stringResource(R.string.lora_checksum)) { SmallChip(stringResource(R.string.lora_crc_right), f.good) { set(f.copy(good = !f.good)) } }
+                OutlinedTextField(f.who, { set(f.copy(who = it.trim())) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.lora_filter_who), fontSize = 11.sp) }, singleLine = true)
+            }
+        })
 }
 
 // ------------------------------------------------------------------ what to receive
@@ -245,13 +296,13 @@ private fun TuningDialog(radio: RadioState, s: LoraState, close: () -> Unit) {
     var kind by rememberSaveable { mutableStateOf(if (s.plan.isNotEmpty()) Kind.PLAN else if (s.mesh) Kind.MESH else Kind.CHANNEL) }
     AlertDialog(close, title = { Text(stringResource(R.string.lora_receive)) }, confirmButton = { TextButton(close) { Text(stringResource(R.string.close)) } }, text = {
         Column(Modifier.verticalScroll(rememberScrollState())) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { for (k in Kind.entries) FilterChip(kind == k, { kind = k; if (k == Kind.CHANNEL) Lora.oneChannel() }, { Text(stringResource(k.title), fontSize = 12.sp) }) }
+            ChipRow(Modifier.offset(x = (-12).dp)) { for (k in Kind.entries) SmallChip(stringResource(k.title), kind == k) { kind = k; if (k == Kind.CHANNEL) Lora.oneChannel() } }
             when (kind) {
                 Kind.PLAN -> PlanSettings(s, close)
                 Kind.MESH -> MeshSettings(radio, s)
                 Kind.CHANNEL -> {
                     Hint(radio, s)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { for (b in Lora.BANDWIDTHS) FilterChip(s.bw == b, { Lora.set { it.copy(bw = b) } }, { Text("${b / 1000} kHz", fontSize = 12.sp) }) }
+                    ChipRow(Modifier.offset(x = (-12).dp), title = stringResource(R.string.bandwidth)) { for (b in Lora.BANDWIDTHS) SmallChip("${b / 1000} kHz", s.bw == b) { Lora.set { it.copy(bw = b) } } }
                 }
             }
             Common(s)
@@ -322,27 +373,35 @@ private fun Hint(radio: RadioState, s: LoraState) {
 
 @Composable
 private fun Common(s: LoraState) {
-    @Composable fun Row(name: Int, options: List<Pair<String, String>>, value: String, set: (String) -> Unit) {
-        Text(stringResource(name), Modifier.padding(top = 8.dp), fontSize = 12.sp, color = Accent, fontWeight = FontWeight.Bold)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) { for ((v, t) in options) FilterChip(value == v, { set(v) }, { Text(t, fontSize = 12.sp) }) }
-    }
+    @Composable fun Row(name: Int, options: List<Pair<String, String>>, value: String, set: (String) -> Unit) =
+        ChipRow(Modifier.offset(x = (-12).dp), title = stringResource(name)) { for ((v, t) in options) SmallChip(t, value == v) { set(v) } }
     val auto = stringResource(R.string.auto)
     Row(R.string.lora_spreading, listOf("0" to auto) + (7..12).map { "$it" to "SF$it" }, "${s.sf}") { v -> Lora.set { it.copy(sf = v.toInt()) } }
-    Row(R.string.lora_direction, listOf("0" to stringResource(R.string.lora_up), "1" to stringResource(R.string.lora_down), "both" to stringResource(R.string.lora_both)), s.direction) { v -> Lora.set { it.copy(direction = v) } }
-    Row(R.string.lora_sync, listOf("" to stringResource(R.string.lora_any), "34" to "0x34 LoRaWAN", "12" to "0x12", "2B" to "0x2B Meshtastic"), s.sync) { v -> Lora.set { it.copy(sync = v) } }
-    var own by remember { mutableStateOf(s.sync) }
-    OutlinedTextField(own, { t -> own = t.removePrefix("0x").filter { it in "0123456789abcdefABCDEF" }.take(2).uppercase(Locale.US); if (own.length != 1) Lora.set { it.copy(sync = own) } },
-        label = { Text(stringResource(R.string.lora_sync) + " (hex)", fontSize = 11.sp) }, singleLine = true)
-    Row(R.string.lora_ldro, listOf("auto" to auto, "1" to yes(true), "0" to yes(false)), s.ldro) { v -> Lora.set { it.copy(ldro = v) } }
+    val directions = listOf("0" to stringResource(R.string.lora_up), "1" to stringResource(R.string.lora_down), "both" to stringResource(R.string.lora_both))
+    val syncs = listOf("" to stringResource(R.string.lora_any), "34" to "0x34 LoRaWAN", "12" to "0x12", "2B" to "0x2B Meshtastic")
     val parts = s.implicit.split(",").mapNotNull { it.toIntOrNull() }.takeIf { it.size == 3 }
-    fun implicit(length: Int, cr: Int, crc: Int) = Lora.set { it.copy(implicit = "${length.coerceIn(1, 255)},$cr,$crc") }
-    Row(R.string.lora_header, listOf("0" to stringResource(R.string.lora_explicit), "1" to stringResource(R.string.lora_implicit)), if (parts == null) "0" else "1") { v ->
-        if (v == "0") Lora.set { it.copy(implicit = "") } else if (parts == null) implicit(20, 1, 1)
-    }
-    if (parts != null) FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        val (length, cr, crc) = parts
-        NumberField(stringResource(R.string.lora_length), length, { implicit(it, cr, crc) })
-        for (v in 1..4) FilterChip(cr == v, { implicit(length, v, crc) }, { Text("4/${4 + v}", fontSize = 12.sp) }, Modifier.align(Alignment.CenterVertically))
-        FilterChip(crc == 1, { implicit(length, cr, 1 - crc) }, { Text("CRC", fontSize = 12.sp) }, Modifier.align(Alignment.CenterVertically))
+    val summary = listOfNotNull(directions.find { it.first == s.direction }?.second, stringResource(R.string.lora_sync) + ": " + (syncs.find { it.first == s.sync }?.second ?: "0x${s.sync}"),
+        "LDRO " + if (s.ldro == "auto") auto else yes(s.ldro == "1"), stringResource(if (parts == null) R.string.lora_explicit_header else R.string.lora_implicit), "LR-FHSS: " + if (s.fhss) auto else yes(false)).joinToString(" · ")
+    MoreOptions("lora", summary) {
+        Row(R.string.lora_direction, directions, s.direction) { v -> Lora.set { it.copy(direction = v) } }
+        Row(R.string.lora_sync, syncs, s.sync) { v -> Lora.set { it.copy(sync = v) } }
+        var own by remember { mutableStateOf(s.sync) }
+        OutlinedTextField(own, { t -> own = t.removePrefix("0x").filter { it in "0123456789abcdefABCDEF" }.take(2).uppercase(Locale.US); if (own.length != 1) Lora.set { it.copy(sync = own) } },
+            label = { Text(stringResource(R.string.lora_sync) + " (hex)", fontSize = 11.sp) }, singleLine = true)
+        Row(R.string.lora_ldro, listOf("auto" to auto, "1" to yes(true), "0" to yes(false)), s.ldro) { v -> Lora.set { it.copy(ldro = v) } }
+        Row(R.string.fhss, listOf("1" to auto, "0" to yes(false)), if (s.fhss) "1" else "0") { v -> Lora.set { it.copy(fhss = v == "1") } }
+        Text(stringResource(R.string.fhss_about), fontSize = 12.sp, color = Dim)
+        fun implicit(length: Int, cr: Int, crc: Int) = Lora.set { it.copy(implicit = "${length.coerceIn(1, 255)},$cr,$crc") }
+        Row(R.string.lora_header, listOf("0" to stringResource(R.string.lora_explicit), "1" to stringResource(R.string.lora_implicit)), if (parts == null) "0" else "1") { v ->
+            if (v == "0") Lora.set { it.copy(implicit = "") } else if (parts == null) implicit(20, 1, 1)
+        }
+        if (parts != null) {
+            val (length, cr, crc) = parts
+            NumberField(stringResource(R.string.lora_length), length, { implicit(it, cr, crc) })
+            ChipRow(Modifier.offset(x = (-12).dp), title = stringResource(R.string.lora_coding)) {
+                for (v in 1..4) SmallChip("4/${4 + v}", cr == v) { implicit(length, v, crc) }
+                SmallChip("CRC", crc == 1) { implicit(length, cr, 1 - crc) }
+            }
+        }
     }
 }

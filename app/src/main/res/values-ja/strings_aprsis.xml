@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="is_button_off">APRS-IS: オフ</string>
+    <string name="is_button_on">APRS-IS: オン</string>
+    <string name="is_button_connecting">APRS-IS: 接続中…</string>
+    <string name="is_button_stations">APRS-IS: %1$d 局</string>
+    <string name="is_button_refused">APRS-IS: 未認証</string>
+    <string name="is_button_error">APRS-IS: 接続なし</string>
+    <string name="is_what">APRS-IS は APRS のインターネット側のネットワークで、アマチュア無線家の受信局が受信した内容を送っています。これを使うと、アンテナが届かない局も地図に表示でき、受信したものを提供することもできます。</string>
+    <string name="is_show">他の局が受信した局を表示</string>
+    <string name="is_show_help">コールサインは不要です。APRS の地図を表示している間だけ接続します。サーバーには約 10 km 単位に丸めた地域（入力した場合はコールサインも）が伝わります。</string>
+    <string name="is_radius">周囲の範囲</string>
+    <string name="is_question">アマチュア無線のコールサインを持っていますか？</string>
+    <string name="is_yes">はい</string>
+    <string name="is_no">いいえ</string>
+    <string name="is_unanswered">受信したものをネットワークに送る場合にのみ必要です。</string>
+    <string name="is_unlicensed">ネットワークへの送信にはアマチュア無線の免許が必要です。受信と地図の表示はこのまま使えます。</string>
+    <string name="is_callsign">この受信機のコールサイン</string>
+    <string name="is_callsign_empty">この局を区別する番号を付けてコールサインを入力してください（例: -10 → JA1XYZ-10）。</string>
+    <string name="is_callsign_bad">コールサインの形式ではありません。英字と数字の後に、必要ならハイフンと 1～2 文字を付けます（JA1XYZ-10）。</string>
+    <string name="is_callsign_ssid">ヒント: ゲート局でよく使う -10 を付けると、他の自局と区別できます。</string>
+    <string name="is_passcode">APRS-IS パスコード</string>
+    <string name="is_passcode_help">コールサインごとに決まった番号で、他人のコールサインで誤って送信しないためのものです。このアプリは計算しません。他のソフトで APRS-IS を使っていれば同じ番号です。なければ、コールサインの持ち主が APRS ソフトの作者や無線クラブに問い合わせてください（aprs-is.net の「Connecting」を参照）。</string>
+    <string name="is_passcode_empty">このコールサインのパスコード（数字）を入力してください。</string>
+    <string name="is_passcode_bad">このコールサインのパスコードではありません。</string>
+    <string name="is_upload">受信した内容を送信</string>
+    <string name="is_upload_help">無線からインターネットへの一方向だけで、アプリは電波を送信しません。APRS の受信中にのみ送り、デモや録音は送りません。</string>
+    <string name="is_position">受信機の場所も公開する</string>
+    <string name="is_published">公開され、誰でも（aprs.fi などで）何年も見られる情報: あなたのコールサイン、各パケットを受信したことと時刻、パケットの内容。位置は有効にした場合のみ、約 1 km 単位に丸めて公開します。</string>
+    <string name="is_state">状態</string>
+    <string name="is_link_off">未接続です。</string>
+    <string name="is_link_connecting">接続中…</string>
+    <string name="is_link_reading">接続中（受信のみ）。</string>
+    <string name="is_link_verified">接続・認証済み: 受信した内容を送信します。</string>
+    <string name="is_link_refused">接続していますが未認証のため、何も送信されません。</string>
+    <string name="is_server">サーバー: %1$s</string>
+    <string name="is_count">地図上の他局受信の局: %1$d</string>
+    <string name="is_sent">送信したパケット: %1$d</string>
+    <string name="is_error_no_position">周辺の局を表示するには、現在地を設定してください。</string>
+    <string name="is_error_network">APRS-IS に接続できません。再試行します。</string>
+    <string name="is_error_silent">APRS-IS の応答がなくなりました。再試行します。</string>
+    <string name="is_error_refused">サーバーがコールサインとパスコードを受け付けませんでした。</string>
+</resources>

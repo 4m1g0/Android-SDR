@@ -117,7 +117,6 @@
     <string name="mesh_keys">Meshtastic のチャンネル（1行に1つ）：名前 PSK</string>
     <string name="clear">消去</string>
     <string name="no_packets">受信したパケットはここに表示されます</string>
-    <string name="lora_stats">パケット %1$d、正常 %2$d · 活動率 %3$d %%</string>
     <string name="designer">設計</string>
     <string name="field_test">実測</string>
     <string name="measure">測定</string>

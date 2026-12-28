@@ -181,6 +181,7 @@ class ScreensTest {
             wait { Lora.state.value.packets.isNotEmpty() }
             picture(folder, "lora_list")
             ui.onAllNodes(hasTestTag("packet")).onFirst().performClick()
+            ui.onAllNodes(hasText(ui.activity.getString(R.string.lora_symbol))).onFirst().performClick()
             picture(folder, "lora_symbols")
             ui.activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
             wait { ui.activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE }

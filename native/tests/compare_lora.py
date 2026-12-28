@@ -2,7 +2,7 @@
 
     <web-sdr>/.venv/bin/python native/tests/compare_lora.py <web-sdr> <lora_cli> [part ...]       (<lora_cli>_checked: build with checked indexes)
 
-Parts: coding, parsers, levels1, levels2, rates, channels, debug, noise.  All of them by default, one after another; test_lora.sh runs them at the same time.
+Parts: coding, parsers, levels1, levels2, rates, channels, debug, noise, fhss, fhss_rates.  All of them by default, one after another; test_lora.sh runs them at the same time.
 """
 import json
 import math
@@ -365,9 +365,15 @@ def rates():
     fs, center = 1024000, 868.3e6
     frames = [(0.1, FC, 7, b"one", 0, 3000, {}), (0.3, FC, 9, b"another one", -6, -9000, {"cr": 3}), (0.31, FC, 7, b"at the same time", 5, 500, {}), (0.8, FC, 11, b"slow", 0, 100, {})]
     x = signal(frames, 2.0, fs, center)
-    a = cli(IQ, fs, int(center), 51200, "plan=eu868") if x.tofile(IQ) is None else None
-    ok = all(cli(IQ, fs, int(center), b, "plan=eu868", exe=e)[:-1] == a[:-1] for b, e in ((1, CLI), (1000, CLI), (65537, CLI), (3000000, CLI), (997, CHECKED)))
-    n = [json.loads(m) for m in a[:-1]]
+    x.tofile(IQ)
+
+    def told(block, exe=CLI):
+        msgs = [json.loads(m) for m in cli(IQ, fs, int(center), block, "plan=eu868", exe=exe)[:-1]]
+        for m in msgs:                                          # LR-FHSS takes the whole block before LoRa: its noise may be newer
+            m.get("fhss", {}).pop("noise_db", None)
+        return msgs
+    n = told(51200)
+    ok = all(told(b, e) == n for b, e in ((1, CLI), (1000, CLI), (65537, CLI), (3000000, CLI), (997, CHECKED)))
     check(ok and len([m for m in n if m["type"] == "packet" and m["crc_ok"]]) == 4 and 2 <= sum(m["type"] == "state" for m in n) <= 3, "the same messages with blocks of 1 to 3000000 samples")
     # inverted IQ, sync word, implicit header, LDRO, one SF
     frames = [(0.1, FC, 8, b"up", 5, 2000, {}), (0.4, FC, 8, b"down", 5, 2000, {"inverted": True}), (0.7, FC, 12, b"down and slow, with a clock error" * 2, 0, 17000, {"inverted": True}),
@@ -466,7 +472,8 @@ def noise_part():
         x = noise(n, 0.01, bw)
         pk, _, load = run(x, 1024000, 868.3e6, "channel_hz=868100000", f"bw={bw}")
         both = run(None, 1024000, 868.3e6, "channel_hz=868100000", f"bw={bw}", "iq_inverted=both")[2]
-        check(not pk and load < 0.25, f"one channel of {bw // 1000} kHz at 1.024 MS/s: load {100 * load:.1f} %, both directions {100 * both:.1f} %")
+        lora = run(None, 1024000, 868.3e6, "channel_hz=868100000", f"bw={bw}", "fhss=0")[2]
+        check(not pk and lora < 0.25 and load < 0.45, f"one channel of {bw // 1000} kHz at 1.024 MS/s: load {100 * lora:.1f} %, with LR-FHSS {100 * load:.1f} %, in both directions {100 * both:.1f} %")
     rng = np.random.default_rng(8)
     junk = rng.integers(0, 1 << 32, 2 * n // 4, np.uint32).view(np.float32).view(np.complex64).copy()                    # NaN, infinities, anything
     x = np.concatenate([junk, np.full(300000, 1 + 1j, np.complex64), np.zeros(300000, np.complex64), noise(300000, 1e-20, 1), noise(300000, 500, 1),
@@ -621,7 +628,137 @@ def debug_part():
     check(count == 60 and mem < 90, f"{count} packets kept in {mem:.0f} MB")
 
 
-PARTS = {"debug": debug_part, "coding": coding, "parsers": parsers, "levels1": lambda: levels((7, 8, 9, 10)), "levels2": lambda: levels((11, 12)), "rates": rates, "channels": channels,
+def hopping(frames, seconds, fs, es, center=0.0, scale=0.02, seed=1):
+    from websdr.apps.lora import lrfhss_synth
+    x = lrfhss_synth.noise(int(seconds * fs), fs, es, seed)
+    for f in frames:
+        f.add(x, 0.0, fs, center)
+    return (x * np.float32(scale)).astype(np.complex64)
+
+
+def fhss_run(x, fs, center, freq, *args, exe=CLI, block=51200):
+    """-> frames, states, load.  Nothing says where they are: freq is only the channel of LoRa."""
+    if x is not None:
+        x.astype(np.complex64).tofile(IQ)
+    out = cli(IQ, fs, int(center), block, f"channel_hz={freq:.0f}", *args, exe=exe)
+    msgs = [json.loads(m) for m in out[:-1]]
+    return [m for m in msgs if m.get("modulation") == "lrfhss"], [m for m in msgs if m["type"] == "state"], float(out[-1].split()[1])
+
+
+def fhss_rates():
+    from websdr.apps.lora import lrfhss, lrfhss_synth
+    Frame, P, FHZ, R = lrfhss_synth.Frame, lrfhss.Params, 868.1e6, np.random.default_rng(5)
+
+    # every coding rate, grid and bandwidth: the synthetic frames are the ones of the encoder that is compared with Semtech's
+    for fs, codes in ((1024000, range(6)), (1920000, range(6, 10))):
+        ok, total, load, named = 0, 0, 0.0, 0
+        for bw in codes:
+            fr, pl = [], []
+            for k in range(6):
+                grid = int(bw < 6 or k % 2)
+                pl.append(R.bytes(int(R.integers(1, 40))))
+                fr.append(Frame(pl[-1], P(k % 4, bw, grid, 1 + k % 4, int(R.integers(0, lrfhss.hop_ids(grid, bw))), k != 5), freq_hz=FHZ, t0=0.1 + 0.35 * k, device_offset=k - 2, cfo_hz=40.0 * k, seed=k))
+            x = hopping(fr, max(f.t0 + f.duration for f in fr) + 0.4, fs, 20, FHZ - 1e4)
+            got, st, l = fhss_run(x, fs, FHZ - 1e4, FHZ)
+            load = max(load, l)
+            ok += len({g["payload"] for g in got if g["crc_ok"]} & {p.hex() for p in pl})
+            total += len(pl)
+            named += all(g["freq_hz"] == FHZ for g in got if g["crc_ok"])
+        check(ok >= total - 2 and named == len(codes), f"fhss: {ok} of {total} frames, several at once, bandwidths {list(codes)}, load {load:.2f} (with the LoRa receiver)")
+
+
+
+def fhss_part():
+    from websdr.apps.lora import lrfhss, lrfhss_rx, lrfhss_synth
+    Frame, P, FHZ, R = lrfhss_synth.Frame, lrfhss.Params, 868.1e6, np.random.default_rng(6)
+
+    def python(x, fs, center, freq):
+        r = lrfhss_rx.Receiver(fs, center, (freq,), t0=0.0)
+        return [e for i in range(0, len(x), 51200) for e in r.process(x[i:i + 51200])]
+
+    def close(a, b, snr=0.3):
+        d = b["decoded"]
+        return (a["payload"] == d["payload_hex"] and a["crc_ok"] == d["crc_ok"] and all(a[k] == b[k] for k in ("cr", "data_rate", "headers", "headers_ok", "hop_id", "hopping", "device_offset", "freq_hz")) and abs(a["center_hz"] - b["center_hz"]) < 1 and
+                abs(a["t"] - 1e9 - b["t"]) < 0.002 and abs(a["offset_hz"] - b["offset_hz"]) < 1 and abs(a["snr_db"] - b["snr_db"]) < snr and abs(a["rssi_db"] - b["rssi_dbfs"]) < 0.3 and
+                abs(a["airtime_ms"] - b["airtime_ms"]) < 0.1 and len(a["hops"]) == len(b["hops"]) and
+                all(abs(p["freq_hz"] - q["freq_hz"]) < 3 and p["errors"] == q["errors"] and abs(p["t_ms"] - q["t_ms"]) < 0.1 for p, q in zip(a["hops"], b["hops"])))
+
+    # the same numbers as the original
+    for name, fs, (cr, bw, grid, heads), es in (("DR8", 1024000, lrfhss.DATA_RATES["EU868 DR8"], 5.0), ("DR9", 1024000, lrfhss.DATA_RATES["EU868 DR9"], 6.0),
+                                                ("DR9, 1.92 MS/s", 1920000, lrfhss.DATA_RATES["EU868 DR9"], 9.0), ("US DR6", 1920000, lrfhss.DATA_RATES["US915 DR6"], 9.0)):
+        f = Frame(R.bytes(20), P(cr, bw, grid, heads, 77), freq_hz=FHZ, t0=0.2, device_offset=-3, cfo_hz=-120.0, clock_ppm=15)
+        x = hopping([f], f.duration + 0.6, fs, es, FHZ + 5e4)
+        a, b = fhss_run(x, fs, FHZ + 5e4, FHZ)[0], python(x, fs, FHZ + 5e4, FHZ)
+        check(len(a) == len(b) == 1 and a[0]["crc_ok"] and close(a[0], b[0]), f"fhss: {name} at {es:.0f} dB like the original, {a[0]['corrected'] if a else None} bits corrected")
+    c = fhss_run(None, 1920000, FHZ + 5e4, FHZ, exe=CHECKED, block=7001)[0]
+    check(len(c) == 1 and {k: v for k, v in c[0].items() if k not in ("t", "hops")}["payload"] == a[0]["payload"], "fhss: checked indexes and other blocks")
+
+    # near the limit: as many frames as the original, give or take what chance does
+    n, mine, theirs = 8, 0, 0
+    for k in range(n):
+        f = Frame(R.bytes(16), P(*lrfhss.DATA_RATES["EU868 DR8"], 30 * k), freq_hz=FHZ, t0=0.2, cfo_hz=37.0 * k, seed=k)
+        x = hopping([f], f.duration + 0.4, 1024000, 1.0, FHZ, seed=100 + k)
+        mine += sum(g["crc_ok"] for g in fhss_run(x, 1024000, FHZ, FHZ)[0])
+        theirs += sum(e["decoded"]["crc_ok"] for e in python(x, 1024000, FHZ, FHZ))
+    check(mine >= theirs - 1 and mine >= n - 2, f"fhss: at 1 dB {mine} of {n} frames, the original {theirs}")
+
+    # lost hops, a signal 20 dB stronger; switched off
+    f = Frame(b"three hops lost", P(*lrfhss.DATA_RATES["EU868 DR8"], 200), freq_hz=FHZ, t0=0.1, lost=(0, 2, 6))
+    g = Frame(b"much stronger", P(*lrfhss.DATA_RATES["EU868 DR9"], 9), freq_hz=FHZ, t0=0.4, amp=10.0, device_offset=1, seed=3)
+    a, st, _ = fhss_run(hopping([f, g], 2.6, 1024000, 15, FHZ), 1024000, FHZ, FHZ)
+    check(sorted(x["text"] or "" for x in a if x["crc_ok"]) == ["much stronger", "three hops lost"], f"fhss: hops lost and a strong frame on top: {[(x['summary'], x['headers_ok']) for x in a]}")
+    a, st, _ = fhss_run(None, 1024000, FHZ, FHZ, "fhss=0")
+    check(not a and "fhss" not in st[-1], "fhss: switched off")
+    # two channels far from the one of LoRa; the views of a plan go where the frame is, and stay where they are told to
+    f = [Frame(bytes([k] * 12), P(*lrfhss.DATA_RATES["EU868 DR8"], 10 + k), freq_hz=c, t0=0.2 + 2.6 * k, cfo_hz=500.0, seed=k) for k, c in enumerate((867.3e6, 868.5e6))]
+    x = hopping(f, 5.6, 1920000, 15, 867.8e6)
+    a, st, _ = fhss_run(x, 1920000, 867.8e6, FHZ, "plan=EU868")
+    plan = [c["freq_hz"] for c in st[-1]["channels"]]
+    seen = [plan[s["shown"]] for s in st]
+    check([g["freq_hz"] for g in a] == [867.3e6, 868.5e6] and seen[1] == 867.3e6 and seen[-1] == 868.5e6 and any(s["fhss"]["active"] for s in st), f"fhss: found where they are, the views follow: {seen}")
+    st = fhss_run(None, 1920000, 867.8e6, FHZ, "plan=EU868", "focus=2")[1]
+    check({s["shown"] for s in st} == {2}, "fhss: the views stay in the channel chosen")
+    a = fhss_run(hopping([], 6, 1024000, 0, FHZ), 1024000, FHZ, FHZ)[0]
+    check(not a, "fhss: nothing in noise")
+
+    # LoRaWAN, new keys, picture and lines
+    f = [Frame(synth.demo_lorawan_uplink(k, R), P(*lrfhss.DATA_RATES["EU868 DR9"], 50 + k), freq_hz=FHZ, t0=0.1 + 1.3 * k, amp=1.0, seed=k) for k in (0, 1)]
+    hopping(f, 3.2, 1024000, 25, FHZ).tofile(IQ)
+    keys = f"{synth.DEMO_DEVADDR:08X} {synth.DEMO_NWKSKEY.hex()} {synth.DEMO_APPSKEY.hex()}"
+    b = python(np.fromfile(IQ, np.complex64), 1024000, FHZ, FHZ)
+    out = cli("query", IQ, 1024000, int(FHZ), 51200, f"channel_hz={FHZ:.0f}", lines=["packets", "wan_keys " + keys, "packets", "fhss_map id=2", "fhss_lines since=0",
+                                                                                     "fhss_waves id=2", "inspect id=2", "symbols id=2", "try id=2", "decode id=2;sf=8", "clear", "packets"])
+    out = out[next(i for i, m in enumerate(out) if m.startswith("#load")) + 1:]
+    before, after, pic, lines, waves, bytes_, empty = (json.loads(out[2 * i]) for i in (0, 2, 3, 4, 5, 6, 11))
+    check([p["wan"]["mic_status"] for p in before["packets"]] == ["unknown"] * 2 and [p["wan"]["mic_status"] for p in after["packets"]] == ["ok"] * 2 and
+          "n=1" in after["packets"][1]["text"] and not empty["packets"], f"fhss: LoRaWAN with keys: {[p['summary'] for p in after['packets']]}")
+    u8 = np.frombuffer(bytes.fromhex(out[7]), np.uint8).reshape(pic["rows"], pic["cols"])
+    lit = []
+    for h in after["packets"][1]["hops"]:
+        r = int((h["freq_hz"] - pic["f0_hz"]) / (pic["f1_hz"] - pic["f0_hz"]) * pic["rows"])
+        c = int((h["t_ms"] + h["ms"] / 2 - pic["t0_ms"]) / (pic["t1_ms"] - pic["t0_ms"]) * pic["cols"])
+        lit.append(u8[max(0, r - 1):r + 2, c].max())
+    check(min(lit) > 100 > np.median(u8), f"fhss: the hops are where the picture has them, {min(lit)} over {np.median(u8):.0f}")
+    check(len(out[9]) == 2 * lines["lines"] * lines["bins"] and 100 < lines["lines"] < 140, f"fhss: {lines['lines']} lines of {lines['bins']}")
+
+    ours, right = waves["hops"], b[1]["_waves"]
+    check(len(ours) == len(right) and [v is None for v in ours] == [w is None for w in right], "fhss: the hops that were not received are the same ones")
+    ours, right = [v for v in ours if v], [w for w in right if w]
+    turn = max(abs(p - q) for v, w in zip(ours, right) for p, q in zip(v["deg"], w["deg"]))
+    check(len(ours) == len(right) and all(v["bits"] == w["bits"] and v["sent"] == w["sent"] and len(v["hz"]) == len(w["hz"]) for v, w in zip(ours, right)) and turn <= 6,
+          f"fhss: inside of {len(ours)} hops like the original, phase within {turn} degrees")
+    check(bytes_["stages"]["payload"] == after["packets"][1]["payload"] and bytes_["fields"] and all("error" in json.loads(out[2 * i]) for i in (7, 8, 9)), "fhss: contents; what is only of LoRa is refused")
+
+    # a frame sent by a real SX1261
+    z = np.load(Path(sys.argv[1]) / "tests" / "data" / "lrfhss_sx1261_dr9.npz")
+    s = lambda v: ((v.astype(np.int16) & 15) ^ 8) - 8.0
+    x, fs = (s(z["iq"] >> 4) + 1j * s(z["iq"])).astype(np.complex64) / 16, int(z["fs"])
+    x = np.concatenate((x, np.zeros(fs // 2, np.complex64))) + noise(len(x) + fs // 2, 1e-5, 20)
+    a = fhss_run(x, fs, FHZ, FHZ)[0]
+    check(len(a) == 1 and a[0]["payload"] == "360e006b7d44203b29" and a[0]["corrected"] == 0 and a[0]["headers_ok"] == 2, "fhss: recording of a real SX1261")
+
+
+PARTS = {"fhss": fhss_part, "fhss_rates": fhss_rates, "debug": debug_part, "coding": coding, "parsers": parsers, "levels1": lambda: levels((7, 8, 9, 10)), "levels2": lambda: levels((11, 12)), "rates": rates, "channels": channels,
          "noise": noise_part}
 for name in sys.argv[3:] or PARTS:
     PARTS[name]()

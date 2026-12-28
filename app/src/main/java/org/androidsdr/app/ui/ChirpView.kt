@@ -219,7 +219,7 @@ class ChirpView(context: Context) : View(context) {
         text.textAlign = Paint.Align.CENTER
         var t = ceil((a - origin) / perMs / gap) * gap
         while (origin + t * perMs <= b) {
-            canvas.drawText(fixed(t, if (gap < 0.1) 2 else if (gap < 1) 1 else 0) + " ms", x(origin + t * perMs).coerceIn(left + 14 * density, right - 20 * density), height - 4 * density, text)
+            canvas.drawText(fixed(t, if (gap < 0.1) 2 else if (gap < 1) 1 else 0) + " ms", x(origin + t * perMs).coerceIn(left + 14 * density, maxOf(left + 14 * density, right - 20 * density)), height - 4 * density, text)
             t += gap
         }
         touch?.let { (s, f) ->
@@ -296,7 +296,7 @@ class ChirpView(context: Context) : View(context) {
 }
 
 /** Lines that arrive from the bottom of a ring: the newest is drawn on top. */
-private class Rows(val bins: Int, val size: Int) {
+internal class Rows(val bins: Int, val size: Int) {
     val bitmap: Bitmap = Bitmap.createBitmap(bins, size, Bitmap.Config.ARGB_8888).apply { eraseColor(CHIRP_COLORS[0]) }
     private var next = size - 1                         // row of the next line, going up
     private val row = IntArray(bins)

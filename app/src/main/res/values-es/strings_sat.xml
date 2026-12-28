@@ -65,4 +65,12 @@
     <string name="sat_incomplete">incompleta</string>
     <string name="sat_delete">Borrar</string>
     <string name="sat_delete_ask">¿Borrar esta imagen?</string>
+    <string name="sat_format">Formato de imagen</string>
+    <string name="sat_frequency">Frecuencia</string>
+    <string name="sat_other_frequency">Otra…</string>
+    <string name="sat_stop_short">Dejar de seguir</string>
+    <string name="sat_whole">Ver todo</string>
+    <string name="sat_summary">Pases por encima de %1$d° · %2$s · posición: %3$s</string>
+    <string name="sat_summary_auto">graba solo por encima de %1$d°</string>
+    <string name="sat_summary_manual">sin grabación automática</string>
 </resources>

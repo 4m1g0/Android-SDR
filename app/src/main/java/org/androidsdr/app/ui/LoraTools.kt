@@ -1,5 +1,6 @@
 package org.androidsdr.app.ui
 
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -83,18 +83,18 @@ fun ColumnScope.ToolsPane(radio: RadioState, s: LoraState, packets: List<LoraPac
     Head(stringResource(R.string.lora_statistics))
     st?.optJSONObject("counters")?.let { c ->
         Text(stringResource(R.string.lora_counters, c.optInt("packets"), c.optInt("crc_ok"), c.optInt("crc_bad"), c.optInt("no_crc"), c.optInt("no_header")), fontSize = 12.sp)
-        Text("LoRaWAN ${c.optInt("lorawan")} · Meshtastic ${c.optInt("meshtastic")}", fontSize = 12.sp)
+        Text("LoRaWAN ${c.optInt("lorawan")} · Meshtastic ${c.optInt("meshtastic")} · LR-FHSS ${c.optInt("lrfhss")}", fontSize = 12.sp)
     }
     val minute = packets.filter { now - it.time < 60_000 }
     Text(stringResource(R.string.lora_last_minute, minute.size, minute.sumOf { it.air } / 600), fontSize = 12.sp)
     if (packets.isNotEmpty()) {
         val mono = FontFamily.Monospace
-        Text("SF     N   ✓ %   SNR      ms", Modifier.padding(top = 6.dp), fontSize = 12.sp, fontFamily = mono, color = Dim)
-        val groups = remember(packets) { packets.groupBy { it.sf }.toSortedMap() }
-        for ((sf, l) in groups) {
+        Text("         N   ✓ %   SNR      ms", Modifier.padding(top = 6.dp), fontSize = 12.sp, fontFamily = mono, color = Dim)
+        val groups = remember(packets) { packets.groupBy { it.rate }.toSortedMap(compareBy({ it.length }, { it })) }
+        for ((rate, l) in groups) {
             val checked = l.filter { it.crcOk != null || !it.headerOk }
             val right = if (checked.isEmpty()) "  –" else "%3d".format(100 * checked.count { it.crcOk == true } / checked.size)
-            Text("SF%-3d%4d   %s  %5.1f  %6.0f".format(Locale.US, sf, l.size, right, l.map { it.snr }.average(), l.map { it.air }.average()), fontSize = 12.sp, fontFamily = mono)
+            Text("%-6s%4d   %s  %5.1f  %6.0f".format(Locale.US, rate, l.size, right, l.map { it.snr }.average(), l.map { it.air }.average()), fontSize = 12.sp, fontFamily = mono)
         }
     }
 
@@ -103,22 +103,23 @@ fun ColumnScope.ToolsPane(radio: RadioState, s: LoraState, packets: List<LoraPac
     Record(radio, s)
 }
 
-/** Of a plan: a touch leaves the live view in that channel. */
+/** Of a plan: a touch takes the live view to that channel; it goes on following what arrives, unless that is switched off. */
 @Composable
 private fun Channels(s: LoraState, st: JSONObject, packets: List<LoraPacket>, now: Long) {
     val list = st.optJSONArray("channels")?.objects().orEmpty()
     if (list.size < 2) return
     Head(stringResource(R.string.lora_channels))
-    Row(verticalAlignment = Alignment.CenterVertically) { FilterChip(s.focus < 0, { Lora.set { it.copy(focus = -1) } }, { Text(stringResource(R.string.lora_follow), fontSize = 12.sp) }) }
+    ChipRow(Modifier.offset(x = (-12).dp)) { SmallChip(stringResource(R.string.lora_follow), s.focus < 0) { Lora.set { it.copy(focus = if (it.focus < 0) maxOf(0, st.optInt("shown", 0)) else -1) } } }
     list.forEachIndexed { i, c ->
         val f = c.getDouble("freq_hz")
         val sf = c.double("receiving_sf")?.toInt()
-        val busy = remember(packets) { packets.filter { it.json.optInt("channel") == i && it.freq == f && now - it.time < 300_000 }.sumOf { it.air } / 3000 }
+        val hopping = st.optJSONObject("fhss")?.optJSONArray("active")?.objects().orEmpty().any { it.getDouble("freq_hz") == f }
+        val busy = remember(packets) { packets.filter { it.freq == f && now - it.time < 300_000 }.sumOf { it.air } / 3000 }
         Column(Modifier.fillMaxWidth().padding(vertical = 2.dp).background(if (s.focus == i || s.focus < 0 && st.optInt("shown", -1) == i) Accent.copy(alpha = 0.15f) else Colors.surface, RoundedCornerShape(8.dp))
-            .clickable { Lora.set { it.copy(focus = if (it.focus == i) -1 else i) } }.padding(8.dp, 5.dp)) {
+            .clickable { if (s.focus < 0) Lora.look(i) else Lora.set { it.copy(focus = i) } }.padding(8.dp, 5.dp)) {
             Row {
                 Text("$i  " + String.format(Locale.US, "%.4f", f / 1e6), Modifier.weight(1f), fontSize = 13.sp, color = if (c.optBoolean("in_span")) Color.White else Color.Gray)
-                Text(sf?.let { "● SF$it" } ?: c.optJSONObject("last")?.let { "SF${it.optInt("sf")} ${fixed(it.optDouble("snr_db"), 0)} dB" }.orEmpty(), fontSize = 12.sp, color = if (sf != null) Good else Color.LightGray)
+                Text(sf?.let { "● SF$it" } ?: "● LR-FHSS".takeIf { hopping } ?: c.optJSONObject("last")?.let { "SF${it.optInt("sf")} ${fixed(it.optDouble("snr_db"), 0)} dB" }.orEmpty(), fontSize = 12.sp, color = if (sf != null || hopping) Good else Color.LightGray)
             }
             Bar((c.optDouble("level_db", -130.0) - c.optDouble("noise_db", -130.0)) / 40, if (sf != null) Good else Accent, Modifier.fillMaxWidth())
             Text(stringResource(R.string.lora_channel_stats, c.optInt("packets"), busy, c.optDouble("noise_db", -130.0)), fontSize = 11.sp, color = Color.LightGray)
@@ -133,11 +134,9 @@ private fun Calculator(s: LoraState) {
     var cr by rememberSaveable { mutableIntStateOf(1) }
     var length by rememberSaveable { mutableIntStateOf(20) }
     var preamble by rememberSaveable { mutableIntStateOf(8) }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) { for (v in 7..12) FilterChip(sf == v, { sf = v }, { Text("SF$v", fontSize = 11.sp) }) }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        for (v in Lora.BANDWIDTHS) FilterChip(bw == v, { bw = v }, { Text("${v / 1000}k", fontSize = 11.sp) })
-        for (v in 1..4) FilterChip(cr == v, { cr = v }, { Text("4/${4 + v}", fontSize = 11.sp) })
-    }
+    ChipRow(Modifier.offset(x = (-12).dp), title = stringResource(R.string.lora_spreading)) { for (v in 7..12) SmallChip("SF$v", sf == v) { sf = v } }
+    ChipRow(Modifier.offset(x = (-12).dp), title = stringResource(R.string.bandwidth)) { for (v in Lora.BANDWIDTHS) SmallChip("${v / 1000} kHz", bw == v) { bw = v } }
+    ChipRow(Modifier.offset(x = (-12).dp), title = stringResource(R.string.lora_coding)) { for (v in 1..4) SmallChip("4/${4 + v}", cr == v) { cr = v } }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         NumberField(stringResource(R.string.lora_length), length, { length = it.coerceAtMost(255) }, Modifier.weight(1f))
         NumberField(stringResource(R.string.lora_preamble), preamble, { preamble = it }, Modifier.weight(1f))

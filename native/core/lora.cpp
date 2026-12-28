@@ -13,7 +13,9 @@
 //   lorawan_keys   lines "DevAddr NwkSKey AppSKey" or "AppKey [label]"; see LoraWan::setKeys
 //   mesh_keys      lines "channel name PSK"; see Meshtastic::setKeys.  The public channels with the default key are always tried
 //   live           "0" or "1": keeps the last samples of a channel for the live view (Store::Live)
-//   focus          "auto" = the channel where a frame begins, or its number in the plan
+//   focus          "auto" = the views go to the channel where something is being received, or the number of a channel in the plan: they stay there
+//   show           number of a channel: the views go there, and with focus "auto" they leave when something arrives in another one
+//   fhss           "1" = LR-FHSS is received too, anywhere in the capture, whatever the other settings say (as at the beginning), "0" = it is not
 //   record         "seconds,path": writes the capture there as cu8, and then the message "recorded"
 #include "lora.h"
 
@@ -146,8 +148,12 @@ Layers describe(const Kept& k, LoraWan& wanKeys, const Meshtastic& meshKeys, boo
         return l;
     }
     std::optional<Node> mesh, wan;
-    if (f.sync != 0x34) mesh = meshKeys.parse(payload);
-    if (f.sync != 0x2B) wan = wanKeys.parse(payload, f.freqHz, f.sf, k.bw);
+    if (f.sync != 0x34 && !k.hop) mesh = meshKeys.parse(payload);
+    if (f.sync != 0x2B) wan = wanKeys.parse(payload, f.freqHz, f.sf, k.hop ? 0 : k.bw);
+    if (k.hop && wan) {                             // LoRaWAN uses LR-FHSS only for uplinks: anything else is told as bytes
+        const std::string type = wan->text("mtype_id");
+        if (type != "0" && type != "2" && type != "4") wan.reset();
+    }
     const bool open = mesh && mesh->text("decrypted") == "yes";
     const auto join = [&l](const std::string& s) {
         if (!s.empty()) l.summary += " \xC2\xB7 " + s;
@@ -188,7 +194,37 @@ Layers describe(const Kept& k, LoraWan& wanKeys, const Meshtastic& meshKeys, boo
     return l;
 }
 
+static std::string hopPacketJson(const Kept& k, const Layers& l) {
+    const fhss::Frame& f = *k.hop;
+    std::string hops;
+    for (const fhss::Hop& h : f.hops) {
+        Json j;
+        j.add("header", h.header).add("index", h.index).add("freq_hz", h.freqHz, 0).add("t_ms", h.tMs, 1).add("ms", h.ms, 1).add("bits", h.bits).add("ok", h.ok);
+        j.add("outside", h.outside);
+        h.errors ? j.add("errors", *h.errors) : j.null("errors");
+        h.snrDb ? j.add("snr_db", *h.snrDb, 1) : j.null("snr_db");
+        hops += (hops.empty() ? "" : ",") + j.str();
+    }
+    const char* rate = fhss::dataRate(f.p);
+    Json j;
+    j.add("type", "packet").add("modulation", "lrfhss").add("id", k.id).add("t", f.t, 3).add("freq_hz", f.freqHz, 0).add("center_hz", f.centerHz, 1).add("sf", 0).add("bw", k.bw);
+    j.add("bw_hz", fhss::widthHz(f.p.bw), 1).add("grid_hz", fhss::gridHz(f.p.grid), 2).add("cr", fhss::crName(f.p.cr));
+    rate ? j.add("data_rate", rate) : j.null("data_rate");
+    j.add("headers", f.headers).add("headers_ok", f.headersOk).add("hop_id", f.p.hopId).add("hopping", f.p.hopping);
+    j.add("offset_hz", f.offsetHz, 1).add("device_offset", f.deviceOffset).add("cfo_hz", f.cfoHz, 1).add("snr_db", f.snrDb, 1).add("rssi_db", f.rssiDb, 1);
+    j.add("airtime_ms", f.airMs, 1);
+    f.clockPpm ? j.add("clock_ppm", *f.clockPpm, 1) : j.null("clock_ppm");
+    j.add("header_ok", true).add("length", f.length).add("crc_ok", f.data.ok).add("crc_rx", f.data.rx).add("crc_calc", f.data.calc);
+    f.corrected ? j.add("corrected", *f.corrected) : j.null("corrected");
+    j.add("recovery", f.recovery).add("payload", toHex(f.data.payload));
+    l.text.empty() ? j.null("text") : j.add("text", l.text);
+    j.add("network", l.network).add("summary", cut(l.summary, 160)).raw("hops", "[" + hops + "]");
+    if (l.wan) j.raw("wan", l.wan->json());
+    return j.str();
+}
+
 std::string packetJson(const Kept& k, const Layers& l) {
+    if (k.hop) return hopPacketJson(k, l);
     const Frame& f = k.f;
     const std::optional<Coded>& c = f.coded;
     const bool header = c && c->headerOk;
@@ -207,7 +243,7 @@ std::string packetJson(const Kept& k, const Layers& l) {
     std::string list;
     for (const auto& [name, value] : lines) list += (list.empty() ? "[" : ",[") + Json::quote(name) + "," + Json::quote(value) + "]";
     Json j;
-    j.add("type", "packet").add("id", k.id).add("t", f.t, 3).add("freq_hz", f.freqHz, 0).add("channel", f.channel).add("sf", f.sf).add("bw", k.bw);
+    j.add("type", "packet").add("modulation", "lora").add("id", k.id).add("t", f.t, 3).add("freq_hz", f.freqHz, 0).add("channel", f.channel).add("sf", f.sf).add("bw", k.bw);
     header ? j.add("cr", c->cr) : j.null("cr");
     j.add("header_ok", header);
     header && c->crcOk ? j.add("crc_ok", *c->crcOk) : j.null("crc_ok");
@@ -233,10 +269,20 @@ public:
         center_ = centerHz;
         rate_ = sampleRate;
         rebuild();
+        rebuildFhss();
     }
 
     void process(const cf* iq, size_t n, double now, DecoderOutput& out) override {
         if (file_) record(iq, n, out);
+        if (fhss_) {
+            hopped_.clear();
+            fhss_->process(iq, n, now, hopped_);
+            for (fhss::Frame& f : hopped_) {
+                tell(store().add(std::move(f)), out);
+                ++hops_;
+            }
+            active_ = fhss_->stats().active;
+        }
         while (rx_ && n) {
             const size_t m = rx_->feed(iq, n);
             iq += m;
@@ -245,16 +291,8 @@ public:
             const double t = now - static_cast<double>(n) / rate_;
             frames_.clear();
             rx_->run(t, frames_);
-            for (const Frame& f : frames_) {
-                const Store::Entry e = store().add(f, used_, ldro_, implicit_);
-                const std::optional<Coded>& c = e.kept->f.coded;
-                ++count_;
-                ++(!c || !c->headerOk ? noHeader_ : c->crcOk == false ? crcBad_ : c->crcOk ? crcOk_ : noCrc_);
-                lorawan_ += e.layers.network == "lorawan";
-                meshtastic_ += e.layers.network == "meshtastic";
-                out.messages.push_back(packetJson(*e.kept, e.layers));
-            }
-            if (live_) show();
+            for (const Frame& f : frames_) tell(store().add(f, used_, ldro_, implicit_), out);
+            follow();
             if (t - sent_ >= 0 && t - sent_ < 0.999) continue;
             sent_ = t;
             out.messages.push_back(state(t));
@@ -269,17 +307,23 @@ public:
         if (key == "mesh_keys") return store().setMeshKeys(value);
         if (key == "implicit") return setImplicit(value);
         if (key == "record") return startRecord(value);
+        if (key == "fhss") return setFhss(value);
         if (key == "live") {
             if (!one({"0", "1"})) return false;
             live_ = value == "1";
-            shown_ = -1;
+            sampled_ = -1;
             if (!live_) store().liveOff();
             if (rx_) rx_->watch(-1);
             return true;
         }
-        if (key == "focus") {
-            if (value != "auto" && (value.empty() || value.size() > 2 || value.find_first_not_of("0123456789") != std::string::npos)) return false;
-            focus_ = value == "auto" ? -1 : std::atoi(value.c_str());
+        if (key == "focus" || key == "show") {
+            const bool all = key == "focus" && value == "auto";
+            if (!all && (value.empty() || value.size() > 2 || value.find_first_not_of("0123456789") != std::string::npos)) return false;
+            const int channel = all ? -1 : std::atoi(value.c_str());
+            if (key == "focus") focus_ = channel;
+            if (channel < 0) return true;
+            shown_ = channel;
+            hopsHz_ = 0;
             return true;
         }
         if (key == "channel_hz") {
@@ -328,6 +372,32 @@ private:
         return true;
     }
 
+    bool setFhss(const std::string& v) {
+        if (v != "0" && v != "1") return false;
+        if (fhssOn_ == (v == "1")) return true;
+        fhssOn_ = v == "1";
+        rebuildFhss();
+        return true;
+    }
+
+    void rebuildFhss() {
+        fhss_.reset();
+        active_.clear();
+        hopsHz_ = linesHz_ = 0;
+        if (!fhssOn_ || !(rate_ > 0) || !fhss::Receiver::fits(rate_)) return;
+        fhss_ = std::make_unique<fhss::Receiver>(center_, rate_);
+        fhss_->know(plan_ ? plan_->channels : std::vector<double>{freq_});
+    }
+
+    void tell(const Store::Entry& e, DecoderOutput& out) {
+        const std::optional<Coded>& c = e.kept->f.coded;
+        ++count_;
+        ++(!c || !c->headerOk ? noHeader_ : c->crcOk == false ? crcBad_ : c->crcOk ? crcOk_ : noCrc_);
+        lorawan_ += e.layers.network == "lorawan";
+        meshtastic_ += e.layers.network == "meshtastic";
+        out.messages.push_back(packetJson(*e.kept, e.layers));
+    }
+
     bool startRecord(const std::string& v) {
         const size_t comma = v.find(',');
         const double seconds = std::atof(v.c_str());
@@ -356,18 +426,47 @@ private:
         out.messages.push_back(j.add("freq_hz", plan_ ? center_ : freq_, 0).str());
     }
 
-    // The samples of the channel that is looked at go to the store.  With "auto" that is the one where a frame begins, until it ends.
-    void show() {
+    // Which channel the views show: with "auto" the one where something is being received, by LoRa or by LR-FHSS, until it ends.
+    void follow() {
         const std::vector<ChannelState> chans = rx_->channels();
         const auto valid = [&chans](int c) { return c >= 0 && c < static_cast<int>(chans.size()) && chans[static_cast<size_t>(c)].inSpan; };
         int now = valid(focus_) ? focus_ : shown_;
         if (!valid(now))
             for (now = 0; now + 1 < static_cast<int>(chans.size()) && !valid(now);) ++now;
         if (!valid(now)) return;
-        if (focus_ < 0 && !chans[static_cast<size_t>(now)].receivingSf)
-            for (size_t c = 0; c < chans.size(); ++c)
-                if (chans[c].receivingSf) now = static_cast<int>(c);
-        const ChannelState& s = chans[static_cast<size_t>(now)];
+        const auto hopping = [&](int c) {
+            return std::any_of(active_.begin(), active_.end(), [&](const auto& a) { return a.freqHz == chans[static_cast<size_t>(c)].freqHz; });
+        };
+        if (focus_ < 0 && !chans[static_cast<size_t>(now)].receivingSf) {
+            int lora = -1, hops = hopping(now) ? now : -1;
+            for (int c = 0; c < static_cast<int>(chans.size()); ++c) {
+                if (!valid(c)) continue;
+                if (chans[static_cast<size_t>(c)].receivingSf) lora = c;
+                if (hops < 0 && hopping(c)) hops = c;
+            }
+            now = lora >= 0 ? lora : hops >= 0 ? hops : now;
+        }
+        shown_ = now;
+        if (fhss_) showHops(chans[static_cast<size_t>(now)].freqHz);
+        if (live_) show(now, chans[static_cast<size_t>(now)]);
+    }
+
+    // The lines of power of LR-FHSS: around the frame that is being received, anywhere in the capture, and after it they stay there.
+    void showHops(double channel) {
+        if (focus_ >= 0) {
+            hopsHz_ = 0;
+        } else if (!active_.empty() && std::none_of(active_.begin(), active_.end(), [this](const auto& a) { return a.freqHz == hopsHz_; })) {
+            hopsHz_ = active_.back().freqHz;
+            hopsWidth_ = active_.back().widthHz;
+        }
+        const double f = hopsHz_ > 0 ? hopsHz_ : channel, width = hopsHz_ > 0 ? hopsWidth_ : fhss::widthHz(used_ < 500000 ? 2 : 8);
+        const bool other = f != linesHz_ || width != linesWidth_;
+        linesHz_ = f, linesWidth_ = width;
+        store().fhssLines(fhss_->takeLines(f - width / 2 - 6000, f + width / 2 + 6000, other), other);
+    }
+
+    // The samples of that channel go to the store.
+    void show(int now, const ChannelState& s) {
         Store::Live l;
         l.channel = now;
         l.bw = used_;
@@ -376,15 +475,16 @@ private:
         l.sf = rx_->receiving(now, &l.grid, &l.inverted);
         l.receiving = l.sf != 0;
         if (!l.sf) l.sf = sf_ ? sf_ : s.bestSf ? s.bestSf : s.lastSf;
-        const bool other = now != shown_;
-        store().live(rx_->added(), rx_->kept(now), rx_->position(), l, other);
-        shown_ = now;
+        store().live(rx_->added(), rx_->kept(now), rx_->position(), l, now != sampled_);
+        sampled_ = now;
         rx_->watch(now);
     }
 
     void rebuild() {
         if (!(rate_ > 0)) return;
-        shown_ = -1;
+        shown_ = sampled_ = -1;
+        hopsHz_ = 0;
+        if (fhss_) fhss_->know(plan_ ? plan_->channels : std::vector<double>{freq_});
         Options o;
         o.freqs = plan_ ? plan_->channels : std::vector<double>{freq_};
         o.bw = plan_ ? 125000 : bw_;
@@ -419,7 +519,7 @@ private:
         for (int sf = 7; sf <= 12; ++sf)
             if (!sf_ || sf == sf_) scores.add(std::to_string(sf).c_str(), top->score[sf - 7], 1);
         counters.add("packets", count_).add("crc_ok", crcOk_).add("crc_bad", crcBad_).add("no_crc", noCrc_).add("no_header", noHeader_);
-        counters.add("lorawan", lorawan_).add("meshtastic", meshtastic_);
+        counters.add("lorawan", lorawan_).add("meshtastic", meshtastic_).add("lrfhss", hops_);
         j.add("type", "state").add("t", now, 3);
         plan_ ? j.add("plan", plan_->id) : j.null("plan");
         j.add("bw", used_).add("out_of_span", rx_->outOfSpan());
@@ -427,6 +527,13 @@ private:
         top->bestSf ? j.add("sf", top->bestSf) : j.null("sf");
         j.add("sf_confidence", top->confidence, 2).raw("sf_scores", scores.str()).raw("counters", counters.str());
         j.raw("keys", store().keysJson()).add("shown", shown_);
+        if (fhss_) {
+            const fhss::Receiver::Stats f = fhss_->stats();
+            std::string active;
+            for (const auto& a : f.active)
+                active += (active.empty() ? "" : ",") + Json().add("freq_hz", a.freqHz, 0).add("bw_hz", a.widthHz, 0).add("done", a.done).add("fragments", a.fragments).str();
+            j.raw("fhss", Json().raw("active", "[" + active + "]").add("headers", f.headers).add("frames", f.frames).add("dropped", f.dropped).add("noise_db", f.noiseDb, 1).str());
+        }
         return j.raw("channels", list + "]").str();
     }
 
@@ -438,14 +545,19 @@ private:
     const Plan* plan_ = nullptr;
     std::unique_ptr<Receiver> rx_;
     std::vector<Frame> frames_;
-    bool live_ = false;
-    int focus_ = -1, shown_ = -1;
+    std::unique_ptr<fhss::Receiver> fhss_;
+    std::vector<fhss::Frame> hopped_;
+    std::vector<fhss::Receiver::Active> active_;    // LR-FHSS frames being received
+    bool fhssOn_ = true, live_ = false;
+    double hopsHz_ = 0, hopsWidth_ = 0;             // where LR-FHSS was seen last; 0: nowhere, so the channel shown
+    double linesHz_ = 0, linesWidth_ = 0;           // what the lines in the store are of
+    int focus_ = -1, shown_ = -1, sampled_ = -1;    // sampled: the channel whose samples are in the store
     std::FILE* file_ = nullptr;
     std::string path_;
     double want_ = 0;
     int64_t left_ = 0, took_ = 0;
     std::vector<uint8_t> bytes_;
-    int64_t count_ = 0, crcOk_ = 0, crcBad_ = 0, noCrc_ = 0, noHeader_ = 0, lorawan_ = 0, meshtastic_ = 0;
+    int64_t count_ = 0, crcOk_ = 0, crcBad_ = 0, noCrc_ = 0, noHeader_ = 0, lorawan_ = 0, meshtastic_ = 0, hops_ = 0;
 };
 
 }  // namespace sdr::lora

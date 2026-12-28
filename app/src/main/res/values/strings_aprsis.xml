@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="is_button_off">APRS-IS: off</string>
+    <string name="is_button_on">APRS-IS: on</string>
+    <string name="is_button_connecting">APRS-IS: connecting…</string>
+    <string name="is_button_stations">APRS-IS: %1$d stations</string>
+    <string name="is_button_refused">APRS-IS: not verified</string>
+    <string name="is_button_error">APRS-IS: no link</string>
+    <string name="is_what">APRS-IS is the Internet side of APRS: receiving stations run by radio amateurs pass on to it what they hear. With it the map also shows stations your antenna cannot reach, and you can add what you receive.</string>
+    <string name="is_show">Show the stations others receive</string>
+    <string name="is_show_help">No callsign needed. It connects while the APRS map is on screen. The server is told your area, rounded to about 10 km (and your callsign, if you gave one).</string>
+    <string name="is_radius">Around you, up to</string>
+    <string name="is_question">Do you have an amateur radio callsign?</string>
+    <string name="is_yes">Yes</string>
+    <string name="is_no">No</string>
+    <string name="is_unanswered">Only needed to send what you receive to the network.</string>
+    <string name="is_unlicensed">Sending to the network needs an amateur licence. You can go on receiving and seeing the map.</string>
+    <string name="is_callsign">Callsign for this receiver</string>
+    <string name="is_callsign_empty">Write your callsign with an ending for this station, for example -10: EA4XYZ-10.</string>
+    <string name="is_callsign_bad">That does not look like a callsign: letters and a number, then optionally - and one or two characters (EA4XYZ-10).</string>
+    <string name="is_callsign_ssid">Tip: add -10, the usual ending of a gate, so that it is not confused with your other stations.</string>
+    <string name="is_passcode">APRS-IS passcode</string>
+    <string name="is_passcode_help">A number that goes with each callsign, so that nobody sends under another one by mistake. The app does not work it out for you. If you already use APRS-IS with another program, it is the same number; if not, the holder of the callsign asks for it from the author of their APRS software or their radio club (see aprs-is.net, “Connecting”).</string>
+    <string name="is_passcode_empty">Write the passcode of this callsign (digits).</string>
+    <string name="is_passcode_bad">That is not the passcode of this callsign.</string>
+    <string name="is_upload">Send what I receive</string>
+    <string name="is_upload_help">Only from the air to the Internet: the app never transmits. It sends while the APRS receiver is running, never the demo or recordings.</string>
+    <string name="is_position">Also publish where this receiver is</string>
+    <string name="is_published">What becomes public, for anyone to see (for example on aprs.fi) and for years: your callsign, that you received each packet and when, and the packet itself. Your position only if you switch it on, rounded to about 1 km.</string>
+    <string name="is_state">State</string>
+    <string name="is_link_off">Not connected.</string>
+    <string name="is_link_connecting">Connecting…</string>
+    <string name="is_link_reading">Connected, only receiving.</string>
+    <string name="is_link_verified">Connected and verified: what you receive is sent.</string>
+    <string name="is_link_refused">Connected, but not verified: nothing is sent.</string>
+    <string name="is_server">Server: %1$s</string>
+    <string name="is_count">Stations of others on the map: %1$d</string>
+    <string name="is_sent">Packets sent: %1$d</string>
+    <string name="is_error_no_position">Set your position to see the stations around you.</string>
+    <string name="is_error_network">APRS-IS cannot be reached. It will try again.</string>
+    <string name="is_error_silent">APRS-IS stopped answering. It will try again.</string>
+    <string name="is_error_refused">The server did not accept the callsign and passcode.</string>
+</resources>

@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
@@ -106,7 +107,7 @@ fun DrawScope.label(m: TextMeasurer, text: String, x: Float, y: Float, ax: Float
     val t = m.measure(text, TextStyle(fontSize = size))
     val at = Offset(x - ax * t.size.width, y - ay * t.size.height)
     if (halo) drawText(t, Plot, at, drawStyle = Stroke(4.dp.toPx(), join = StrokeJoin.Round))
-    drawText(t, color, at)
+    drawText(t, color, at, drawStyle = Fill)            // said aloud, or the stroke of the halo stays in the paint
 }
 
 /** The values, in a box in the corner opposite to the finger. */
@@ -142,6 +143,7 @@ fun LineChart(x: List<Double>, curves: List<Curve>, low: Double, high: Double, x
     Canvas(modifier.fillMaxWidth().height(220.dp).background(Plot, RoundedCornerShape(6.dp)).finger { at = it.x }) {
         val left = 36.dp.toPx()
         val right = size.width - 10.dp.toPx()
+        if (right <= left) return@Canvas                // no width for a moment, while the screen turns
         val top = 28.dp.toPx()
         val bottom = size.height - 32.dp.toPx()
         fun px(v: Double) = (left + (v - x.first()) / (x.last() - x.first()) * (right - left)).toFloat()

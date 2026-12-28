@@ -1,6 +1,7 @@
 // Test program of the APRS decoder: see decoder_cli.h, or
 //   aprs_cli parse                  lines "<destination> <information field in hex>" on stdin -> the parsed fields as JSON
 //   aprs_cli frames                 lines of an AX.25 frame in hex -> its monitor text and path as JSON, or null
+//   aprs_cli net <oldest>           lines of APRS-IS in hex, one per second from 1000 s -> the list of stations heard since <oldest>
 //   aprs_cli afsk <audio.f32>       audio at 48 kS/s -> one line per frame: variant and frame in hex
 #include <iostream>
 
@@ -29,6 +30,15 @@ int main(int argc, char** argv) {
                 puts("null");
             }
         }
+        return 0;
+    }
+    if (what == "net" && argc == 3) {
+        aprs::Stations s;
+        s.setHome(LatLon{40.4168, -3.7038});
+        double t = 1000;
+        for (std::string line; std::getline(std::cin, line);) s.line(unhex(line), t++);
+        s.prune(atof(argv[2]));
+        puts(s.list(t).c_str());
         return 0;
     }
     if (what == "afsk" && argc == 3) {

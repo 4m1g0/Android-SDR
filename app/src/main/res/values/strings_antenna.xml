@@ -236,4 +236,19 @@
 
     <!-- What native/core/antenna*.cpp writes: English|translation, see NativeText.kt. Empty in English. -->
     <string-array name="native_antenna" />
+    <string name="ant_want">What do you want to receive?</string>
+    <string name="ant_want_fm">FM radio</string>
+    <string name="ant_want_planes">Planes</string>
+    <string name="ant_want_ships">Ships</string>
+    <string name="ant_want_satellites">Weather satellites</string>
+    <string name="ant_want_balloons">Weather balloons</string>
+    <string name="ant_want_pmr">Walkies (PMR446)</string>
+    <string name="ant_want_sensors">433 MHz sensors</string>
+    <string name="ant_want_lora">LoRa 868 MHz</string>
+    <string name="ant_want_aprs">APRS</string>
+    <string name="ant_want_tetra">TETRA</string>
+    <string name="ant_length">Two arms of %1$s cm</string>
+    <string name="ant_length_how">A dipole: one arm up and one down, joined to the two wires of the cable. A single rod of %1$s cm standing on something metal also works.</string>
+    <string name="ant_length_satellite">A V dipole for satellites: both arms of %1$s cm flat, opened 120°, pointing north–south, under the open sky.</string>
+    <string name="ant_detail">Design in detail</string>
 </resources>

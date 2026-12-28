@@ -117,7 +117,6 @@
     <string name="mesh_keys">Canales Meshtastic, uno por línea: nombre PSK</string>
     <string name="clear">Borrar</string>
     <string name="no_packets">Aquí aparecerán los paquetes</string>
-    <string name="lora_stats">%1$d paquetes, %2$d correctos · actividad %3$d %%</string>
     <string name="designer">Diseñador</string>
     <string name="field_test">Prueba de campo</string>
     <string name="measure">Medir</string>

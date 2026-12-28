@@ -1,19 +1,25 @@
 package org.androidsdr.app.ui
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,19 +40,28 @@ fun ColumnScope.IsmScreen(radio: RadioState) {
     val at = History.past.collectAsStateWithLifecycle().value.at
     Panes(0.35f, {
         Dial(radio)
-        FlowRow(Modifier.padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp)) {
-            for (f in BANDS) FilterChip(abs(radio.vfo - f) < 1, { Radio.tune(f) }, { Text((f / 1e6).toBigDecimal().stripTrailingZeros().toPlainString(), fontSize = 13.sp) })
-        }
+        ChipRow { for (f in BANDS) SmallChip((f / 1e6).toBigDecimal().stripTrailingZeros().toPlainString(), abs(radio.vfo - f) < 1) { Radio.tune(f) } }
     }, {
         PastBar(s.packets.takeIf { it.isNotEmpty() }?.let { it.last().time to System.currentTimeMillis() }, s.packets.take(300).map { it.time })
         val packets = if (at == null) s.packets else s.packets.filter { it.time <= at }
         val devices = if (at == null) s.devices else packets.filter { it.device.isNotEmpty() }.distinctBy { it.device }
-        FlowRow(Modifier.fillMaxWidth().padding(start = 12.dp), Arrangement.spacedBy(6.dp)) {
-            FilterChip(!all, { all = false }, { Text(stringResource(R.string.devices) + " ${devices.size}", fontSize = 13.sp) })
-            FilterChip(all, { all = true }, { Text(stringResource(R.string.messages), fontSize = 13.sp) })
-            FilterChip(s.analyze, { Feeds.setAnalyze(!s.analyze) }, { Text(stringResource(R.string.unknown_too), fontSize = 13.sp) })
-            TextButton(Feeds::clearIsm) { Text(stringResource(R.string.clear), fontSize = 12.sp) }
+        val controls: @Composable () -> Unit = {
+            Column {
+            // Three different things: which view (segments), what gets in (chip) and an action (button).
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp).testTag("views")) {
+                SegmentedButton(!all, { all = false }, SegmentedButtonDefaults.itemShape(0, 2), icon = {}) { Text(stringResource(R.string.devices) + " ${devices.size}", fontSize = 13.sp, maxLines = 1) }
+                SegmentedButton(all, { all = true }, SegmentedButtonDefaults.itemShape(1, 2), icon = {}) { Text(stringResource(R.string.messages), fontSize = 13.sp, maxLines = 1) }
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                ChipRow(Modifier.weight(1f)) { SmallChip(stringResource(R.string.unknown_too), s.analyze, Modifier.testTag("unknown")) { Feeds.setAnalyze(!s.analyze) } }
+                OutlinedButton(Feeds::clearIsm, Modifier.padding(end = 12.dp).height(34.dp).testTag("clear"), s.packets.isNotEmpty(), contentPadding = PaddingValues(horizontal = 12.dp)) {
+                    Text("🗑 " + stringResource(R.string.clear), fontSize = 12.sp, maxLines = 1)
+                }
+            }
+            }
         }
-        PacketList(if (all) packets else devices, Modifier.weight(1f))
+        val wide = wide()
+        if (!wide) controls()
+        PacketList(if (all) packets else devices, Modifier.weight(1f), stringResource(R.string.ism_empty), controls.takeIf { wide })
     }) { Spectrum(radio) }
 }

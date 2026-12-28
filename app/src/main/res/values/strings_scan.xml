@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_bands">Bands to scan</string>
+    <string name="scan_no_bands">none</string>
+    <string name="scan_band_count">%1$s · %2$d channels</string>
+    <string name="scan_my_channels">My channels</string>
+    <string name="scan_edit_channel">Edit channel</string>
+    <string name="scan_remove_channel">Remove this channel</string>
+    <string name="scan_priority_mark">priority</string>
+    <string name="scan_skip_sub">back in 30 s</string>
+    <string name="scan_lock_sub">never stop here</string>
+    <string name="scan_squelch_help">How much stronger than the noise a signal must be for the scanner to stop on it and record it. Raise it if it stops on noise; lower it if it misses weak stations.</string>
+    <string name="scan_all">All</string>
+    <string name="scan_favourites">★ Favourites</string>
+    <string name="scan_no_favourites">No favourites yet: tap ☆ on a recording and it will never be erased by itself.</string>
+    <string name="scan_kept_for">Kept %1$s · %2$s</string>
+    <string name="scan_never_erased">Never erased · %1$s</string>
+    <string name="scan_minutes">%1$d min</string>
+    <string name="scan_day">24 h</string>
+    <string name="scan_never">Never</string>
+    <string name="scan_storage">Recordings</string>
+    <string name="scan_storage_help">Erase recordings after this time, except the ones marked with ★:</string>
+    <string name="scan_usage">Not favourites: %1$d, %2$s\nFavourites ★: %3$d, %4$s</string>
+    <string name="scan_erase_unkept">Erase all but ★</string>
+    <string name="scan_erase_all">Erase everything, ★ too</string>
+    <string name="scan_close">Close</string>
+    <string name="scan_keep">Mark as favourite</string>
+    <string name="scan_unkeep">Remove from favourites</string>
+    <string name="scan_erase">Erase</string>
+    <string name="scan_erase_favourite">Erase this favourite recording?</string>
+    <string name="scan_share">Share</string>
+    <string name="scan_save">Save to Downloads</string>
+    <string name="scan_saved">Saved in Download/AndroidSDR</string>
+    <string name="scan_not_saved">The recording could not be saved or shared</string>
+    <string name="scan_listen">Listen on the radio</string>
+    <string name="scan_expire_notice">Recordings now expire. The earlier ones will be erased from %1$s on, unless you mark them with ★.</string>
+    <string name="scan_expire_ask">From now on recordings are erased after %1$s, unless you mark them with ★. The ones you already have stay until you accept this. You can change the time with the button above.</string>
+    <string name="scan_understood">Understood</string>
+</resources>

@@ -70,7 +70,7 @@ enum class Phase { IDLE, STARTING, RUNNING }
 data class RadioState(
     val app: AppId = AppId.FM,
     val phase: Phase = Phase.IDLE,
-    val demo: Boolean = false,
+    val demo: Boolean = false, val fileRate: Int? = null,
     val name: String = "",
     @param:StringRes val message: Int = R.string.idle,
     val error: String? = null,                  // text from the native code, shown instead of [message]
@@ -86,7 +86,7 @@ data class RadioState(
     val lowest: Double = 500e3,                 // what the last receiver can tune
     val highest: Double = 1766e6,
 ) {
-    val rate get() = if (app == AppId.LORA && !demo) Lora.rate else app.rate            // LoRa: what its channel plan needs
+    val rate get() = if (demo && fileRate != null) fileRate else if (app == AppId.LORA && !demo) Lora.rate else app.rate            // LoRa: what its channel plan needs
     val step get() = when (app) { AppId.FM -> mode.step; AppId.TETRA, AppId.LORA -> 25_000; AppId.SONDE -> 500_000; AppId.ISM -> 10_000; else -> 12_500 }
     /** Width of the tuned signal and where it starts, from [vfo]. */
     val width get() = when (app) { AppId.FM -> bandwidth; AppId.TETRA -> 25_000; AppId.LORA -> Lora.state.value.width; AppId.ANTENNA -> Antennas.width; AppId.SONDE -> 2_000_000; AppId.ISM -> 900_000
@@ -192,10 +192,12 @@ object Radio {
     fun startDemo() = start(null)
 
     /** The permission for [device] must have been granted already. Null = demo, or the recording [file]. */
-    fun start(device: UsbDevice?, file: String? = null, fileCenter: Double? = null) {
+    /** [fileRate]: of the recording, if it is not the usual one of the application. */
+    fun start(device: UsbDevice?, file: String? = null, fileCenter: Double? = null, fileRate: Int? = null) {
         if (_state.value.phase != Phase.IDLE) return
+        if (device != null && !Legal.accepted.value) return         // the notice is on the screen
         if (fileCenter != null) _state.update { it.copy(center = fileCenter) }
-        _state.update { it.copy(phase = Phase.STARTING, demo = device == null, message = R.string.starting, error = null) }
+        _state.update { it.copy(phase = Phase.STARTING, demo = device == null, fileRate = fileRate, message = R.string.starting, error = null) }
         // From the UI thread: Android only lets an app in the foreground start this service.
         ContextCompat.startForegroundService(app, Intent(app, RadioService::class.java))
         scope.launch {

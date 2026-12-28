@@ -595,4 +595,19 @@
         <item>* must be between # and # Ω|*: debe estar entre # y # Ω</item>
         <item>* must be between # and # % of stub|*: debe estar entre # y # % del stub</item>
     </string-array>
+    <string name="ant_want">¿Qué quieres recibir?</string>
+    <string name="ant_want_fm">Radio FM</string>
+    <string name="ant_want_planes">Aviones</string>
+    <string name="ant_want_ships">Barcos</string>
+    <string name="ant_want_satellites">Satélites del tiempo</string>
+    <string name="ant_want_balloons">Globos sonda</string>
+    <string name="ant_want_pmr">Walkies (PMR446)</string>
+    <string name="ant_want_sensors">Sensores 433 MHz</string>
+    <string name="ant_want_lora">LoRa 868 MHz</string>
+    <string name="ant_want_aprs">APRS</string>
+    <string name="ant_want_tetra">TETRA</string>
+    <string name="ant_length">Dos brazos de %1$s cm</string>
+    <string name="ant_length_how">Un dipolo: un brazo hacia arriba y otro hacia abajo, unidos a los dos hilos del cable. También sirve una sola varilla de %1$s cm sobre algo metálico.</string>
+    <string name="ant_length_satellite">Un dipolo en V para satélites: los dos brazos de %1$s cm en horizontal, abiertos 120°, en dirección norte–sur y a cielo abierto.</string>
+    <string name="ant_detail">Diseño en detalle</string>
 </resources>

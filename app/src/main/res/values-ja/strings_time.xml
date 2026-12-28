@@ -2,6 +2,8 @@
 <resources>
     <string name="live">ライブ</string>
     <string name="go_live">⏭ ライブ</string>
-    <string name="keep">保存</string>
-    <string name="past_hint">バーをドラッグすると過去に戻れます</string>
+    <string name="past_hint">⏱ 過去: バーをドラッグすると以前の受信が見られます</string>
+    <string name="speed">速度</string>
+    <string name="keep_menu">保持: %1$d 分</string>
+    <string name="ism_empty">315・433・868・915 MHz で送信するセンサーやリモコンがここに表示されます: 温度計、気象計、タイヤ空気圧、呼び鈴など</string>
 </resources>

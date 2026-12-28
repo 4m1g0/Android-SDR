@@ -2,13 +2,20 @@ package org.androidsdr.app
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.util.Log
 import androidx.core.content.edit
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import kotlin.math.max
 import java.util.Locale
 
@@ -29,6 +36,8 @@ data class ScanState(
     val presets: Set<ScanPreset> = setOf(ScanPreset.PMR446), val own: List<ScanChannel> = emptyList(), val locked: Set<Long> = emptySet(), val squelch: Int = 9,
     val paused: Boolean = false, val channels: Int = 0, val speed: Double = 0.0, val low: Double = 0.0, val high: Double = 0.0, val hit: Hit? = null,
     val log: List<Recording> = emptyList(),
+    /** How long the recordings that are not kept last (0: for ever), and since when that counts (MAX_VALUE: the user has not accepted it yet). */
+    val minutes: Int = 60, val since: Long = Long.MAX_VALUE, val bytes: Long = 0, val keptBytes: Long = 0, val bandsOpen: Boolean = false,
 )
 
 /** An aircraft or a ship. [json] has everything the decoder knows. */
@@ -74,6 +83,10 @@ object Feeds {
     fun init(c: Context) {
         context = c
         Calls.init(c)
+        SondeLog.init(c)
+        SondeHub.init(c)
+        AprsIs.init(c)
+        Legal.init(c)
         _home.value = prefs.getString("home", null)?.split(",")?.mapNotNull { it.toDoubleOrNull() }?.takeIf { it.size == 2 }?.let { it[0] to it[1] }
         _sweep.update { it.copy(start = prefs.getLong("sweep_start", 88_000_000).toDouble(), stop = prefs.getLong("sweep_stop", 108_000_000).toDouble()) }
         Lora.init(c)
@@ -83,8 +96,15 @@ object Feeds {
         }.sortedBy { it.freq }
         _scan.value = ScanState(
             presets = prefs.getStringSet("presets", setOf("PMR446"))!!.mapNotNull { n -> ScanPreset.entries.find { it.name == n } }.toSet(), own = own,
-            locked = prefs.getStringSet("locked", emptySet())!!.mapNotNull { it.toLongOrNull() }.toSet(), squelch = prefs.getInt("squelch", 9), log = scanLog.all(),
+            locked = prefs.getStringSet("locked", emptySet())!!.mapNotNull { it.toLongOrNull() }.toSet(), squelch = prefs.getInt("squelch", 9),
+            minutes = prefs.getInt("scan_minutes", 60), since = prefs.getLong("scan_since", Long.MAX_VALUE), bandsOpen = prefs.getBoolean("scan_bands", false),
         )
+        disk.launch {
+            while (true) {                  // the recordings expire with the scanner stopped too
+                changeLog()
+                delay(15_000)
+            }
+        }
     }
 
     /** Commands an application needs before it runs. */
@@ -199,15 +219,52 @@ object Feeds {
 
     private fun saveLocked() = prefs.edit { putStringSet("locked", _scan.value.locked.map { it.toString() }.toSet()) }
 
-    /** One at a time: the user deletes while the scanner adds. */
-    @Synchronized private fun changeLog(change: ScanLog.() -> Unit) {
-        scanLog.change()
-        val log = scanLog.all()
-        _scan.update { it.copy(log = log) }
+    private val disk = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
+
+    /** The file of the recording being heard: it does not expire meanwhile. */
+    @Volatile var scanPlaying: String? = null
+
+    /** The disk is not for the thread that asks (the control one or the main one): one change at a time, in the order asked, and then what has expired goes. */
+    private fun changeLog(change: ScanLog.() -> Unit = {}) {
+        disk.launch {
+            runCatching {
+                scanLog.change()
+                val s = _scan.value
+                scanLog.prune(System.currentTimeMillis(), s.minutes, s.since, scanPlaying)
+                val log = scanLog.all()
+                var kept = 0L
+                var other = 0L
+                for (r in log) File(r.path).length().let { if (r.kept) kept += it else other += it }
+                _scan.update { it.copy(log = log, bytes = other, keptBytes = kept) }
+                if (log.isEmpty()) scanSeen()                               // there is nothing to warn about
+            }.onFailure { Log.w("sdr", "scanner recordings", it) }
+        }
     }
 
-    fun delete(r: Recording) {
-        changeLog { delete(r) }
+    fun delete(r: Recording) = changeLog { delete(r) }
+    fun keep(r: Recording, on: Boolean) = changeLog { keep(r, on) }
+    fun eraseRecordings(keptToo: Boolean) = changeLog { erase(keptToo) }
+
+    fun setScanMinutes(m: Int) {
+        _scan.update { it.copy(minutes = m) }
+        prefs.edit { putInt("scan_minutes", m) }
+        changeLog()
+    }
+
+    /**
+     * The clock of the expiry starts: the user has said to have read that the recordings made before there was one will go. Until then nothing expires,
+     * whoever opens the screen (a test, or the user in a hurry).
+     */
+    fun scanSeen() {
+        if (_scan.value.since != Long.MAX_VALUE) return
+        val now = System.currentTimeMillis()
+        _scan.update { it.copy(since = now) }
+        prefs.edit { putLong("scan_since", now) }
+    }
+
+    fun setBandsOpen(open: Boolean) {
+        _scan.update { it.copy(bandsOpen = open) }
+        prefs.edit { putBoolean("scan_bands", open) }
     }
 
     // ---- messages
@@ -260,6 +317,7 @@ object Feeds {
     }
 
     private fun aprsMessage(m: JSONObject) {
+        AprsIs.received(m, Radio.state.value.demo)
         val a = m.optJSONObject("aprs") ?: JSONObject()
         val text = a.optJSONObject("message")?.let { "→ ${it.optString("to")}: ${it.optString("text")}" } ?: a.text("status") ?: a.text("comment") ?: a.text("symbol_name") ?: ""
         val details = listOf("From" to m.optString("src"), "To" to m.optString("dst"), "Path" to m.optString("path"), "Type" to m.optString("ptype"), "Raw" to m.optString("raw"))
@@ -295,6 +353,11 @@ object Feeds {
         val state = maps.getValue(app)
         val old = state.value.targets.associateBy { it.id }
         val (key, name) = when (app) { AppId.ADSB -> "hex" to "flight"; AppId.AIS -> "mmsi" to "name"; AppId.APRS -> "call" to "call"; else -> "serial" to "serial" }
+        if (app == AppId.SONDE) m.getJSONArray("list").objects().let { l ->
+            val demo = Radio.state.value.demo
+            SondeLog.received(l, demo)
+            SondeHub.received(l, demo)
+        }
         val list = m.getJSONArray("list").objects().flatMap { t ->
             val id = t.text(key) ?: "?"
             val at = place(t)

@@ -12,6 +12,7 @@ namespace sdr::lora {
 
 constexpr size_t kPackets = 1000, kWithSamples = 24;
 constexpr int64_t kSamples = 6000000;               // of all the packets: 24 MB
+constexpr size_t kPictures = 60, kWaves = 20, kFhssLines = 700;       // of LR-FHSS
 constexpr int kLiveSymbols = 40;
 constexpr int64_t kLive = static_cast<int64_t>(kLiveSymbols) * kOs << 12;
 
@@ -31,14 +32,47 @@ Store::Entry Store::add(const Frame& f, int bw, std::optional<int> ldro, const s
     if (implicit) k->f.coded = decodeSymbols(f.symbols, f.sf, k->ldro, implicit);
     const std::optional<Coded>& c = k->f.coded;
     k->airMs = c && c->headerOk ? (f.preamble + 4.25 + c->symbols) * (1 << f.sf) * 1000.0 / bw : f.durationMs;
+    return keep(std::move(k));
+}
+
+Store::Entry Store::add(fhss::Frame f) {
+    auto k = std::make_shared<Kept>();
+    k->f.freqHz = f.freqHz;
+    k->f.t = f.t;
+    k->f.snrDb = f.snrDb, k->f.rssiDb = f.rssiDb, k->f.cfoHz = f.cfoHz;
+    k->f.durationMs = k->airMs = f.airMs;
+    k->bw = static_cast<int>(std::lround(fhss::widthHz(f.p.bw)));
+    Coded c;
+    c.headerOk = c.crcPresent = true;
+    c.crcOk = f.data.ok;
+    c.length = f.length;
+    c.payload = f.data.payload;
+    c.crcRx = f.data.rx, c.crcCalc = f.data.calc;
+    k->f.coded = std::move(c);
+    k->hop = std::make_shared<fhss::Frame>(std::move(f));
+    return keep(std::move(k));
+}
+
+Store::Entry Store::keep(std::shared_ptr<Kept> k) {
     const std::lock_guard<std::mutex> hold(lock_);
     k->id = next_++;
     Entry e{k, describe(*k, wan_, mesh_)};
     all_.push_back(e);
     if (all_.size() > kPackets) all_.pop_front();
-    size_t count = 0;
+    size_t count = 0, hops = 0;
     int64_t total = 0;
     for (auto i = all_.rbegin(); i != all_.rend(); ++i) {
+        if (const auto& h = i->kept->hop) {
+            const bool picture = ++hops <= kPictures, waves = hops <= kWaves;
+            if ((picture || h->picture.v.empty()) && (waves || h->waves.empty())) continue;
+            auto bare = std::make_shared<Kept>(*i->kept);
+            auto less = std::make_shared<fhss::Frame>(*h);
+            if (!picture) less->picture = {};
+            less->waves.clear();
+            bare->hop = std::move(less);
+            i->kept = std::move(bare);
+            continue;
+        }
         if (!i->kept->f.iq) continue;
         total += i->kept->f.iq->size();
         if (++count <= kWithSamples && (total <= kSamples || count == 1)) continue;
@@ -105,6 +139,29 @@ std::string Store::packetsJson() {
     std::string s;
     for (const Entry& e : all) s += (s.empty() ? "" : ",") + packetJson(*e.kept, e.layers);
     return "{\"packets\":[" + s + "]}";
+}
+
+// ------------------------------------------------------------------ live
+
+void Store::fhssLines(fhss::Receiver::Lines l, bool restart) {
+    if (l.v.empty() && !restart) return;
+    const std::lock_guard<std::mutex> hold(liveLock_);
+    if (restart) lines_.l.v.clear();
+    lines_.since += static_cast<int64_t>(l.v.size());
+    std::vector<Bytes>& v = lines_.l.v;
+    v.insert(v.end(), std::make_move_iterator(l.v.begin()), std::make_move_iterator(l.v.end()));
+    if (v.size() > kFhssLines) v.erase(v.begin(), v.end() - static_cast<std::ptrdiff_t>(kFhssLines));
+    lines_.l.low = l.low, lines_.l.high = l.high;
+}
+
+Store::Lines Store::fhssLinesCopy(int64_t since) {
+    const std::lock_guard<std::mutex> hold(liveLock_);
+    Lines o;
+    o.since = lines_.since, o.l.low = lines_.l.low, o.l.high = lines_.l.high;
+    const std::vector<Bytes>& v = lines_.l.v;
+    const int64_t n = std::min(static_cast<int64_t>(v.size()), std::max<int64_t>(0, lines_.since - since));
+    o.l.v.assign(v.end() - static_cast<std::ptrdiff_t>(n), v.end());
+    return o;
 }
 
 void Store::live(const std::vector<cf>& added, const std::vector<cf>& kept, int64_t end, const Live& info, bool restart) {
@@ -250,6 +307,12 @@ std::string inspect(const Store::Entry& e, bool ignoreCrc) {
     const Kept& k = *e.kept;
     const Frame& f = k.f;
     Json j;
+    if (k.hop) {
+        j.add("id", k.id).add("iq", false);
+        j.raw("stages", Json().raw("blocks", "[]").add("payload", toHex(f.coded->payload)).str());
+        layers(j, k, ignoreCrc ? store().again(k, true) : e.layers);
+        return j.str();
+    }
     j.add("id", k.id).add("t", f.t, 3).add("iq", f.iq != nullptr).add("ldro", k.ldro).add("implicit", k.implicit.has_value());
     layout(j, k);
     j.add("snr_db", f.snrDb, 1).add("rssi_db", f.rssiDb, 1).add("cfo_ppm", f.cfoHz / f.freqHz * 1e6, 3).add("clock_ppm", f.clockPpm, 2);
@@ -564,6 +627,14 @@ std::string liveLines(const Args& a) {
     return j.str() + "\n" + lines + windows;
 }
 
+std::string wave(const std::optional<fhss::Wave>& w) {
+    if (!w) return "null";
+    Json j;
+    j.raw("hz", list(w->hz, number)).raw("deg", list(w->deg, number)).add("bits", w->bits).raw("soft", list(w->soft, [](float v) { return Json::number(v, 1); }));
+    w->sent.empty() ? j.null("sent") : j.add("sent", w->sent);
+    return j.str();
+}
+
 std::string plansJson() {
     const std::string all = list(plans(), [](const Plan& p) {
         const auto [center, rate] = tuning(p.channels, 125000);
@@ -583,6 +654,13 @@ std::string query(const std::string& what, const std::string& args) {
     if (what == "plans") return plansJson();
     const Args a(args);
     if (what == "live") return liveLines(a);
+    if (what == "fhss_lines") {
+        const Store::Lines s = store().fhssLinesCopy(a.integer("since"));
+        std::string o = Json().add("since", s.since).add("lines", s.l.v.size()).add("bins", s.l.v.empty() ? 0 : s.l.v[0].size()).add("low_hz", s.l.low, 0)
+                            .add("high_hz", s.l.high, 0).str() + "\n";
+        for (const Bytes& b : s.l.v) o.append(b.begin(), b.end());
+        return o;
+    }
     if (what == "chirps") return chirps(a);
     if (what == "probe") return probe(a);
     if (what == "slot") {
@@ -593,6 +671,15 @@ std::string query(const std::string& what, const std::string& args) {
     const std::optional<Store::Entry> e = store().find(static_cast<int64_t>(a.num("id")));
     if (!e) return error("no_packet");
     if (what == "inspect") return inspect(*e, a.integer("ignore_crc") != 0);
+    if (what == "fhss_map" || what == "fhss_waves") {
+        const std::shared_ptr<const fhss::Frame> f = e->kept->hop;
+        if (!f || (what == "fhss_map" ? f->picture.v.empty() : f->waves.empty())) return error("no_packet");
+        if (what == "fhss_waves") return Json().raw("hops", list(f->waves, wave)).str();
+        const fhss::Picture& p = f->picture;
+        std::string o = Json().add("rows", p.rows).add("cols", p.cols).add("t0_ms", p.t0, 2).add("t1_ms", p.t1, 2).add("f0_hz", p.f0, 1).add("f1_hz", p.f1, 1).str() + "\n";
+        return o.append(p.v.begin(), p.v.end());
+    }
+    if (e->kept->hop) return error("no_iq");
     if (what == "decode") return decodeOther(*e, a);
     if (what == "try") return tryAll(*e->kept, a.integer("iq") != 0);
     if (!e->kept->f.iq) return error("no_iq");

@@ -1,5 +1,6 @@
 package org.androidsdr.app.ui
 
+import androidx.compose.foundation.layout.offset
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.compose.BackHandler
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,7 +33,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -57,6 +58,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -211,27 +214,47 @@ fun Overlay(text: String, onClick: () -> Unit) =
 fun Help(@StringRes title: Int, @StringRes text: Int, close: () -> Unit) = AlertDialog(close, confirmButton = { TextButton(close) { Text(stringResource(R.string.close)) } },
     title = { Text(stringResource(title)) }, text = { Text(stringResource(text), Modifier.verticalScroll(rememberScrollState()), fontSize = 14.sp) })
 
-private enum class Page(@param:StringRes val title: Int) { SYMBOL(R.string.lora_symbol), RADIO(R.string.lora_radio), CONTENT(R.string.lora_content), STAGES(R.string.lora_stages), TRY(R.string.lora_try) }
+/** [hopping]: true, only of LR-FHSS; false, only of LoRa. */
+private enum class Page(@param:StringRes val title: Int, val hopping: Boolean? = null) {
+    CONTENT(R.string.lora_content), RADIO(R.string.lora_radio), SYMBOL(R.string.lora_symbol, false), HOP(R.string.fhss_hop, true), STAGES(R.string.lora_stages, false), TRY(R.string.lora_try, false)
+}
 
+/** A packet: what it says, and how it came through the air: chirps and symbols of LoRa, or hops and bits of LR-FHSS. [all]: the ones of the list, to go from one to the next. */
 @Composable
-fun ColumnScope.LoraPacketScreen(p: LoraPacket, close: () -> Unit) = key(p.id) {
+fun ColumnScope.LoraPacketScreen(p: LoraPacket, all: List<LoraPacket>, go: (Long) -> Unit, close: () -> Unit) {
+    var page by rememberSaveable { mutableStateOf(Page.CONTENT) }          // the same one from packet to packet
+    val detail = if (p.hopping) Page.HOP else Page.SYMBOL
+    val fits = page.hopping == null || page.hopping == p.hopping
+    key(p.id) { OnePacket(p, all, if (fits) page else detail, detail, { page = it }, go, close) }
+}
+
+/** [piece]: the symbol or hop chosen. */
+@Composable
+private fun ColumnScope.OnePacket(p: LoraPacket, all: List<LoraPacket>, page: Page, detail: Page, setPage: (Page) -> Unit, go: (Long) -> Unit, close: () -> Unit) {
     BackHandler(onBack = close)
     val context = LocalContext.current
-    var page by rememberSaveable { mutableStateOf(Page.SYMBOL) }
-    var piece by rememberSaveable { mutableStateOf<Int?>(null) }
+    var piece by rememberSaveable { mutableStateOf(if (p.hopping) maxOf(0, p.hops.indexOfFirst { !it.header && it.ok }) else null) }
     var ignore by rememberSaveable { mutableStateOf(false) }
     var share by remember { mutableStateOf(false) }
     val answer by produceState<Lora.Answer?>(null, p, ignore) { value = Lora.ask("inspect", "id=${p.id};ignore_crc=${if (ignore) 1 else 0}") }
     val ins = remember(answer) { answer?.takeIf { it.error == null }?.let { Inspection(it.json) } }
+    val shareIt = stringResource(R.string.lora_share)
     Panes(0.45f, {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(close) { Text("‹", fontSize = 26.sp) }
+        val i = all.indexOfFirst { it.id == p.id }
+        Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(close, Modifier.width(48.dp), contentPadding = PaddingValues(0.dp)) { Text("‹", fontSize = 26.sp) }
             Column(Modifier.weight(1f)) {
-                Text(p.summary, fontSize = 14.sp, maxLines = 2, color = if (p.good) Color.White else Bad)
-                Text(packetInfo(p), fontSize = 11.sp, color = Color.LightGray)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    ModulationTag(p)
+                    Text(networkName(p).takeIf { it != "—" } ?: "LoRa", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text("CRC " + crcMark(p), fontSize = 12.sp, color = crcColor(p), maxLines = 1)
+                }
+                Text(String.format(Locale.US, "%s · %.4f MHz · %.0f dB · %d B", clockText(p.time), p.freq / 1e6, p.snr, p.length), fontSize = 11.sp, color = Dim, maxLines = 1)
             }
+            TextButton({ go(all[i + 1].id) }, Modifier.width(38.dp), enabled = i >= 0 && i + 1 < all.size, contentPadding = PaddingValues(0.dp)) { Text("◀") }      // the older one
+            TextButton({ go(all[i - 1].id) }, Modifier.width(38.dp), enabled = i > 0, contentPadding = PaddingValues(0.dp)) { Text("▶") }
             Box {
-                TextButton({ share = true }) { Text(stringResource(R.string.lora_share), fontSize = 12.sp) }
+                TextButton({ share = true }, Modifier.width(40.dp).semantics { contentDescription = shareIt }, contentPadding = PaddingValues(0.dp)) { Text("⋮", fontSize = 22.sp) }
                 DropdownMenu(share, { share = false }) {
                     DropdownMenuItem({ Text("JSON") }, { share = false; Lora.shareJson(context, listOf(p)) })
                     DropdownMenuItem({ Text(stringResource(R.string.lora_share_hex)) }, { share = false; Lora.share(context, "packet-${p.id}.hex", "text/plain") { it.writeText(p.payload + "\n") } })
@@ -240,20 +263,26 @@ fun ColumnScope.LoraPacketScreen(p: LoraPacket, close: () -> Unit) = key(p.id) {
             }
         }
     }, {
-        FlowRow(Modifier.padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp)) { for (x in Page.entries) FilterChip(page == x, { page = x }, { Text(stringResource(x.title), fontSize = 12.sp) }) }
+        Column(Modifier.weight(1f).padding(8.dp, 4.dp).panel()) {
+        Tabs(Page.entries.filter { it.hopping == null || it.hopping == p.hopping }.map { it to stringResource(it.title) }, page, choose = setPage)
         if (ins == null) Text(answer?.let { stringResource(loraError(it.error)) } ?: "…", Modifier.padding(16.dp), color = Color.Gray)
         else key(page) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(12.dp, 4.dp)) {
                 when (page) {
                     Page.SYMBOL -> SymbolPage(p, ins, piece) { piece = it }
-                    Page.RADIO -> RadioPage(p, ins) { i -> piece = ins.layout!!.pieces.indexOfFirst { it.index == i }; page = Page.SYMBOL }
+                    Page.HOP -> HopPage(p, piece ?: 0) { piece = it }
+                    Page.RADIO -> if (p.hopping) HopRadioPage(p, piece) { piece = it; setPage(Page.HOP) } else RadioPage(p, ins) { i -> piece = ins.layout!!.pieces.indexOfFirst { it.index == i }; setPage(Page.SYMBOL) }
                     Page.CONTENT -> ContentPage(p, ins, ignore) { ignore = it }
                     Page.STAGES -> StagesPage(ins)
                     Page.TRY -> TryPage(p, ignore)
                 }
             }
         }
-    }) { ChirpPane(p.id, piece) { piece = it; if (it != null) page = Page.SYMBOL } }
+        }
+    }) {
+        val choose = { i: Int? -> piece = i; if (i != null) setPage(detail) }
+        Box(Modifier.padding(horizontal = 8.dp).panel()) { if (p.hopping) HopPane(p, piece, choose) else ChirpPane(p.id, piece, choose) }
+    }
 }
 
 // ------------------------------------------------------------------ one symbol, step by step
@@ -406,7 +435,7 @@ private fun Spectrum(data: ByteArray, peak: Int, second: Int) {
         }, Accent, style = Stroke(1.dp.toPx()))
         for ((k, color) in listOf(second to Bad, peak to Good)) {
             drawCircle(color, 3.dp.toPx(), Offset(x(k), y(data[k].toInt() and 255)))
-            label(m, "$k", x(k).coerceIn(14.dp.toPx(), size.width - 14.dp.toPx()), 1.dp.toPx() + if (k == second && abs(x(k) - x(peak)) < 30.dp.toPx()) 13.dp.toPx() else 0f, 0.5f, 0f, color)
+            label(m, "$k", x(k).coerceIn(14.dp.toPx(), maxOf(14.dp.toPx(), size.width - 14.dp.toPx())), 1.dp.toPx() + if (k == second && abs(x(k) - x(peak)) < 30.dp.toPx()) 13.dp.toPx() else 0f, 0.5f, 0f, color)
         }
         label(m, "0", 2.dp.toPx(), size.height, 0f, 1f)
         label(m, "${n - 1}", size.width - 2.dp.toPx(), size.height, 1f, 1f)
@@ -525,8 +554,10 @@ private val KINDS = mapOf("mac" to Color(0xFF4CC2FF), "addr" to Color(0xFFFFB84D
 
 @Composable
 private fun ContentPage(p: LoraPacket, ins: Inspection, ignore: Boolean, setIgnore: (Boolean) -> Unit) {
-    if (p.crcOk == false) FilterChip(ignore, { setIgnore(!ignore) }, { Text(stringResource(R.string.lora_ignore_crc), fontSize = 12.sp) })
+    if (p.crcOk == false) SmallChip(stringResource(R.string.lora_ignore_crc), ignore) { setIgnore(!ignore) }
     if (ins.payload.isEmpty()) return Note(stringResource(R.string.lora_no_payload))
+    ins.j.text("text")?.let { Text("“$it”", Modifier.padding(vertical = 4.dp), fontSize = 16.sp) }
+    SelectionContainer { Column { Layers(ins.j) } }
     Title(stringResource(R.string.lora_bytes))
     var field by remember { mutableStateOf<JSONObject?>(null) }
     val owner = IntArray(ins.payload.size) { i -> ins.fields.indexOfFirst { i >= it.getInt("start") && i < it.getInt("end") } }
@@ -539,17 +570,15 @@ private fun ContentPage(p: LoraPacket, ins: Inspection, ignore: Boolean, setIgno
             }
         }
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for (f in ins.fields) Text("■ " + f.getString("name"), Modifier.clickable { field = if (field === f) null else f }.padding(vertical = 2.dp), fontSize = 11.sp, color = KINDS.getValue(f.getString("cls")),
             fontWeight = if (field === f) FontWeight.Bold else null)
     }
-    ins.j.text("text")?.let { Text("“$it”", Modifier.padding(vertical = 4.dp)) }
-    SelectionContainer { Column { Layers(ins.j) } }
 }
 
 /** What LoRaWAN or Meshtastic say in the packet. */
 @Composable
-private fun Layers(j: JSONObject) {
+fun Layers(j: JSONObject) {
     j.optJSONObject("wan")?.let { WanLayer(it) }
     j.optJSONObject("mesh")?.let { MeshLayer(it) }
 }
@@ -685,7 +714,7 @@ private fun TryPage(p: LoraPacket, ignore: Boolean) {
 
     Title(stringResource(R.string.lora_auto_try))
     Note(stringResource(R.string.lora_auto_try_help))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Button({ work { found = Lora.ask("try", "id=${p.id}") } }, enabled = !busy) { Text(stringResource(R.string.lora_try_coding), fontSize = 12.sp) }
         Button({ work { found = Lora.ask("try", "id=${p.id};iq=1") } }, enabled = !busy) { Text(stringResource(R.string.lora_try_all), fontSize = 12.sp) }
     }
@@ -710,16 +739,19 @@ private fun TryPage(p: LoraPacket, ignore: Boolean) {
     }
 
     Title(stringResource(R.string.lora_by_hand))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) { for (v in 7..12) FilterChip(sf == v, { sf = v }, { Text("SF$v", fontSize = 11.sp) }) }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        FilterChip(inverted, { inverted = !inverted }, { Text(stringResource(R.string.lora_down), fontSize = 11.sp) })
-        FilterChip(!explicit, { explicit = !explicit }, { Text(stringResource(R.string.lora_implicit), fontSize = 11.sp) })
-        for ((v, name) in listOf("auto" to "LDRO " + stringResource(R.string.auto), "1" to "LDRO " + yes(true), "0" to "LDRO " + yes(false))) FilterChip(ldro == v, { ldro = v }, { Text(name, fontSize = 11.sp) })
+    val flush = Modifier.offset(x = (-12).dp)
+    ChipRow(flush, title = stringResource(R.string.lora_spreading)) { for (v in 7..12) SmallChip("SF$v", sf == v) { sf = v } }
+    ChipRow(flush, title = stringResource(R.string.lora_packet_is)) {
+        SmallChip(stringResource(R.string.lora_down), inverted) { inverted = !inverted }
+        SmallChip(stringResource(R.string.lora_implicit), !explicit) { explicit = !explicit }
     }
-    if (!explicit) FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.Center) {
+    ChipRow(flush, title = stringResource(R.string.lora_ldro)) { for ((v, name) in listOf("auto" to stringResource(R.string.auto), "1" to yes(true), "0" to yes(false))) SmallChip(name, ldro == v) { ldro = v } }
+    if (!explicit) {
         NumberField(stringResource(R.string.lora_length), length, { length = it })
-        for (v in 1..4) FilterChip(cr == v, { cr = v }, { Text("4/${4 + v}", fontSize = 11.sp) }, Modifier.align(Alignment.CenterVertically))
-        FilterChip(crc, { crc = !crc }, { Text("CRC", fontSize = 11.sp) }, Modifier.align(Alignment.CenterVertically))
+        ChipRow(flush, title = stringResource(R.string.lora_coding)) {
+            for (v in 1..4) SmallChip("4/${4 + v}", cr == v) { cr = v }
+            SmallChip("CRC", crc) { crc = !crc }
+        }
     }
     Button({ work {
         decoded = Lora.ask("decode", "id=${p.id};sf=$sf;inverted=${if (inverted) 1 else 0};explicit=${if (explicit) 1 else 0};length=$length;cr=$cr;crc=${if (crc) 1 else 0};ldro=$ldro;ignore_crc=${if (ignore) 1 else 0}")

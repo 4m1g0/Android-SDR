@@ -5,9 +5,13 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.DashPathEffect
+import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.Shader
 import android.view.Choreographer
 import android.view.GestureDetector
 import android.view.MotionEvent
@@ -40,12 +44,19 @@ import kotlin.math.roundToLong
  * The waterfall is a stack of small bitmaps, so each new line uploads only one of them to the GPU.
  */
 class SpectrumView(context: Context) : View(context) {
+    /** A channel over the spectrum and the waterfall. [center]: with a line in the middle. [dashed]: something seen there, not a channel that is listened to. */
+    class Mark(val freq: Double, val width: Double, val color: Int, val strong: Boolean = false, val label: String? = null, val center: Boolean = false, val dashed: Boolean = false)
+
     private class Tile(var center: Double, var span: Double) {
         val bitmap: Bitmap = Bitmap.createBitmap(BINS, ROWS, Bitmap.Config.ARGB_8888)
         var used = 0                                    // rows filled, from the bottom up
     }
 
     var onTap: ((Double) -> Unit)? = null
+    /** Null: only what is tuned is marked. */
+    var marks: List<Mark>? = null
+    /** The band is what the application needs: a drag does not retune it. */
+    var still = false
     private val density = resources.displayMetrics.density
     private val line = FloatArray(BINS)
     private val row = IntArray(BINS)
@@ -77,6 +88,13 @@ class SpectrumView(context: Context) : View(context) {
     private val text = Paint().apply { color = 0xB0FFFFFF.toInt(); textSize = 11 * density; isAntiAlias = true }
     private val band = Paint().apply { color = 0x38FFB74D }
     private val tuned = Paint().apply { color = 0xFFFFB74D.toInt(); strokeWidth = 1.5f * density }
+    private val area = Paint()
+    private var areaTop = 0f
+    private var gradient: LinearGradient? = null
+    private val edge = Paint().apply { style = Paint.Style.STROKE; strokeWidth = density }
+    private val broken = Paint().apply { style = Paint.Style.STROKE; strokeWidth = 1.3f * density; pathEffect = DashPathEffect(floatArrayOf(5 * density, 4 * density), 0f) }
+    private val name = Paint().apply { textSize = 10 * density; isAntiAlias = true; isFakeBoldText = true; textAlign = Paint.Align.CENTER }
+    private val shape = Path()
     private val now = Paint().apply { color = Color.WHITE; strokeWidth = 1.5f * density }
     private val smooth = Paint(Paint.FILTER_BITMAP_FLAG)
 
@@ -125,7 +143,7 @@ class SpectrumView(context: Context) : View(context) {
         val reach = (rate - viewSpan) / 2
         invalidate()
         viewCenter = center
-        if (sweep || past) {                            // the past is what it is
+        if (sweep || past || still) {                   // the past is what it is
             viewCenter = center.coerceIn(middle - reach, middle + reach)
             return
         }
@@ -266,8 +284,37 @@ class SpectrumView(context: Context) : View(context) {
             for (g in then?.signals ?: Feeds.sweep.value.signals) if (g.active) canvas.drawRect(x(g.freq - g.width / 2), 0f, max(x(g.freq + g.width / 2), x(g.freq - g.width / 2) + density), top, band)
             return
         }
+        marks?.let { return drawMarks(canvas, it, top) }
         canvas.drawRect(x(s.vfo + s.low), 0f, x(s.vfo + s.low + s.width), top, band)
         canvas.drawLine(x(s.vfo), 0f, x(s.vfo), height.toFloat(), tuned)
+    }
+
+    private fun drawMarks(canvas: Canvas, marks: List<Mark>, top: Float) {
+        val h = height.toFloat()
+        for (m in marks) {
+            val a = x(m.freq - m.width / 2)
+            val b = max(x(m.freq + m.width / 2), a + 2 * density)
+            if (b < 0 || a > width) continue
+            fun tint(alpha: Int) = m.color and 0xFFFFFF or (alpha shl 24)
+            area.shader = null
+            area.color = tint(if (m.strong) 0x38 else if (m.dashed) 0x12 else 0x10)
+            canvas.drawRect(a, 0f, b, top, area)
+            if (m.strong) { area.color = tint(0x18); canvas.drawRect(a, top, b, h, area) }        // the waterfall keeps its colours
+            val line = if (m.dashed) broken else edge
+            line.color = tint(if (m.strong || m.dashed) 0xD0 else 0x40)
+            shape.rewind()
+            for (at in floatArrayOf(a, b)) { shape.moveTo(at, 0f); shape.lineTo(at, h) }
+            canvas.drawPath(shape, line)
+            if (m.center) canvas.drawLine((a + b) / 2, 0f, (a + b) / 2, h, tuned)
+            val label = m.label ?: continue
+            val half = name.measureText(label) / 2 + 3 * density
+            val at = ((a + b) / 2).coerceIn(half, max(half, width - half))
+            val base = if (m.dashed) h - 6 * density else 12 * density
+            area.color = 0xD0070B12.toInt()
+            canvas.drawRect(at - half, base - 10 * density, at + half, base + 3 * density, area)
+            name.color = tint(0xFF)
+            canvas.drawText(label, at, base, name)
+        }
     }
 
     private fun drawAxis(canvas: Canvas, w: Float, top: Float, axis: Float) {
@@ -312,6 +359,18 @@ class SpectrumView(context: Context) : View(context) {
                 points[k] = i - 1f; points[k + 1] = py; points[k + 2] = i.toFloat(); points[k + 3] = y
             }
             py = y
+        }
+        if (marks != null) {                            // filled, fading towards the bottom
+            shape.rewind()
+            shape.moveTo(0f, top)
+            for (k in points.indices step 4) shape.lineTo(points[k], points[k + 1])
+            shape.lineTo(width.toFloat(), points[points.size - 1])
+            shape.lineTo(width.toFloat(), top)
+            shape.close()
+            if (gradient == null || areaTop != top) { gradient = LinearGradient(0f, 0f, 0f, top, 0x664FC3F7, 0x084FC3F7, Shader.TileMode.CLAMP); areaTop = top }
+            area.color = Color.BLACK
+            area.shader = gradient
+            canvas.drawPath(shape, area)
         }
         canvas.drawLines(points, trace)
     }

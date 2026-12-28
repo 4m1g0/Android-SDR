@@ -1,6 +1,8 @@
 // org.androidsdr.app.Native.  start/stop/tune and the hardware settings are called from the control thread of Radio.kt only.
 #include <jni.h>
 
+#include <mutex>
+
 #include "antenna.h"
 #include "aprs.h"
 #include "audio_out.h"
@@ -22,6 +24,12 @@ AudioOut& audio() {
 sdr::Engine& engine() {
     static sdr::Engine& e = *new sdr::Engine;               // never destroyed: threads may still run when the process ends
     return e;
+}
+// The stations of APRS-IS: a table apart from the one of the decoder, with its own lock (the network thread of AprsIs.kt).
+std::mutex netLock;
+sdr::aprs::Stations& net() {
+    static sdr::aprs::Stations s;
+    return s;
 }
 sdr::Rewind& tape() {
     static sdr::Rewind& r = *new sdr::Rewind;
@@ -243,4 +251,24 @@ JNI(jstring, tetraCodec)(JNIEnv* env, jobject, jobjectArray names, jobjectArray 
     }
     const std::string error = prepareTetraCodec(all);
     return error.empty() ? nullptr : env->NewStringUTF(error.c_str());
+}
+
+JNI(void, aprsNetLine)(JNIEnv* env, jobject, jbyteArray line, jdouble now) {
+    std::string l(static_cast<size_t>(env->GetArrayLength(line)), 0);
+    env->GetByteArrayRegion(line, 0, static_cast<jsize>(l.size()), reinterpret_cast<jbyte*>(l.data()));
+    const std::lock_guard<std::mutex> g(netLock);
+    net().line(l, now);
+}
+
+// The list as the decoder gives it, without those not heard since oldest; distances from lat, lon.
+JNI(jbyteArray, aprsNetList)(JNIEnv* env, jobject, jdouble lat, jdouble lon, jdouble now, jdouble oldest) {
+    const std::lock_guard<std::mutex> g(netLock);
+    net().setHome(sdr::LatLon{lat, lon});
+    net().prune(oldest);
+    return bytes(env, net().list(now));
+}
+
+JNI(void, aprsNetClear)(JNIEnv*, jobject) {
+    const std::lock_guard<std::mutex> g(netLock);
+    net().clear();
 }

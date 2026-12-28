@@ -56,6 +56,14 @@ class DecodersTest {
         assertTrue("${m.size}", m.map { it.getString("key") }.toSet().size >= 7)
     }
 
+    /** Nobody says that there is LR-FHSS, nor where. */
+    @Test fun hopping() {
+        val got = run(AppId.LORA, "lora", 868.3e6, 10, "channel_hz" to "868300000").of("packet").filter { it.optString("modulation") == "lrfhss" && it.optBoolean("crc_ok") }
+        assertTrue("$got", got.size >= 2 && got.all { it.getDouble("freq_hz") == 867.9e6 })
+        val hops = Lora.query("fhss_waves", "id=${got.last().getLong("id")}").json.getJSONArray("hops")
+        assertTrue(hops.length() == got.last().getJSONArray("hops").length())
+    }
+
     @Test fun lora() = assertTrue(run(AppId.LORA, "lora", 868.3e6, 10, "bw" to "125000", "plan" to "EU868").of("packet").count { it.optBoolean("crc_ok") } >= 3)
 
     @Test fun meteor() {

@@ -730,7 +730,7 @@ void Receiver::finish(Job& j, bool energyEnd, std::vector<Frame>& found) {
 // ------------------------------------------------------------------ which frames are real
 
 // A strong frame also looks a little like other SFs or channels: what overlaps with a decoded frame and has no valid header itself, or
-// repeats its bytes with less signal, is a ghost.  A frame without a valid header waits until nothing else is being received there.
+// repeats its bytes with less signal (or was followed twice), is a ghost.  A frame without a valid header waits until nothing else is being received there.
 void Receiver::judge(std::vector<Frame>& found, std::vector<Frame>& out) {
     const size_t from = out.size();
     std::stable_sort(found.begin(), found.end(), [](const Frame& a, const Frame& b) { return a.snrDb > b.snrDb; });
@@ -744,7 +744,7 @@ void Receiver::judge(std::vector<Frame>& found, std::vector<Frame>& out) {
             continue;
         }
         if (std::any_of(recent_.begin(), recent_.end(), [&f](const Recent& r) {
-                return r.header && r.sf == f.sf && r.inverted == f.inverted && r.channel != f.channel && r.payload == f.coded->payload &&
+                return r.header && r.sf == f.sf && r.inverted == f.inverted && r.payload == f.coded->payload &&
                        std::fabs(r.start - f.start) < 2 * (kOs << f.sf);
             })) continue;
         remember(f, true);

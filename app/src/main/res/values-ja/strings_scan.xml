@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_bands">スキャンするバンド</string>
+    <string name="scan_no_bands">なし</string>
+    <string name="scan_band_count">%1$s · %2$d チャンネル</string>
+    <string name="scan_my_channels">マイチャンネル</string>
+    <string name="scan_edit_channel">チャンネルの編集</string>
+    <string name="scan_remove_channel">このチャンネルを削除</string>
+    <string name="scan_priority_mark">優先</string>
+    <string name="scan_skip_sub">30秒後に戻る</string>
+    <string name="scan_lock_sub">今後は停止しない</string>
+    <string name="scan_squelch_help">スキャナーが停止して録音するには、信号がノイズよりどれだけ強い必要があるかを指定します。ノイズで止まるときは上げ、弱い局を逃すときは下げてください。</string>
+    <string name="scan_all">すべて</string>
+    <string name="scan_favourites">★ お気に入り</string>
+    <string name="scan_no_favourites">お気に入りはまだありません。録音の☆をタップすると自動では消去されなくなります。</string>
+    <string name="scan_kept_for">保存期間 %1$s · %2$s</string>
+    <string name="scan_never_erased">自動消去なし · %1$s</string>
+    <string name="scan_minutes">%1$d分</string>
+    <string name="scan_day">24時間</string>
+    <string name="scan_never">消去しない</string>
+    <string name="scan_storage">録音</string>
+    <string name="scan_storage_help">この時間が過ぎた録音を消去します（★は除く）:</string>
+    <string name="scan_usage">お気に入り以外: %1$d件、%2$s\nお気に入り ★: %3$d件、%4$s</string>
+    <string name="scan_erase_unkept">★以外を消去</string>
+    <string name="scan_erase_all">★も含めてすべて消去</string>
+    <string name="scan_close">閉じる</string>
+    <string name="scan_keep">お気に入りに追加</string>
+    <string name="scan_unkeep">お気に入りから外す</string>
+    <string name="scan_erase">消去</string>
+    <string name="scan_erase_favourite">このお気に入りの録音を消去しますか？</string>
+    <string name="scan_share">共有</string>
+    <string name="scan_save">ダウンロードに保存</string>
+    <string name="scan_saved">Download/AndroidSDR に保存しました</string>
+    <string name="scan_not_saved">録音を保存・共有できませんでした</string>
+    <string name="scan_listen">ラジオで聴く</string>
+    <string name="scan_expire_notice">録音に保存期限が付きました。これまでの録音は %1$s 以降に消去されます（★を付けたものは残ります）。</string>
+    <string name="scan_expire_ask">今後、録音は %1$s 後に消去されます（★を付けたものは残ります）。すでにある録音は、この案内を確認するまで消去されません。期間は上のボタンで変更できます。</string>
+    <string name="scan_understood">確認しました</string>
+</resources>

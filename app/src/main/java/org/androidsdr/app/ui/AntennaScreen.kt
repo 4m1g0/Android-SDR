@@ -30,7 +30,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.ui.unit.em
@@ -86,8 +85,8 @@ private fun ColumnScope.Tabs(radio: RadioState) {
     val s by Antennas.state.collectAsStateWithLifecycle()
     val info by produceState<JSONObject?>(null) { value = withContext(Dispatchers.Default) { JSONObject(String(Native.antennaInfo())) } }
     if (tab == 1 && s.test != null) return TestView(radio, s)
-    FlowRow(Modifier.padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp)) {
-        listOf(R.string.designer, R.string.field_test, R.string.ant_station, R.string.ant_mine).forEachIndexed { i, t -> FilterChip(tab == i, { tab = i }, { Text(stringResource(t), fontSize = 13.sp) }) }
+    ChipRow {
+        listOf(R.string.designer, R.string.field_test, R.string.ant_station, R.string.ant_mine).forEachIndexed { i, t -> SmallChip(stringResource(t), tab == i) { tab = i } }
     }
     val modifier = Modifier.weight(1f)
     val i = info ?: return
@@ -165,7 +164,7 @@ fun Choice(label: String, value: String, options: List<Pair<String, String>>, he
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         FieldName(label, help, Modifier.weight(1f))
         Box {
-            Action((options.find { it.first == value }?.second ?: value) + " ▾", Modifier.widthIn(max = 200.dp), enabled) { open = true }
+            Action((options.find { it.first == value }?.second ?: value) + " ▾", Modifier.widthIn(max = 240.dp), enabled) { open = true }
             DropdownMenu(open, { open = false }) {
                 for ((id, title) in options) DropdownMenuItem({ Text(title, color = if (id == value) Accent else Color.White) }, { open = false; pick(id) })
             }

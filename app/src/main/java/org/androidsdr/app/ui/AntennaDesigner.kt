@@ -1,5 +1,8 @@
 package org.androidsdr.app.ui
 
+import org.androidsdr.app.number
+import java.util.Locale
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -12,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -88,6 +90,8 @@ fun Designer(info: JSONObject, s: AntennaState, modifier: Modifier) {
     fun narrowest(hz: Double) = presets.filter { hz in it.getDouble("lo_hz")..it.getDouble("hi_hz") }.minByOrNull { it.getDouble("hi_hz") - it.getDouble("lo_hz") }?.getString("id").orEmpty()
 
     FormAndResult(modifier, {
+        Wanted(d.mhz) { mhz -> Antennas.setDesign(d.copy(mhz = mhz).let { it.copy(preset = narrowest(it.hz)) }) }
+        Text(stringResource(R.string.ant_detail), Modifier.padding(top = 14.dp, bottom = 4.dp), fontSize = 15.sp, fontWeight = FontWeight.Bold)
         Choice(stringResource(R.string.ant_type), type.getString("id"), types.map { t -> t.getString("id") to native(t.getString("title")) + if (t.getString("method") == "estimate") " (${native("estimate")})" else "" }) {
             Antennas.setDesign(d.copy(type = it))
         }
@@ -96,7 +100,7 @@ fun Designer(info: JSONObject, s: AntennaState, modifier: Modifier) {
             Antennas.setDesign(d.copy(preset = id, mhz = hz?.let { plain(it / 1e6) } ?: d.mhz))
         }
         NumberRow(stringResource(R.string.ant_target), d.mhz, "MHz", low = 1.0, high = 6000.0) { v -> Antennas.setDesign(d.copy(mhz = v).let { it.copy(preset = narrowest(it.hz)) }) }
-        FlowRow(Modifier.padding(vertical = 4.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(6.dp)) {
+        FlowRow(Modifier.padding(vertical = 4.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
             if (type.getBoolean("tune")) Action(stringResource(if (tuning) R.string.ant_tuning else R.string.ant_tune), enabled = !tuning) {
                 tuning = true
                 scope.launch {
@@ -117,6 +121,28 @@ fun Designer(info: JSONObject, s: AntennaState, modifier: Modifier) {
         }
     }
     saving?.let { AntennaEditor(it, info) { saving = null } }
+}
+
+/** What may be wanted, and the frequency of each in MHz. */
+private val WANTED = listOf(R.string.ant_want_fm to "98", R.string.ant_want_planes to "1090", R.string.ant_want_ships to "162", R.string.ant_want_satellites to "137.5", R.string.ant_want_balloons to "403",
+    R.string.ant_want_pmr to "446.1", R.string.ant_want_sensors to "433.92", R.string.ant_want_lora to "868.3", R.string.ant_want_aprs to "144.8", R.string.ant_want_tetra to "392")
+
+/** The answer before the engineering: what to receive, and how long to make the arms of a half wave dipole (0.95 of a quarter of the wave). */
+@Composable
+private fun Wanted(mhz: String, pick: (String) -> Unit) {
+    Text(stringResource(R.string.ant_want), Modifier.padding(top = 4.dp), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+    val chips = @Composable { ChipRow(Modifier.offset(x = (-12).dp)) { for ((name, f) in WANTED) SmallChip(stringResource(name), number(mhz) == f.toDouble()) { pick(f) } } }
+    val answer = @Composable {
+        number(mhz)?.takeIf { it in 1.0..6000.0 }?.let { f ->
+            val cm = 7130 / f
+            val length = String.format(Locale.getDefault(), if (cm < 20) "%.1f" else "%.0f", cm)
+            Card(null) {
+                Text(stringResource(R.string.ant_length, length), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Accent)
+                Text(stringResource(if (mhz == "137.5") R.string.ant_length_satellite else R.string.ant_length_how, length), fontSize = 13.sp, lineHeight = 18.sp)
+            }
+        }
+    }
+    if (wide()) { answer(); chips() } else { chips(); answer() }          // lying down, what is under the chips is not seen
 }
 
 /** What does not apply to the choices made is left out. [used]: the values of the last calculation, shown where nothing is typed. */
@@ -194,9 +220,9 @@ private fun Result(r: JSONObject, d: Design, preset: JSONObject?, save: (Antenna
     var solid by rememberSaveable { mutableStateOf(false) }
     val drawing = r.getJSONObject("drawing")
     Card(stringResource(R.string.ant_drawing), note = if (solid) stringResource(R.string.ant_turn_it) else stringResource(R.string.ant_to_scale, native(drawing.getString("view")))) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(!solid, { solid = false }, { Text(stringResource(R.string.ant_plan)) })
-            FilterChip(solid, { solid = true }, { Text("3D") })
+        ChipRow(Modifier.offset(x = (-12).dp)) {
+            SmallChip(stringResource(R.string.ant_plan), !solid) { solid = false }
+            SmallChip("3D", solid) { solid = true }
         }
         if (solid) AntennaSolid(drawing) else AntennaDrawing(drawing)
     }
@@ -206,9 +232,7 @@ private fun Result(r: JSONObject, d: Design, preset: JSONObject?, save: (Antenna
     else Two({ SwrCard(sweep, zr, d.z0, hz, use, preset, it) }, { ImpedanceCard(sweep, hz, it) })
     Patterns(r)
     Card(stringResource(R.string.ant_matching)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (z in listOf(50, 75)) FilterChip(d.z0 == z, { Antennas.setDesign(d.copy(z0 = z)) }, { Text(stringResource(R.string.ant_to_ohm, z)) })
-        }
+        ChipRow(Modifier.offset(x = (-12).dp)) { for (z in listOf(50, 75)) SmallChip(stringResource(R.string.ant_to_ohm, z), d.z0 == z) { Antennas.setDesign(d.copy(z0 = z)) } }
         Bullets(match.getJSONArray("steps").strings())
     }
     Card(stringResource(R.string.ant_notes)) { Bullets(r.getJSONArray("notes").strings()) }
@@ -244,7 +268,7 @@ private fun Dimensions(r: JSONObject, title: String, hz: Double) {
             if (long) Text(x.value, fontSize = 13.sp, color = Accent)
             if (x.note.isNotEmpty()) Small(x.note)
         }
-        FlowRow(Modifier.padding(top = 6.dp), Arrangement.spacedBy(8.dp)) {
+        FlowRow(Modifier.padding(top = 6.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
             Action(stringResource(R.string.ant_copy)) { copyText(context, all) }
             Action(stringResource(R.string.ant_share)) { shareText(context, title, all) }
         }

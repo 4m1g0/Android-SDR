@@ -30,7 +30,9 @@ class MeshPreset(val name: String, val sf: Int, val bw: Int, val cr: Int)
 class MeshSlot(val freq: Double, val slot: Int, val slots: Int, val sf: Int, val bw: Int, val cr: Int)
 data class MeshChoice(val region: String = "EU_868", val preset: String = "LongFast", val name: String = "", val slot: Int = 0)
 
+/** A frame of LoRa, or of LR-FHSS ([hopping]): what both have in common, and what only one has is null or empty in the other. */
 class LoraPacket(val json: JSONObject) {
+    val hopping = json.optString("modulation") == "lrfhss"
     val id = json.getLong("id")
     val time = (json.getDouble("t") * 1000).toLong()
     val freq = json.getDouble("freq_hz")
@@ -53,14 +55,34 @@ class LoraPacket(val json: JSONObject) {
     val device get() = wan?.text("devaddr") ?: wan?.text("dev_eui")
     val header get() = mesh?.optJSONObject("header")
     val decoded get() = mesh?.optJSONObject("data")?.optJSONObject("decoded")
-    override fun toString() = "SF$sf $summary"
+    /** SF, or the data rate of LR-FHSS. */
+    val rate = if (hopping) json.text("data_rate")?.substringAfter(' ') ?: "CR ${json.optString("cr")}" else "SF$sf"
+    /** Header copies and fragments, each at another frequency. */
+    val hops by lazy { json.optJSONArray("hops")?.objects()?.map(::FhssHop).orEmpty() }
+    override fun toString() = "$rate $summary"
 }
 
-/** [sf] 0: all. [sync] "" = any. [direction]: "0" devices, "1" gateways, "both". [implicit]: "" or "length,cr,crc". [focus] -1: the channel where a frame begins. */
+/** [t] and [ms]: from the beginning of the frame. [errors]: wrong bits that were corrected; null: it could not be known. */
+class FhssHop(j: JSONObject) {
+    val header = j.getBoolean("header")
+    val index = j.getInt("index")
+    val freq = j.getDouble("freq_hz")
+    val t = j.getDouble("t_ms")
+    val ms = j.getDouble("ms")
+    val bits = j.getInt("bits")
+    val ok = j.getBoolean("ok")
+    val outside = j.getBoolean("outside")
+    val errors = j.double("errors")?.toInt()
+    val snr = j.double("snr_db")
+}
+
+/** [sf] 0: all. [sync] "" = any. [direction]: "0" devices, "1" gateways, "both". [implicit]: "" or "length,cr,crc". [focus] -1: the views go to where something is being received.
+ *  [fhss]: LR-FHSS is looked for too, anywhere in the capture. */
 data class LoraState(
     val plan: String = "", val bw: Int = 125_000, val sf: Int = 0, val sync: String = "", val direction: String = "0", val ldro: String = "auto", val implicit: String = "",
     val mesh: Boolean = false, val choice: MeshChoice = MeshChoice(), val wanKeys: String = "", val meshKeys: String = "", val focus: Int = -1,
     val status: JSONObject? = null, val packets: List<LoraPacket> = emptyList(), val recorded: JSONObject? = null,
+    val fhss: Boolean = true,
 ) {
     val width get() = if (plan.isEmpty()) bw else 125_000
 }
@@ -74,7 +96,7 @@ class WanDevice(val id: String) {
     var join = false
     var battery: String? = null
     var last: LoraPacket? = null
-    val sfs = sortedSetOf<Int>()
+    val rates = sortedSetOf<String>()
     val ports = sortedSetOf<Int>()
 }
 
@@ -98,7 +120,9 @@ class MeshNode(val id: String) {
 object Lora {
     val BANDWIDTHS = listOf(125_000, 250_000, 500_000)
     private const val KEEP = 1000
+    private const val FIRST_PLAN = "EU868"            // until another one is chosen: everything is received without setting anything
     private const val RATE = 1_024_000
+    private const val WIDE_RATE = 1_920_000
     private lateinit var context: Context
     private val prefs by lazy { context.getSharedPreferences("feeds", Context.MODE_PRIVATE) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -136,23 +160,28 @@ object Lora {
     fun init(c: Context) {
         context = c
         _state.value = prefs.run {
-            LoraState(getString("lora_plan", "")!!, getInt("lora_bw", 125_000), getInt("lora_sf", 0), getString("lora_sync", "")!!,
+            LoraState(getString("lora_plan", FIRST_PLAN)!!, getInt("lora_bw", 125_000), getInt("lora_sf", 0), getString("lora_sync", "")!!,
                 getString("lora_direction", null) ?: if (getBoolean("lora_inverted", false)) "both" else "0", getString("lora_ldro", "auto")!!, getString("lora_implicit", "")!!,
                 getBoolean("lora_mesh", false), MeshChoice(getString("mesh_region", "EU_868")!!, getString("mesh_preset", "LongFast")!!, getString("mesh_name", "")!!, getInt("mesh_slot", 0)),
-                getString("lora_keys", "")!!, getString("mesh_keys", "")!!)
+                getString("lora_keys", "")!!, getString("mesh_keys", "")!!,
+                fhss = getBoolean("fhss_auto", true))
         }
     }
 
     // ---- radio
 
     private val plan get() = _state.value.plan.let { id -> if (id.isEmpty()) null else plans.find { it.id.equals(id, true) } }
+    /** The channels of 500 kHz are where the wide LR-FHSS of US915 is (1.5 MHz): to take it in, a faster capture nearer to its centre. */
+    private val wide get() = _state.value.run { fhss && plan.isEmpty() && !mesh && bw == 500_000 }
+
     /** What the capture needs to take in the whole plan. */
-    val rate get() = plan?.rate?.takeIf { it > 0 } ?: RATE
-    fun center(vfo: Double) = plan?.center ?: (vfo + 200e3)
+    val rate: Int get() = plan?.rate?.takeIf { it > 0 } ?: if (wide) WIDE_RATE else RATE
+    fun center(vfo: Double): Double = plan?.center ?: (vfo + if (wide) 120e3 else 200e3)
 
     fun settings(): List<Pair<String, String>> = _state.value.run {
         listOf("bw" to "$bw", "sf" to if (sf == 0) "auto" else "$sf", "sync" to sync, "iq_inverted" to direction, "ldro" to ldro, "implicit" to implicit,
-            "lorawan_keys" to wanKeys, "mesh_keys" to meshKeys, "focus" to if (focus < 0) "auto" else "$focus", "live" to if (live) "1" else "0", "plan" to plan)
+            "lorawan_keys" to wanKeys, "mesh_keys" to meshKeys, "focus" to if (focus < 0) "auto" else "$focus", "live" to if (live) "1" else "0",
+            "fhss" to if (fhss) "1" else "0", "plan" to plan)
     }
 
     private val active get() = Radio.state.value.app == AppId.LORA
@@ -163,10 +192,12 @@ object Lora {
         _state.update(change)
         val s = _state.value
         prefs.edit {
+            if (s.plan.isNotEmpty()) putString("lora_plan_last", s.plan)
             putString("lora_plan", s.plan); putInt("lora_bw", s.bw); putInt("lora_sf", s.sf); putString("lora_sync", s.sync); putString("lora_direction", s.direction)
             putString("lora_ldro", s.ldro); putString("lora_implicit", s.implicit); putBoolean("lora_mesh", s.mesh)
             putString("mesh_region", s.choice.region); putString("mesh_preset", s.choice.preset); putString("mesh_name", s.choice.name); putInt("mesh_slot", s.choice.slot)
             putString("lora_keys", s.wanKeys); putString("mesh_keys", s.meshKeys)
+            putBoolean("fhss_auto", s.fhss)
         }
         if (!active) return
         if (rate != rateBefore && !Radio.state.value.demo) return Radio.relaunch()
@@ -175,6 +206,8 @@ object Lora {
         if (before.last() != now.last() && !Radio.state.value.demo) Radio.recenter()        // a recording stays where it was made
     }
 
+    /** All the channels of the plan that was used last. */
+    fun allChannels() = usePlan(prefs.getString("lora_plan_last", FIRST_PLAN)!!)
     fun oneChannel() = set { it.copy(plan = "", mesh = false) }
     fun usePlan(id: String) = set { it.copy(plan = id, mesh = false, sf = 0, sync = "", implicit = "", ldro = "auto", focus = -1) }
 
@@ -192,6 +225,9 @@ object Lora {
         set { it.copy(plan = "", mesh = false, bw = bw, sf = sf, sync = "34", direction = if (down) "1" else "0", implicit = "", ldro = "auto", focus = -1) }
         Radio.tune(freq)
     }
+
+    /** The views go to a channel of the plan, until something arrives in another one. */
+    fun look(channel: Int) { if (active) Native.set("show", "$channel") }
 
     /** The samples of the live view are only kept while somebody looks at them. */
     fun setLive(on: Boolean) {
@@ -248,7 +284,7 @@ object Lora {
             val d = all.getOrPut(id) { WanDevice(id) }
             if (w.optBoolean("uplink")) d.up++ else d.down++
             d.last = p
-            d.sfs += p.sf
+            d.rates += p.rate
             if (!w.has("devaddr")) d.join = true
             d.network = w.text("net_name") ?: d.network
             if (w.optString("mic_status") != "unknown") d.mic = w.optString("mic_status")
@@ -336,11 +372,11 @@ object Lora {
     fun shareCsv(from: Context, packets: List<LoraPacket>) = share(from, "lora-packets.csv", "text/csv") { f ->
         val time = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX", Locale.US)
         f.printWriter().use { out ->
-            out.println("id,time,freq_hz,bw,sf,snr_db,rssi_dbfs,cfo_hz,airtime_ms,length,crc_ok,payload_hex,symbols,network,summary")
+            out.println("id,time,modulation,data_rate,freq_hz,bw,sf,snr_db,rssi_dbfs,cfo_hz,airtime_ms,length,crc_ok,payload_hex,symbols,network,summary")
             for (p in packets) {
                 val s = p.summary.replace("\"", "\"\"").let { if (it.isNotEmpty() && it[0] in "=+-@") "'$it" else it }        // not a formula
-                out.println(listOf(p.id, time.format(Date(p.time)), p.freq.toLong(), p.bw, p.sf, p.snr, p.json.opt("rssi_db"), p.json.opt("cfo_hz"), p.air, p.length, p.crcOk ?: "", p.payload,
-                    p.json.opt("symbols"), p.network, "\"$s\"").joinToString(","))
+                out.println(listOf(p.id, time.format(Date(p.time)), if (p.hopping) "LR-FHSS" else "LoRa", p.rate, p.freq.toLong(), p.bw, if (p.hopping) "" else p.sf, p.snr, p.json.opt("rssi_db"), p.json.opt("cfo_hz"), p.air, p.length, p.crcOk ?: "", p.payload,
+                    p.json.opt("symbols") ?: "", p.network, "\"$s\"").joinToString(","))
             }
         }
     }

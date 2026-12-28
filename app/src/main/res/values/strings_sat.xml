@@ -65,4 +65,12 @@
     <string name="sat_incomplete">incomplete</string>
     <string name="sat_delete">Delete</string>
     <string name="sat_delete_ask">Delete this image?</string>
+    <string name="sat_format">Picture format</string>
+    <string name="sat_frequency">Frequency</string>
+    <string name="sat_other_frequency">Other…</string>
+    <string name="sat_stop_short">Stop following</string>
+    <string name="sat_whole">Whole world</string>
+    <string name="sat_summary">Passes above %1$d° · %2$s · position: %3$s</string>
+    <string name="sat_summary_auto">records by itself above %1$d°</string>
+    <string name="sat_summary_manual">no automatic recording</string>
 </resources>

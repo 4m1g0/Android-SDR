@@ -1,5 +1,7 @@
 package org.androidsdr.app.ui
 
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.PaddingValues
 import android.graphics.BitmapFactory
 import android.graphics.Paint
 import android.graphics.Rect
@@ -34,7 +36,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -151,9 +152,8 @@ fun ColumnScope.SatScreen(radio: RadioState, onUsb: () -> Unit) {
         if (view != MAP) Reception(s)
         if (radio.phase == Phase.IDLE && radio.error == null && radio.message != R.string.idle) Text(stringResource(radio.message), Modifier.padding(horizontal = 16.dp), fontSize = 13.sp, color = Warning)
     }, {
-        FlowRow(Modifier.padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp)) {
-            for ((i, title) in listOf(stringResource(R.string.passes), stringResource(R.string.app_sat), stringResource(R.string.images) + " ${s.images.size}").withIndex())
-                FilterChip(tab == i, { tab = i }, { Text(title, fontSize = 13.sp) })
+        ChipRow {
+            for ((i, title) in listOf(stringResource(R.string.passes), stringResource(R.string.app_sat), stringResource(R.string.images) + " ${s.images.size}").withIndex()) SmallChip(title, tab == i) { tab = i }
         }
         if (tab != 2) s.problem?.let { ProblemLine(it) }
         when {
@@ -192,7 +192,7 @@ private fun NextPass(s: SatState, look: (Pass) -> Unit) {
     val p = s.passes.firstOrNull { it.end > now.time } ?: return
     val up = p.start <= now.time
     Text(if (up) stringResource(R.string.sat_passing, p.satellite.name, length(p.end - now.time), p.top) else stringResource(R.string.sat_next, p.satellite.name, length(p.start - now.time), p.top),
-        Modifier.fillMaxWidth().clickable { look(p) }.padding(16.dp, 3.dp), if (up) Accent else Color.LightGray, fontSize = 13.sp, maxLines = 1)
+        Modifier.fillMaxWidth().clickable { look(p) }.padding(16.dp, 3.dp), if (up) Accent else Color.LightGray, fontSize = 13.sp, maxLines = 2)
 }
 
 /** What is decoded and how it goes. */
@@ -200,15 +200,16 @@ private fun NextPass(s: SatState, look: (Pass) -> Unit) {
 private fun Reception(s: SatState) {
     val now by Satellites.now.collectAsStateWithLifecycle()
     var open by remember { mutableStateOf(false) }
-    FlowRow(Modifier.padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp)) {
-        for ((id, title) in MODES) FilterChip(s.mode == id, { Satellites.setMode(id) }, { Text(title, fontSize = 13.sp) })
+    ChipRow {
+        Text(stringResource(R.string.sat_format), fontSize = 12.sp, color = Dim)
+        for ((id, title) in MODES) SmallChip(title, s.mode == id) { Satellites.setMode(id) }
         if (s.mode == "sstv") Box {
-            FilterChip(s.sstvMode != "auto", { open = true }, { Text((if (s.sstvMode == "auto") stringResource(R.string.sat_any_mode) else s.sstvMode) + " ▾", fontSize = 13.sp) })
+            SmallChip((if (s.sstvMode == "auto") stringResource(R.string.sat_any_mode) else s.sstvMode) + " ▾", s.sstvMode != "auto") { open = true }
             DropdownMenu(open, { open = false }) {
                 for (m in Satellites.SSTV_MODES) DropdownMenuItem({ Text(if (m == "auto") stringResource(R.string.sat_any_mode) else m) }, { Satellites.setSstvMode(m); open = false })
             }
         }
-        if (s.live != null) FilterChip(false, Satellites::finish, { Text(stringResource(R.string.finish_image), fontSize = 13.sp) })
+        if (s.live != null) OutlinedButton(Satellites::finish, Modifier.height(34.dp), contentPadding = PaddingValues(12.dp, 0.dp)) { Text(stringResource(R.string.finish_image), fontSize = 13.sp) }
     }
     val m = s.status
     val quality = listOfNotNull(m?.text("text"), m?.double("snr_db")?.let { "%.0f dB".format(it) }, m?.optInt("frames_ok")?.takeIf { it > 0 }?.let { "$it ✓" }).joinToString("  ")
@@ -216,7 +217,7 @@ private fun Reception(s: SatState) {
     val at = now.spots.find { it.number == s.satellite?.number }
     if (s.satellite != null && at != null) Row(Modifier.fillMaxWidth().padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.sat_position, s.satellite.name, at.azimuth, at.elevation, now.doppler / 1000), Modifier.weight(1f), fontSize = 13.sp)
-        TextButton(Satellites::stopFollowing) { Text("×", fontSize = 18.sp) }
+        TextButton(Satellites::stopFollowing) { Text(stringResource(R.string.sat_stop_short), fontSize = 12.sp) }
     }
 }
 
@@ -278,7 +279,7 @@ private fun SatMap(s: SatState, home: Pair<Double, Double>?, looked: Pass?, came
     val back = Colors.surface.copy(alpha = 0.8f)
     Row(Modifier.fillMaxWidth().padding(6.dp), Arrangement.SpaceBetween) {
         PositionButton(Modifier.background(back, RoundedCornerShape(8.dp)))
-        TextButton({ map[0]?.fit() }, Modifier.background(back, RoundedCornerShape(8.dp))) { Text("🌍", fontSize = 16.sp) }
+        TextButton({ map[0]?.fit() }, Modifier.background(back, RoundedCornerShape(8.dp))) { Text("🌍 " + stringResource(R.string.sat_whole), fontSize = 13.sp) }
     }
     val note = when {
         now.time > 0 && now.spots.isEmpty() -> s.problem?.let { problem(it) } ?: stringResource(if (s.satellites.none { it.enabled }) R.string.sat_none_on else R.string.sat_downloading)
@@ -312,7 +313,7 @@ private fun NeedPosition(modifier: Modifier) = Column(modifier.verticalScroll(re
 }
 
 @Composable
-private fun PositionButtons() = FlowRow {
+private fun PositionButtons() = FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
     var typing by remember { mutableStateOf(false) }
     PositionButton(Modifier)
     TextButton({ typing = true }) { Text(stringResource(R.string.sat_type_position), fontSize = 12.sp) }
@@ -492,11 +493,13 @@ private fun DopplerCurve(p: Pass, hz: Double, path: List<Spot>, now: Long) {
 
 /** The frequencies of a satellite and another that the user writes. */
 @Composable
-private fun Frequencies(x: Satellite) = FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.Center) {
+private fun Frequencies(x: Satellite) {
     var typing by remember { mutableStateOf(false) }
     val own = x.frequency.takeIf { it !in x.frequencies }
-    for (f in x.frequencies + listOfNotNull(own)) FilterChip(x.frequency == f, { Satellites.change(x.copy(frequency = f)) }, { Text(mhz(f, if (f % 1000 == 0.0) 3 else 4) + " MHz", fontSize = 12.sp) })
-    FilterChip(false, { typing = true }, { Text("…", fontSize = 12.sp) })
+    ChipRow(Modifier.offset(x = (-12).dp), title = stringResource(R.string.sat_frequency)) {
+        for (f in x.frequencies + listOfNotNull(own)) SmallChip(mhz(f, if (f % 1000 == 0.0) 3 else 4) + " MHz", x.frequency == f) { Satellites.change(x.copy(frequency = f)) }
+        OutlinedButton({ typing = true }, Modifier.height(34.dp), contentPadding = PaddingValues(12.dp, 0.dp)) { Text(stringResource(R.string.sat_other_frequency), fontSize = 13.sp) }
+    }
     if (typing) InputDialog(stringResource(R.string.frequency), "137.9", KeyboardType.Decimal, { t -> t.replace(',', '.').toDoubleOrNull()?.times(1e6)?.takeIf { it in 100e6..2.2e9 } },
         { typing = false }) { Satellites.change(x.copy(frequency = it)) }
 }
@@ -510,10 +513,12 @@ private fun SatelliteList(s: SatState, home: Pair<Double, Double>?, modifier: Mo
     LazyColumn(modifier.fillMaxWidth()) {
         items(s.satellites, key = { it.number }) { x -> SatelliteRow(x, Color(s.color(x.number)), now.spots.find { it.number == x.number }, now.time) }
         item {
-            Column(Modifier.padding(12.dp, 6.dp)) {
-                Text(stringResource(R.string.sat_orbits), fontWeight = FontWeight.Bold)
+            val position = home?.let { String.format(Locale.US, "%.4f, %.4f", it.first, it.second) } ?: stringResource(R.string.need_position)
+            val automatic = if (s.auto) stringResource(R.string.sat_summary_auto, s.autoElevation) else stringResource(R.string.sat_summary_manual)
+            MoreOptions("sat", stringResource(R.string.sat_summary, s.minElevation, automatic, position), Modifier.padding(12.dp, 6.dp)) {
+                Text(stringResource(R.string.sat_orbits), Modifier.padding(top = 8.dp), fontWeight = FontWeight.Bold)
                 Text(if (s.orbitsTime > 0) stringResource(R.string.orbits_of, moment(s.orbitsTime)) else stringResource(R.string.sat_no_orbit), fontSize = 12.sp, color = Color.LightGray)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton({ Satellites.update() }, enabled = !s.loading) { Text(stringResource(if (s.loading) R.string.sat_downloading else R.string.sat_update), fontSize = 13.sp) }
                     OutlinedButton({ pasting = true }) { Text(stringResource(R.string.sat_paste), fontSize = 13.sp) }
                 }
@@ -530,7 +535,7 @@ private fun SatelliteList(s: SatState, home: Pair<Double, Double>?, modifier: Mo
                 if (s.auto) Degrees(listOf(10, 25, 40, 60), s.autoElevation) { Satellites.setAuto(true, it) }
 
                 Text(stringResource(R.string.my_position), Modifier.padding(top = 10.dp), fontWeight = FontWeight.Bold)
-                Text(home?.let { String.format(Locale.US, "%.4f, %.4f", it.first, it.second) } ?: stringResource(R.string.need_position), fontSize = 13.sp)
+                Text(position, fontSize = 13.sp)
                 PositionButtons()
             }
         }
@@ -539,8 +544,8 @@ private fun SatelliteList(s: SatState, home: Pair<Double, Double>?, modifier: Mo
 }
 
 @Composable
-private fun Degrees(list: List<Int>, value: Int, onChange: (Int) -> Unit) = FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-    for (d in list) FilterChip(value == d, { onChange(d) }, { Text("$d°", fontSize = 13.sp) })
+private fun Degrees(list: List<Int>, value: Int, onChange: (Int) -> Unit) = ChipRow(Modifier.offset(x = (-12).dp)) {
+    for (d in list) SmallChip("$d°", value == d) { onChange(d) }
 }
 
 @Composable
@@ -556,8 +561,8 @@ private fun SatelliteRow(x: Satellite, color: Color, at: Spot?, now: Long) = Col
     }
     if (x.enabled) {
         Frequencies(x)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for ((id, title) in MODES) FilterChip(x.mode == id, { Satellites.change(x.copy(mode = id)) }, { Text(title, fontSize = 12.sp) })
+        ChipRow(Modifier.offset(x = (-12).dp), title = stringResource(R.string.sat_format)) {
+            for ((id, title) in MODES) SmallChip(title, x.mode == id) { Satellites.change(x.copy(mode = id)) }
         }
         if (at != null) Age(at, now) else Text(stringResource(R.string.sat_no_orbit), fontSize = 12.sp, color = Warning)
     }

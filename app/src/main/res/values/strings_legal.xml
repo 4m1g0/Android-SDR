@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="legal_title">Before you listen</string>
+    <string name="legal_law">In some countries it is not legal to listen to certain bands, or to have a receiver able to do it.</string>
+    <string name="legal_private">Private communications (calls, professional or emergency networks, messages between other people) may be protected by law: receiving, recording or sharing them can be an offence, even if they are not encrypted.</string>
+    <string name="legal_you">Check the law in force wherever you use this application. You are responsible for what you listen to, record and publish.</string>
+    <string name="legal_accept">I have read it and accept</string>
+    <string name="legal_leave">Leave</string>
+</resources>

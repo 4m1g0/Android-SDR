@@ -2,6 +2,8 @@
 <resources>
     <string name="live">En directo</string>
     <string name="go_live">⏭ Directo</string>
-    <string name="keep">guardar</string>
-    <string name="past_hint">Arrastra la barra para volver atrás en el tiempo</string>
+    <string name="past_hint">⏱ Pasado: arrastra la barra para ver lo recibido antes</string>
+    <string name="speed">Velocidad</string>
+    <string name="keep_menu">Conservar: %1$d min</string>
+    <string name="ism_empty">Aquí aparecen los sensores y mandos que emiten en 315, 433, 868 o 915 MHz: termómetros, estaciones meteorológicas, presión de neumáticos, timbres…</string>
 </resources>

@@ -1,15 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="rewind">タイムマシン</string>
-    <string name="rewind_hint">タイムマシン: バーをドラッグ、またはウォーターフォールを上へ動かすと、過ぎた受信を聴き直せます</string>
-    <string name="rewind_idle">タイムマシン: ラジオの動作中は、直前の %1$d 分間を聴き直せます</string>
-    <string name="rewind_live">⏱ タイムマシン: %1$s 保存済み</string>
-    <string name="rewind_past">⏱ %1$s 前の受信を再生中</string>
+    <string name="rewind_hint">タイムラインをドラッグ、またはウォーターフォールを上へ動かすと、過ぎた受信を聴き直せます</string>
+    <string name="rewind_idle">ラジオの動作中は、直前の %1$d 分間を聴き直せます</string>
+    <string name="rewind_past">%1$s 前を再生中</string>
     <string name="rewind_last_minute">直前の 1 分</string>
     <string name="rewind_size">帯域全体を保存します。最大 %1$s、ラジオの動作中のみ使用します。時間を変えると最初からになります。</string>
     <string name="rewind_minutes">分 (1–%1$d)</string>
-    <string name="rewind_no_space">タイムマシン: 空き容量が足りません。%1$s に加えて 1 GB が必要です。設定で時間を短くしてください。</string>
-    <string name="rewind_failed">タイムマシン: ストレージのエラーのため、過去は保存されません。</string>
+    <string name="rewind_no_space">空き容量が足りません。%1$s に加えて 1 GB が必要です。設定で時間を短くしてください。</string>
+    <string name="rewind_failed">ストレージのエラーのため、過去は保存されません。</string>
     <string name="rewind_loop">🔁 ここから繰り返す</string>
     <string name="rewind_loop_to">🔁 …ここまで</string>
     <string name="rewind_loop_end">🔁 繰り返しを終了</string>
@@ -21,8 +20,17 @@
     <string name="rewind_from_here">ここから現在まで</string>
     <string name="rewind_to_here">ここまで</string>
     <string name="rewind_all">すべて</string>
-    <string name="rewind_audio">音声 (WAV)</string>
-    <string name="rewind_iq">帯域全体 (IQ)</string>
+    <string name="rewind_audio">音声（聴く用、WAV）</string>
+    <string name="rewind_iq">IQ（他のソフト用）</string>
     <string name="rewind_audio_info">現在の局・モード・スケルチで聞こえるとおりに保存します。Music フォルダーに入ります。</string>
     <string name="rewind_iq_info">他の SDR ソフト用の生サンプル (cu8) です。Download フォルダーに入ります。</string>
+    <string name="rewind_last_s">直前の %1$d 秒</string>
+    <string name="rewind_last_min">直前の %1$d 分</string>
+    <string name="rewind_off">オフです。オンにすると直前の数分間を聴き直せます。</string>
+    <string name="rewind_switch_on">オンにする</string>
+    <string name="rewind_save_loop">繰り返し区間を保存</string>
+    <string name="rewind_what">どの部分？</string>
+    <string name="rewind_for">何に使う？</string>
+    <string name="rewind_length">長さ %1$s · %2$s</string>
+    <string name="rewind_share">共有</string>
 </resources>

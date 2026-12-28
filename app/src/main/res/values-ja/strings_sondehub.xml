@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hub_error_no_position">周辺の SondeHub のゾンデを表示するには、現在地を設定してください。</string>
+    <string name="hub_error_network">SondeHub に接続できません。インターネット接続を確認してください。</string>
+    <string name="hub_error_server">SondeHub が正常に応答しませんでした（コード %1$d）。</string>
+    <string name="hub_error_reply">SondeHub から読み取れない応答がありました。</string>
+    <string name="hub_error_unknown_software">SondeHub はまだこのアプリのデータを受け付けていないため、何も公開されていません。</string>
+    <string name="hub_error_refused">SondeHub が一部のデータを受け付けませんでした: %1$s</string>
+</resources>

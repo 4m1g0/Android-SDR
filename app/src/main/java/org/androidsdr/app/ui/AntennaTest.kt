@@ -1,5 +1,6 @@
 package org.androidsdr.app.ui
 
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -21,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -94,7 +94,7 @@ fun TestList(s: AntennaState, modifier: Modifier) {
         s.damaged?.let { Note("⚠ " + stringResource(it)) }
         for (t in s.tests) Card(t.name, note = listOfNotNull("${megahertz(t.hz, 7)} MHz", day.format(Date(t.created)), t.distance?.let { "${plain(it)} m" }).joinToString(" · ")) {
             Text(if (t.runs.isEmpty()) stringResource(R.string.ant_no_runs) else t.runs.joinToString(", ") { it.name }, fontSize = 13.sp)
-            FlowRow(Modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
+            FlowRow(Modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
                 Action(stringResource(R.string.ant_open)) { Antennas.open(t.id) }
                 Action(stringResource(R.string.ant_delete), color = BadColor) { deleting = t }
             }
@@ -257,7 +257,7 @@ private fun Guide(s: AntennaState, t: FieldTest, radio: RadioState) {
             Measure(s, radio)
             if (at == CHECK) Action(stringResource(R.string.ant_skip), Modifier.padding(top = 4.dp), color = Dim, enabled = !s.busy) { Antennas.skipCheck() }
         }
-        if (t.positions > 1) FlowRow(Modifier.padding(top = 10.dp), Arrangement.spacedBy(5.dp), Arrangement.spacedBy(5.dp)) {
+        if (t.positions > 1) FlowRow(Modifier.padding(top = 10.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
             for (k in 0 until t.positions) {
                 val p = r.points[k]
                 val color = if (p == null) Dim else if (p.below || p.clipped) Warn else GoodColor
@@ -399,7 +399,7 @@ private fun RunResults(s: AntennaState, t: FieldTest, all: TestResult, shown: Mu
             part(R.string.ant_variation, x.variation?.let { "${fixed(it)} dB" } ?: "–")
             part(R.string.ant_repeat, x.drift?.let { "${signed(it)} dB" } ?: "–")
         }
-        FlowRow(Modifier.padding(top = 4.dp), Arrangement.spacedBy(6.dp)) {
+        FlowRow(Modifier.padding(top = 4.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
             if (r.id != s.run) Action(stringResource(if (x.complete) R.string.ant_repeat_run else R.string.ant_go_on), enabled = !s.busy) { Antennas.choose(r.id) }
             val mine = s.antennas.find { it.id == r.antenna }
             if (x.gain != null && mine != null && r.id != all.reference?.id && mine.gain != x.gain) Action(stringResource(R.string.ant_keep_gain)) { Antennas.save(mine.copy(gain = x.gain)) }
@@ -437,9 +437,9 @@ private fun PatternCard(t: FieldTest, all: TestResult, shown: Map<String, Int>, 
     }
     val from = stringResource(R.string.ant_from_front)
     Card(stringResource(R.string.ant_pattern_above), note = if (list.any { x -> x.run.points.values.any { it.below } }) "○ " + stringResource(R.string.ant_hollow) else null) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(!own, { own = false }, { Text(stringResource(R.string.ant_same_scale), fontSize = 13.sp) })
-            FilterChip(own, { own = true }, { Text(stringResource(R.string.ant_own_scale), fontSize = 13.sp) })
+        ChipRow(Modifier.offset(x = (-12).dp)) {
+            SmallChip(stringResource(R.string.ant_same_scale), !own) { own = false }
+            SmallChip(stringResource(R.string.ant_own_scale), own) { own = true }
         }
         PolarChart(curves, curves.maxOf { it.y.max() } - 0.06, false, if (own || !absolute) "dB" else "dBi", { from.format("$it") }, stringResource(R.string.ant_below_40), depth = 30.0)
     }

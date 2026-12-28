@@ -465,14 +465,21 @@ class MapView(context: Context) : View(context) {
         val x = sx(t.lon ?: return)
         val y = sy(t.lat ?: return)
         val chosen = t.id == selected
+        val others = t.json.optBoolean("hub") || t.json.optBoolean("net")       // received by somebody else: paler, its way dashed
         if (t.trail.size > 1) {
             path.reset()
             t.trail.forEachIndexed { i, (la, lo) -> if (i == 0) path.moveTo(sx(lo), sy(la)) else path.lineTo(sx(lo), sy(la)) }
-            line.color = if (chosen) 0xFFFFB74D.toInt() else 0x80FFB74D.toInt()
+            line.color = if (chosen) 0xFFFFB74D.toInt() else if (others) 0x60FFB74D else 0x80FFB74D.toInt()
+            line.pathEffect = if (others) dashes else null
             canvas.drawPath(path, line)
+            line.pathEffect = null
         }
         if (x < -50 || y < -50 || x > width + 50 || y > height + 50) return
-        icons.draw(canvas, x, y, look(app, t), chosen)
+        if (!others || chosen) return icons.draw(canvas, x, y, look(app, t), chosen)
+        val reach = 24 * density
+        canvas.saveLayerAlpha(x - reach, y - reach, x + reach, y + reach, 120)
+        icons.draw(canvas, x, y, look(app, t), false)
+        canvas.restore()
     }
 
     private fun drawLabel(canvas: Canvas, t: Target) {

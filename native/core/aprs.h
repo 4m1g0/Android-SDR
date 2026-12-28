@@ -140,6 +140,10 @@ class Stations {
 public:
     void setHome(const std::optional<LatLon>& home) { home_ = home; }
     void update(const Ax25& f, const Parsed& p, double t);
+    // One line of APRS-IS, SRC>DST,PATH:info, as bytes. False: not a packet. Its path is text only: those are not stations heard by us.
+    bool line(const std::string& tnc2, double t);
+    void prune(double oldest);                      // forgets who has not been heard since then
+    void clear() { all_.clear(); }
     std::string list(double now) const;             // the last heard first
     size_t size() const { return all_.size(); }
     size_t located() const;

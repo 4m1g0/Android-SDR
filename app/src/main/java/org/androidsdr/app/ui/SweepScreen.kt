@@ -1,5 +1,6 @@
 package org.androidsdr.app.ui
 
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,7 +15,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -84,21 +84,22 @@ fun ColumnScope.SweepScreen() {
         ?: Signal(-1, hz, 0.0, 0.0, 0, true, listOf(Suggestion(AppId.FM, Mode.NFM, "unknown")))
 
     Panes(0.55f, {
-        LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            item { FilterChip(RANGES.none { it.second.first * 1e6 == s.start && it.second.second * 1e6 == s.stop }, { custom = true }, { Text(stringResource(R.string.custom), fontSize = 13.sp) }) }
-            items(RANGES) { (title, r) ->
-                FilterChip(r.first * 1e6 == s.start && r.second * 1e6 == s.stop, { Feeds.setRange(r.first * 1e6, r.second * 1e6) }, { Text(stringResource(title), fontSize = 13.sp) })
-            }
+        // One line that slides: nine ranges in several lines would take the picture's room.
+        LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            item { Text(stringResource(R.string.home_range), fontSize = 12.sp, color = Dim) }
+            item { SmallChip(stringResource(R.string.custom), RANGES.none { it.second.first * 1e6 == s.start && it.second.second * 1e6 == s.stop }) { custom = true } }
+            items(RANGES) { (title, r) -> SmallChip(stringResource(title), r.first * 1e6 == s.start && r.second * 1e6 == s.stop) { Feeds.setRange(r.first * 1e6, r.second * 1e6) } }
         }
         if (s.steps > 1 && s.seconds > 1.5 || s.seconds == 0.0 && s.steps > 1) LinearProgressIndicator({ s.done.toFloat() / s.steps }, Modifier.fillMaxWidth())
     }, {
         PastBar(SweepHistory.range(center, span))
         Text(stringResource(R.string.sweep_stats, mhz(s.start, 1), mhz(s.stop, 1), s.signals.size, s.seconds), Modifier.padding(12.dp, 4.dp), fontSize = 12.sp)
+        Text(stringResource(R.string.home_sweep_hint), Modifier.padding(horizontal = 12.dp), fontSize = 12.sp, color = Accent)
         LazyColumn(Modifier.weight(1f)) {
             items(s.signals, key = { it.id }) { g ->
                 Row(Modifier.fillMaxWidth().clickable { chosen = g }.padding(12.dp, 6.dp)) {
                     Text(mhz(g.freq), Modifier.weight(1f), fontFamily = FontFamily.Monospace, color = if (g.active) Color.White else Color.Gray)
-                    Text(g.suggestions.firstOrNull()?.let { name(it) }.orEmpty(), Modifier.weight(1.3f), fontSize = 13.sp, maxLines = 1)
+                    Text(g.suggestions.firstOrNull()?.let { name(it) }.orEmpty(), Modifier.weight(1.3f).padding(horizontal = 6.dp), fontSize = 13.sp, maxLines = 2)
                     Text(String.format(Locale.US, "%.0f kHz  %.0f dB", g.width / 1e3, g.snr), fontSize = 12.sp, color = Color.LightGray)
                 }
             }
@@ -108,9 +109,10 @@ fun ColumnScope.SweepScreen() {
         AlertDialog({ chosen = null }, confirmButton = { TextButton({ chosen = null }) { Text(stringResource(R.string.close)) } }, title = { Text(mhz(g.freq) + " MHz") }, text = {
             Column {
                 if (g.id >= 0) Text(stringResource(R.string.signal_details, g.width / 1e3, g.snr, g.duty))
+                if (g.suggestions.any { it.app != null }) Text(stringResource(R.string.home_open_with), Modifier.padding(top = 10.dp), color = Accent, fontSize = 13.sp)
                 for (o in g.suggestions) {
                     if (o.app == null) Text(name(o), Modifier.padding(top = 8.dp))
-                    else Button({ chosen = null; Radio.open(o.app, onRaster(g.freq, o.mode).takeIf { o.app.frequency != null }, o.mode) }, Modifier.padding(top = 8.dp)) {
+                    else Button({ chosen = null; Radio.open(o.app, onRaster(g.freq, o.mode).takeIf { o.app.frequency != null }, o.mode) }, Modifier.fillMaxWidth().padding(top = 8.dp)) {
                         Text(name(o) + " · " + stringResource(o.app.title) + (o.mode?.let { " " + it.name } ?: ""))
                     }
                 }

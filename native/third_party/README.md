@@ -9,6 +9,9 @@
 | [TinyCC](https://github.com/TinyCC/tinycc) | 0.9.28rc | b7f9029d4683bb6081de7052bc5dbac2eb14c0bd | LGPL-2.1-or-later |
 | [mbelib](https://github.com/szechyjs/mbelib) | 1.3.0 | copied from web-sdr | ISC |
 
+The frame format of LR-FHSS (`native/core/lora_fhss_code.cpp`: polynomials, interleavers, hop sequences) is the one of Semtech's radio-independent encoder, `lr_fhss_mac.c` of
+[sx126x_driver](https://github.com/Lora-net/sx126x_driver) (Clear BSD, `LICENSE.semtech-lr-fhss`), through web-sdr; the receiver is our own.
+
 mbelib (DMR voice) is unmodified; AMBE+2 may be covered by patents in some countries. libusb is unmodified (only the files Android needs were copied). librtlsdr has one change, marked `ANDROID-SDR`:
 `rtlsdr_open_fd()`, which opens the dongle from the file descriptor given by Android's `UsbDeviceConnection`, because an app cannot
 enumerate USB devices by itself. libhackrf has the same change (`hackrf_open_fd()`) and smaller USB transfers.

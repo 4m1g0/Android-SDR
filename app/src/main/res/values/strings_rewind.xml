@@ -1,15 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="rewind">Time machine</string>
-    <string name="rewind_hint">Time machine: drag the bar, or the waterfall upwards, to hear again what has passed</string>
-    <string name="rewind_idle">Time machine: turn the radio on and its last %1$d min can be heard again</string>
-    <string name="rewind_live">⏱ Time machine: %1$s kept</string>
-    <string name="rewind_past">⏱ Hearing what was received %1$s ago</string>
+    <string name="rewind_hint">Drag the time line, or the waterfall upwards, to hear again what has passed</string>
+    <string name="rewind_idle">Turn the radio on and its last %1$d min can be heard again</string>
+    <string name="rewind_past">Hearing %1$s ago</string>
     <string name="rewind_last_minute">Last minute</string>
     <string name="rewind_size">Keeps the whole band. Takes up to %1$s, only while the radio is on. Changing the time starts again.</string>
     <string name="rewind_minutes">Minutes (1–%1$d)</string>
-    <string name="rewind_no_space">Time machine: not enough free storage, it needs %1$s and 1 GB more. Choose fewer minutes in Settings.</string>
-    <string name="rewind_failed">Time machine: the storage failed, so the past is not kept.</string>
+    <string name="rewind_no_space">Not enough free storage: it needs %1$s and 1 GB more. Choose fewer minutes in Settings.</string>
+    <string name="rewind_failed">The storage failed, so the past is not kept.</string>
     <string name="rewind_loop">🔁 Loop from here</string>
     <string name="rewind_loop_to">🔁 …to here</string>
     <string name="rewind_loop_end">🔁 End loop</string>
@@ -21,8 +20,17 @@
     <string name="rewind_from_here">From here to now</string>
     <string name="rewind_to_here">Up to here</string>
     <string name="rewind_all">Everything</string>
-    <string name="rewind_audio">Audio (WAV)</string>
-    <string name="rewind_iq">Whole band (IQ)</string>
+    <string name="rewind_audio">Audio, to listen (WAV)</string>
+    <string name="rewind_iq">IQ, for other programs</string>
     <string name="rewind_audio_info">As it sounds with the station, mode and squelch set now. Goes to the Music folder.</string>
     <string name="rewind_iq_info">Raw samples (cu8) for other SDR programs. Goes to the Download folder.</string>
+    <string name="rewind_last_s">last %1$d s</string>
+    <string name="rewind_last_min">last %1$d min</string>
+    <string name="rewind_off">Switched off. Switch it on to hear again the last minutes.</string>
+    <string name="rewind_switch_on">Switch on</string>
+    <string name="rewind_save_loop">Save the loop</string>
+    <string name="rewind_what">What part?</string>
+    <string name="rewind_for">What for?</string>
+    <string name="rewind_length">Length %1$s · %2$s</string>
+    <string name="rewind_share">Share</string>
 </resources>

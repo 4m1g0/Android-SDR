@@ -45,4 +45,7 @@ object Native {
     external fun rewindCancel()
     external fun rewindSaved(): Double
     external fun tetraCodec(names: Array<String>, files: Array<ByteArray>): String?
+    external fun aprsNetLine(line: ByteArray, now: Double)
+    external fun aprsNetList(lat: Double, lon: Double, now: Double, oldest: Double): ByteArray
+    external fun aprsNetClear()
 }

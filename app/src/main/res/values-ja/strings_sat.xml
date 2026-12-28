@@ -65,4 +65,12 @@
     <string name="sat_incomplete">不完全</string>
     <string name="sat_delete">削除</string>
     <string name="sat_delete_ask">この画像を削除しますか？</string>
+    <string name="sat_format">画像形式</string>
+    <string name="sat_frequency">周波数</string>
+    <string name="sat_other_frequency">その他…</string>
+    <string name="sat_stop_short">追尾を終了</string>
+    <string name="sat_whole">全体</string>
+    <string name="sat_summary">仰角%1$d°以上 · %2$s · 位置：%3$s</string>
+    <string name="sat_summary_auto">%1$d°以上で自動録画</string>
+    <string name="sat_summary_manual">自動録画なし</string>
 </resources>

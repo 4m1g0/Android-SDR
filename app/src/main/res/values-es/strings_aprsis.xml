@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="is_button_off">APRS-IS: apagado</string>
+    <string name="is_button_on">APRS-IS: activado</string>
+    <string name="is_button_connecting">APRS-IS: conectando…</string>
+    <string name="is_button_stations">APRS-IS: %1$d estaciones</string>
+    <string name="is_button_refused">APRS-IS: sin verificar</string>
+    <string name="is_button_error">APRS-IS: sin conexión</string>
+    <string name="is_what">APRS-IS es la parte de APRS que va por Internet: las estaciones receptoras de radioaficionados le pasan lo que oyen. Con ella, el mapa muestra también estaciones a las que tu antena no llega, y puedes aportar lo que recibes.</string>
+    <string name="is_show">Ver las estaciones que reciben otros</string>
+    <string name="is_show_help">No hace falta indicativo. Se conecta mientras el mapa APRS está en pantalla. Al servidor se le dice tu zona, redondeada a unos 10 km (y tu indicativo, si lo has puesto).</string>
+    <string name="is_radius">A tu alrededor, hasta</string>
+    <string name="is_question">¿Tienes indicativo de radioaficionado?</string>
+    <string name="is_yes">Sí</string>
+    <string name="is_no">No</string>
+    <string name="is_unanswered">Solo hace falta para enviar a la red lo que recibes.</string>
+    <string name="is_unlicensed">Para enviar a la red hace falta licencia de radioaficionado. Puedes seguir recibiendo y viendo el mapa.</string>
+    <string name="is_callsign">Indicativo para este receptor</string>
+    <string name="is_callsign_empty">Escribe tu indicativo con un sufijo para esta estación, por ejemplo -10: EA4XYZ-10.</string>
+    <string name="is_callsign_bad">Eso no parece un indicativo: letras y un número y, si quieres, un guion y uno o dos caracteres (EA4XYZ-10).</string>
+    <string name="is_callsign_ssid">Consejo: añade -10, el sufijo habitual de una pasarela, para no confundirla con tus otras estaciones.</string>
+    <string name="is_passcode">Passcode de APRS-IS</string>
+    <string name="is_passcode_help">Un número que va con cada indicativo, para que nadie envíe por error con el de otro. La aplicación no lo calcula por ti. Si ya usas APRS-IS con otro programa, es el mismo número; si no, el titular del indicativo lo pide al autor de su programa APRS o a su radioclub (mira aprs-is.net, «Connecting»).</string>
+    <string name="is_passcode_empty">Escribe el passcode de este indicativo (cifras).</string>
+    <string name="is_passcode_bad">Ese no es el passcode de este indicativo.</string>
+    <string name="is_upload">Enviar lo que recibo</string>
+    <string name="is_upload_help">Solo del aire a Internet: la aplicación nunca transmite. Envía mientras el receptor APRS está funcionando, nunca la demo ni las grabaciones.</string>
+    <string name="is_position">Publicar también dónde está este receptor</string>
+    <string name="is_published">Lo que se hace público, a la vista de cualquiera (por ejemplo en aprs.fi) y durante años: tu indicativo, que has recibido cada paquete y cuándo, y el propio paquete. Tu posición solo si lo activas, redondeada a 1 km aproximadamente.</string>
+    <string name="is_state">Estado</string>
+    <string name="is_link_off">Sin conexión.</string>
+    <string name="is_link_connecting">Conectando…</string>
+    <string name="is_link_reading">Conectado, solo recibiendo.</string>
+    <string name="is_link_verified">Conectado y verificado: lo que recibes se envía.</string>
+    <string name="is_link_refused">Conectado, pero sin verificar: no se envía nada.</string>
+    <string name="is_server">Servidor: %1$s</string>
+    <string name="is_count">Estaciones de otros en el mapa: %1$d</string>
+    <string name="is_sent">Paquetes enviados: %1$d</string>
+    <string name="is_error_no_position">Pon tu posición para ver las estaciones de tu zona.</string>
+    <string name="is_error_network">No se puede conectar con APRS-IS. Se volverá a intentar.</string>
+    <string name="is_error_silent">APRS-IS ha dejado de responder. Se volverá a intentar.</string>
+    <string name="is_error_refused">El servidor no ha aceptado el indicativo y el passcode.</string>
+</resources>

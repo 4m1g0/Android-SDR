@@ -179,6 +179,7 @@ def parser():
         for _ in range(int(r.integers(3))):
             f[int(r.integers(len(f)))] = int(r.integers(0x40, 256))
         frames.append(bytes(f[:int(r.integers(16, len(f) + 1))]) if i % 3 == 0 else bytes(f))
+    net()
     wrong = valid = 0
     for f, g in zip(frames, run("frames", cli=CHECKED, stdin="".join(f.hex() + "\n" for f in frames)), strict=True):
         p, g = ax25.parse_frame(f), json.loads(g)
@@ -186,6 +187,18 @@ def parser():
         valid += ref is not None
         wrong += ref != g
     check(not wrong, f"AX.25: {len(frames)} frames ({valid} valid), {wrong} different")
+
+
+def net():
+    """The lines of APRS-IS (no counterpart in Python): a Mic-E with bytes that are not text, others, rubbish, and forgetting."""
+    lines = [b"TEST1>TP2UPP,TCPIP*,qAC,T2TEST:`yF3l\x1c\x1c>/", b"TEST2-9>APRS,WIDE1-1*,qAR,TEST3:!4025.00N/00340.00W>caf\xe9", b"TEST4>APRS:>no position",
+             b"# aprsc 2.1", b"nonsense", b"TOOLONGCALL1>APRS:>x", b">APRS:>x", b"TEST5>:x", b"TEST5>APRS:", b"TE ST>APRS:>x", b""]
+    ask = lambda oldest: {s["call"]: s for s in json.loads(run("net", oldest, cli=CHECKED, stdin="".join(x.hex() + "\n" for x in lines))[0])}
+    got = ask(0)
+    mice, plain = got.get("TEST1", {}), got.get("TEST2-9", {})
+    check(set(got) == {"TEST1", "TEST2-9", "TEST4"} and abs(mice["lat"] - 40.416667) < 1e-5 and abs(mice["lon"] + 3.703833) < 1e-5 and mice["symbol"] == "/>"
+          and plain["comment"] == "caf\xe9" and plain["path"] == "WIDE1-1*,qAR,TEST3" and set(ask(1001)) == {"TEST2-9", "TEST4"},
+          f"APRS-IS lines: {sorted(got)}, Mic-E at {mice.get('lat')}, {mice.get('lon')}")
 
 
 # ---------------------------------------------------------------- modem
@@ -281,12 +294,13 @@ def demo():
                 p = ax25.parse_frame(fr["frame"])
                 p["aprs"] = parse_aprs(p)
                 db.update(p, 1e9 + (b + 1) / 20)
-                ref.append((ax25.tnc2(p), p["aprs"], 1e9 + (b + 1) / 20))
+                ref.append((ax25.tnc2(p), p["aprs"], 1e9 + (b + 1) / 20, p["info"]))
     opts = (f"home={home[0]},{home[1]}",)
     msgs, load = decode(None, fs, center, 65536, opts=opts)
     got = packets(msgs)
     check(len(got) == len(ref) == len(d.script) and all(g["raw"] == r[0] and not same(r[1], g["aprs"]) and abs(g["t"] - r[2]) < 0.011 for g, r in zip(got, ref)),
           f"demo traffic, {secs} s: C++ {len(got)}, Python {len(ref)} packets with the same fields")
+    check(all(g["info_hex"] == r[3].hex() for g, r in zip(got, ref)), f"info_hex: the untouched information field of {len(got)} packets")
     snaps = [m for m in msgs if m["type"] == "stations"]
     last, diff = {s["call"]: s for s in snaps[-1]["list"]}, []
     names = {"last_heard": "seen", "speed_kmh": "speed", "type": "ptype", "last_heard_via": "seen_via", "first_heard": "first"}

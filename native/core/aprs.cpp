@@ -89,6 +89,29 @@ void Stations::update(const Ax25& f, const Parsed& p, double t) {
     if (p.type == "message") ++s.messages;
 }
 
+bool Stations::line(const std::string& l, double t) {
+    const size_t gt = l.find('>'), colon = l.find(':');
+    if (gt == std::string::npos || colon == std::string::npos || !gt || gt > 9 || l[0] == '#' || colon < gt + 2 || colon + 1 >= l.size()) return false;
+    for (size_t i = 0; i < colon; ++i)                      // the header is plain ASCII; the information field is any bytes
+        if (l[i] <= 32 || l[i] > 126) return false;
+    Ax25 f;
+    f.src = l.substr(0, gt);
+    for (size_t a = gt + 1; a <= colon;) {
+        const size_t b = std::min(l.find(',', a), colon);
+        if (f.dst.empty()) f.dst = l.substr(a, b - a);
+        else f.path.push_back({l.substr(a, b - a), false});     // the '*' stays in the name: the path is shown as it came
+        a = b + 1;
+    }
+    if (f.dst.empty() || f.dst.size() > 9) return false;
+    f.info = l.substr(colon + 1);
+    update(f, parse(f.dst, f.info), t);
+    return true;
+}
+
+void Stations::prune(double oldest) {
+    for (auto it = all_.begin(); it != all_.end();) it = it->second.seen < oldest ? all_.erase(it) : std::next(it);
+}
+
 size_t Stations::located() const {
     return static_cast<size_t>(std::count_if(all_.begin(), all_.end(), [](const auto& s) { return s.second.pos.has_value(); }));
 }
@@ -217,6 +240,13 @@ private:
         Json j;
         j.add("type", "packet").add("id", ++count_).add("t", t, 2).add("raw", monitorText(*a)).add("src", a->src).add("dst", a->dst);
         j.add("path", pathText(a->path)).add("variant", std::string(1, f.variant)).add("ptype", p.type).add("level_db", chain_->levelDb, 1);
+        // What the gate to APRS-IS sends: the information field untouched (raw is text). Only of UI frames with PID 0xF0, the only ones it may pass on.
+        const size_t control = 7 * (2 + a->path.size());
+        if (control + 1 < f.data.size() && static_cast<uint8_t>(f.data[control + 1]) == 0xF0) {
+            std::string hex;
+            for (const unsigned char c : a->info) hex += {"0123456789abcdef"[c >> 4], "0123456789abcdef"[c & 15]};
+            j.add("info_hex", hex);
+        }
         out.messages.push_back(j.raw("aprs", p.json()).str());
     }
 
