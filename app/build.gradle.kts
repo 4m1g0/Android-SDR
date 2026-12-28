@@ -14,8 +14,8 @@ android {
         applicationId = "org.androidsdr.app"
         minSdk = 29
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.5.0"
         testInstrumentationRunner = "org.androidsdr.app.Runner"
         ndk { abiFilters += "arm64-v8a" }
     }
