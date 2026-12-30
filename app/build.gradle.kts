@@ -14,8 +14,8 @@ android {
         applicationId = "org.lizardapps.sdr"
         minSdk = 29
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.5.0-personal"
+        versionCode = 6
+        versionName = "0.6.0-personal"
         applicationIdSuffix = ".personal"          // installs next to the ordinary version
         testInstrumentationRunner = "org.lizardapps.sdr.Runner"
         ndk { abiFilters += "arm64-v8a" }
