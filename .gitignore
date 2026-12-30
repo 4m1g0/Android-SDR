@@ -7,3 +7,7 @@ local.properties
 *.cu8
 .idea/
 __pycache__/
+*.aab
+*.p12
+*.jks
+*.keystore
