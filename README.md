@@ -53,7 +53,7 @@ Needs JDK 21, and the Android SDK with `platforms;android-37.2`, `build-tools;37
 ```bash
 export JAVA_HOME=~/Android/jdk            # local.properties: sdk.dir=<path of the SDK>
 ./gradlew :app:assembleDebug              # app/build/outputs/apk/debug/app-debug.apk
-./gradlew :app:assembleRelease            # to distribute; signed with the debug key
+./gradlew :app:assembleRelease            # to distribute; signed with the key of the public versions, or with the debug key if there is none
 ~/Android/Sdk/platform-tools/adb install -r app/build/outputs/apk/debug/app-debug.apk
 native/tests/run.sh [path to web-sdr]     # tests on the PC; the others in native/tests/test_*.sh, one for each part
 native/tests/make_demo_*.py               # recordings with synthetic signals, in build/demo
