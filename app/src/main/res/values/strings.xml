@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Android SDR</string>
+    <string name="app_name">Lizard SDR Personal</string>
     <string name="demo">Demo</string>
     <string name="usb">Receiver</string>
     <string name="stop">Stop</string>
@@ -142,7 +142,7 @@
     <string name="sat_position">%1$s: azimuth %2$.0f°, elevation %3$.0f°, Doppler %4$+.1f kHz</string>
     <string name="no_images">Received images will be kept here</string>
     <string name="to_gallery">Save to gallery</string>
-    <string name="saved_gallery">Saved in Pictures/AndroidSDR</string>
+    <string name="saved_gallery">Saved in Pictures/LizardSDR</string>
     <string name="not_saved">It could not be saved</string>
     <string name="language">Language</string>
     <string name="language_phone">Phone</string>

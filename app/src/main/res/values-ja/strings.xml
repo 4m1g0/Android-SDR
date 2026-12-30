@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Android SDR</string>
+    <string name="app_name">Lizard SDR Personal</string>
     <string name="demo">デモ</string>
     <string name="usb">受信機</string>
     <string name="stop">停止</string>
@@ -142,7 +142,7 @@
     <string name="sat_position">%1$s：方位 %2$.0f°、仰角 %3$.0f°、ドップラー %4$+.1f kHz</string>
     <string name="no_images">受信した画像はここに保存されます</string>
     <string name="to_gallery">ギャラリーに保存</string>
-    <string name="saved_gallery">Pictures/AndroidSDR に保存しました</string>
+    <string name="saved_gallery">Pictures/LizardSDR に保存しました</string>
     <string name="not_saved">保存できませんでした</string>
     <string name="language">言語</string>
     <string name="language_phone">端末の設定</string>

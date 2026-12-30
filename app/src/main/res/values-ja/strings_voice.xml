@@ -41,7 +41,7 @@
     <string name="call_name_group">グループに名前を付ける</string>
     <string name="call_name_radio">無線機に名前を付ける</string>
     <string name="call_filter_group">このグループのみ</string>
-    <string name="call_call_saved">Music/AndroidSDR に保存しました</string>
+    <string name="call_call_saved">Music/LizardSDR に保存しました</string>
     <string name="call_call_not_saved">保存できませんでした</string>
     <string name="call_groups">グループ</string>
     <string name="call_radios">無線機</string>

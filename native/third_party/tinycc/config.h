@@ -1,4 +1,4 @@
-/* Configuration of Android-sdr, instead of the one that ./configure writes: only the library, only arm64, programs in memory. */
+/* Configuration of Lizard SDR, instead of the one that ./configure writes: only the library, only arm64, programs in memory. */
 #define TCC_VERSION "0.9.28rc"
 #define TCC_TARGET_ARM64 1
 #define ONE_SOURCE 1

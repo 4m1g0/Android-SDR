@@ -41,7 +41,7 @@
     <string name="call_name_group">Name the group</string>
     <string name="call_name_radio">Name the radio</string>
     <string name="call_filter_group">Only this group</string>
-    <string name="call_call_saved">Saved in Music/AndroidSDR</string>
+    <string name="call_call_saved">Saved in Music/LizardSDR</string>
     <string name="call_call_not_saved">It could not be saved</string>
     <string name="call_groups">Groups</string>
     <string name="call_radios">Radios</string>

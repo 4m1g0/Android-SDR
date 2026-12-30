@@ -132,7 +132,7 @@ typedef enum {
 	HACKRF_HW_SYNC_MODE_ON = 1,
 } hackrf_hw_sync_mode;
 
-/* ANDROID-SDR: many small transfers (they were 4 of 262144): the same memory, but a retune is seen soon */
+/* LIZARD-SDR: many small transfers (they were 4 of 262144): the same memory, but a retune is seen soon */
 #define TRANSFER_COUNT        32
 #define TRANSFER_BUFFER_SIZE  32768
 #define DEVICE_BUFFER_SIZE    32768
@@ -827,7 +827,7 @@ int ADDCALL hackrf_open(hackrf_device** device)
 	return hackrf_open_setup(usb_device, device);
 }
 
-/* ANDROID-SDR: opens the radio from the file descriptor given by UsbDeviceConnection, instead of hackrf_init() and hackrf_open() */
+/* LIZARD-SDR: opens the radio from the file descriptor given by UsbDeviceConnection, instead of hackrf_init() and hackrf_open() */
 int ADDCALL hackrf_open_fd(intptr_t fd, hackrf_device** device)
 {
 	libusb_device_handle* usb_device = NULL;

@@ -140,7 +140,7 @@ static int rt_mem(TCCState *s1, int size)
     if (!ptr)
         return tcc_error_noabort("tccrun: could not allocate memory");
 #else
-    /* ANDROID-SDR: mmap instead of tcc_malloc, SELinux does not let the memory of malloc be executed */
+    /* LIZARD-SDR: mmap instead of tcc_malloc, SELinux does not let the memory of malloc be executed */
     size = PAGEALIGN(size);
     ptr = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (ptr == MAP_FAILED)
@@ -207,7 +207,7 @@ ST_FUNC void tcc_run_free(TCCState *s1)
 #elif CONFIG_RUNMEM_VIRTUALALLOC
     VirtualFree(ptr, size, MEM_RELEASE);
 #else
-    munmap(ptr, size);      /* ANDROID-SDR */
+    munmap(ptr, size);      /* LIZARD-SDR */
 #endif
 }
 

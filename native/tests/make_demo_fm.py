@@ -10,7 +10,7 @@ from websdr.apps.fm.rds_synth import RdsStream  # noqa: E402
 FS, SECONDS, BLOCK = 2_400_000, 10, 1_200_000
 out = Path(__file__).resolve().parents[2] / "build/demo/fm.cu8"
 out.parent.mkdir(parents=True, exist_ok=True)
-rds = RdsStream(pi=0xE2A7, ps="DEMO FM ", rt="Android SDR: señal de prueba con RDS", pty=10, tp=True, amplitude=0.03)
+rds = RdsStream(pi=0xE2A7, ps="DEMO FM ", rt="Lizard SDR: señal de prueba con RDS", pty=10, tp=True, amplitude=0.03)
 rng = np.random.default_rng(1)
 phase = 0.0
 with open(out, "wb") as f:

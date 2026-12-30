@@ -4,19 +4,20 @@ plugins {
 }
 
 android {
-    namespace = "org.androidsdr.app"
+    namespace = "org.lizardapps.sdr"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
     buildToolsVersion = "37.0.0"
     ndkVersion = "29.0.14206865"
     defaultConfig {
-        applicationId = "org.androidsdr.app"
+        applicationId = "org.lizardapps.sdr"
         minSdk = 29
         targetSdk = 36
         versionCode = 5
-        versionName = "0.5.0"
-        testInstrumentationRunner = "org.androidsdr.app.Runner"
+        versionName = "0.5.0-personal"
+        applicationIdSuffix = ".personal"          // installs next to the ordinary version
+        testInstrumentationRunner = "org.lizardapps.sdr.Runner"
         ndk { abiFilters += "arm64-v8a" }
     }
     buildTypes { release { signingConfig = signingConfigs.getByName("debug") } }

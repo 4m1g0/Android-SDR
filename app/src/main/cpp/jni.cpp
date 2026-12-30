@@ -1,4 +1,4 @@
-// org.androidsdr.app.Native.  start/stop/tune and the hardware settings are called from the control thread of Radio.kt only.
+// org.lizardapps.sdr.Native.  start/stop/tune and the hardware settings are called from the control thread of Radio.kt only.
 #include <jni.h>
 
 #include <mutex>
@@ -37,7 +37,7 @@ sdr::Rewind& tape() {
 }
 }  // namespace
 
-#define JNI(ret, name) extern "C" JNIEXPORT ret JNICALL Java_org_androidsdr_app_Native_##name
+#define JNI(ret, name) extern "C" JNIEXPORT ret JNICALL Java_org_lizardapps_sdr_Native_##name
 
 static std::string text(JNIEnv* env, jstring s) {
     if (!s) return {};

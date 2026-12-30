@@ -30,7 +30,7 @@
     <string name="scan_erase_favourite">¿Borrar esta grabación favorita?</string>
     <string name="scan_share">Compartir</string>
     <string name="scan_save">Guardar en Descargas</string>
-    <string name="scan_saved">Guardada en Download/AndroidSDR</string>
+    <string name="scan_saved">Guardada en Download/LizardSDR</string>
     <string name="scan_not_saved">No se pudo guardar o compartir la grabación</string>
     <string name="scan_listen">Escuchar en la radio</string>
     <string name="scan_expire_notice">Ahora las grabaciones caducan. Las anteriores se borrarán a partir del %1$s, salvo las que marques con ★.</string>
