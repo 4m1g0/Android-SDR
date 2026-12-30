@@ -54,7 +54,7 @@ private:
 };
 
 struct Suggestion {
-    std::string app, mode, label;      // app: fm, tetra, dmr, ais, adsb, or empty if none can open it; label: key of a text of the interface
+    std::string app, mode, label;      // app: fm, dmr, ais, adsb, or empty if none can open it; label: key of a text of the interface
     double score;
 };
 std::vector<Suggestion> suggest(double freqHz, double bwHz, double duty = -1);         // best first; duty in %, < 0 = unknown

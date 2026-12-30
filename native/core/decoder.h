@@ -1,4 +1,4 @@
-// Interface of the applications that decode a signal (ADS-B, AIS, DMR, TETRA).  Plain C++17, no Android and no third-party libraries.
+// Interface of the applications that decode a signal (ADS-B, AIS, DMR).  Plain C++17, no Android and no third-party libraries.
 #pragma once
 #include <memory>
 #include <string>
@@ -58,6 +58,5 @@ public:
 std::unique_ptr<Decoder> makeAdsbDecoder();
 std::unique_ptr<Decoder> makeAisDecoder();
 std::unique_ptr<Decoder> makeDmrDecoder();
-std::unique_ptr<Decoder> makeTetraDecoder();
 
 }  // namespace sdr

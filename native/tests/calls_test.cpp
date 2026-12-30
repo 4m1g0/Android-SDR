@@ -1,4 +1,4 @@
-// A decoder and its recorder: <prog> tetra|dmr <iq.c64> <fs> <center_hz> <directory> [audio.f32] [key=value ...]
+// A decoder and its recorder: <prog> dmr <iq.c64> <fs> <center_hz> <directory> [audio.f32] [key=value ...]
 // engine=1: through the engine, as in the phone; its clock is not the one of the signal, which goes much faster.  Prints the messages; the recordings of the calls stay in the directory.
 #include <cstring>
 
@@ -34,7 +34,7 @@ int main(int argc, char** argv) {
         else if (std::string(argv[i], eq) == "engine") whole = true;
         else settings.emplace_back(std::string(argv[i], eq), eq + 1);
     }
-    auto decoder = strcmp(argv[1], "tetra") ? sdr::makeDmrDecoder() : sdr::makeTetraDecoder();
+    auto decoder = sdr::makeDmrDecoder();
     const int fs = atoi(argv[3]);
     const double center = atof(argv[4]);
     if (whole) {

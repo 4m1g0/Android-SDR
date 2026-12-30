@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Android SDR</string>
+    <string name="app_name">Lizard SDR</string>
     <string name="demo">デモ</string>
     <string name="usb">受信機</string>
     <string name="stop">停止</string>
@@ -29,7 +29,6 @@
     <string name="app_scanner">スキャナー</string>
     <string name="app_adsb">ADS-B</string>
     <string name="app_ais">AIS</string>
-    <string name="app_tetra">TETRA</string>
     <string name="app_dmr">DMR</string>
     <string name="no_demo">このアプリにはデモ信号がありません。受信機を接続してください</string>
     <string name="close">閉じる</string>
@@ -39,7 +38,6 @@
     <string name="range_fm">FM 88–108</string>
     <string name="range_air">航空無線</string>
     <string name="range_vhf">VHF 137–174</string>
-    <string name="range_tetra">TETRA 380–400</string>
     <string name="range_ham70">430 MHz帯</string>
     <string name="range_uhf">UHF 440–470</string>
     <string name="range_868">868 MHz</string>
@@ -58,7 +56,6 @@
     <string name="sig_ham">アマチュア無線</string>
     <string name="sig_ais">AIS（船舶）</string>
     <string name="sig_marine">海上無線</string>
-    <string name="sig_tetra">TETRA</string>
     <string name="sig_sonde">ラジオゾンデ</string>
     <string name="sig_pmr">業務無線</string>
     <string name="sig_dmr">DMR</string>
@@ -100,10 +97,6 @@
     <string name="encrypted">暗号化</string>
     <string name="voice">音声</string>
     <string name="no_signal">このチャンネルに信号がありません</string>
-    <string name="network_encrypted">暗号化ネットワーク：通話は一覧に出ますが聞けません</string>
-    <string name="codec_preparing">音声コーデックを準備中（初回のみETSIからダウンロード）…</string>
-    <string name="codec_offline">音声なし：コーデックをETSIから一度ダウンロードする必要があります。タップで再試行。</string>
-    <string name="codec_failed">音声なし：コーデックを準備できませんでした。タップで再試行。</string>
     <string name="idle_usb">RTL-SDR または HackRF を接続してください</string>
     <string name="map_range">" · 最遠 %1$.0f km"</string>
     <string name="traffic">交通情報</string>
@@ -142,7 +135,7 @@
     <string name="sat_position">%1$s：方位 %2$.0f°、仰角 %3$.0f°、ドップラー %4$+.1f kHz</string>
     <string name="no_images">受信した画像はここに保存されます</string>
     <string name="to_gallery">ギャラリーに保存</string>
-    <string name="saved_gallery">Pictures/AndroidSDR に保存しました</string>
+    <string name="saved_gallery">Pictures/LizardSDR に保存しました</string>
     <string name="not_saved">保存できませんでした</string>
     <string name="language">言語</string>
     <string name="language_phone">端末の設定</string>

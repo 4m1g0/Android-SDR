@@ -236,27 +236,22 @@ std::vector<Suggestion> suggest(double freqHz, double bw, double duty) {
         if (std::fabs(f - 161.975) <= 0.0125 || std::fabs(f - 162.025) <= 0.0125) add("ais", "", "ais", 0.9);
         add("fm", "nfm", "marine", 0.8);
     } else if (in(380, 400)) {
-        add("tetra", "", "tetra_emergency", mid || bw == 0 ? 0.85 : 0.45);
         add("fm", "nfm", "voice", 0.25);
     } else if (in(400, 406)) {
         if (bw < 40e3) add("", "", "sonde", steady || duty < 0 ? 0.8 : 0.6);
         add("fm", "nfm", "voice", 0.2);
     } else if (in(410, 430) || in(450, 470)) {
         if (mid) {
-            add("tetra", "", "tetra", steady ? 0.8 : 0.7);
             add("fm", "nfm", "pmr", 0.5);
         } else if (narrow) {
             add("fm", "nfm", "pmr", 0.85);
             add("dmr", "", "dmr", 0.5);
-            add("tetra", "", "tetra", 0.1);
         } else {
-            add("tetra", "", "tetra", 0.45);
             add("fm", "nfm", "pmr", 0.45);
         }
     } else if (in(430, 440) && !in(433.05, 434.79)) {
         add("fm", "nfm", "ham70", 0.75);
         if (narrow) add("dmr", "", "dmr", 0.4);
-        if (mid) add("tetra", "", "tetra", 0.3);
     } else if (in(433.05, 434.79)) {
         if (bw <= 40e3) add("", "", "sensor433", bursty ? 0.9 : 0.7);
         if (bw >= 8e3 && bw <= 16e3 && steady) add("fm", "nfm", "voice", 0.6);
@@ -292,7 +287,6 @@ std::vector<Suggestion> suggest(double freqHz, double bw, double duty) {
             add("fm", "am", "voice_am", 0.25);
         } else if (mid) {
             add("fm", "nfm", "voice", 0.4);
-            add("tetra", "", "tetra", 0.2);
         } else {
             add("fm", "nfm", "unknown", 0.3);
         }

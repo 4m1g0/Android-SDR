@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the native core on the PC and tests it.  Usage: native/tests/run.sh [path to web-sdr]
-# The rest have their own: test_adsb_ais.sh, test_dmr.sh, test_tetra.sh, test_antenna.sh, test_lora.sh, test_aprs_sonde.sh, test_sat.sh, test_ism.sh, test_hackrf.sh.
+# The rest have their own: test_adsb_ais.sh, test_dmr.sh, test_antenna.sh, test_lora.sh, test_aprs_sonde.sh, test_sat.sh, test_ism.sh, test_hackrf.sh.
 cd "$(dirname "$0")/.." || exit 1
 WEB=${1:-../../web-sdr}
 OUT=../build/host

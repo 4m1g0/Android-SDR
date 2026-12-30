@@ -30,7 +30,7 @@
     <string name="scan_erase_favourite">このお気に入りの録音を消去しますか？</string>
     <string name="scan_share">共有</string>
     <string name="scan_save">ダウンロードに保存</string>
-    <string name="scan_saved">Download/AndroidSDR に保存しました</string>
+    <string name="scan_saved">Download/LizardSDR に保存しました</string>
     <string name="scan_not_saved">録音を保存・共有できませんでした</string>
     <string name="scan_listen">ラジオで聴く</string>
     <string name="scan_expire_notice">録音に保存期限が付きました。これまでの録音は %1$s 以降に消去されます（★を付けたものは残ります）。</string>

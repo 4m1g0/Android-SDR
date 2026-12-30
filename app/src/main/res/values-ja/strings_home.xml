@@ -7,7 +7,6 @@
     <string name="home_fm">FMラジオなどの音声</string>
     <string name="home_scanner">チャンネルを巡回し、話し声で止まる</string>
     <string name="home_dmr">業務用・アマチュアのデジタル無線</string>
-    <string name="home_tetra">警察・交通・産業のデジタル網</string>
     <string name="home_adsb">航空機：周囲の飛行機の位置</string>
     <string name="home_ais">船舶：近くを航行中の船</string>
     <string name="home_aprs">アマチュア無線の位置情報</string>
@@ -29,7 +28,6 @@
     <string name="home_need_scanner">アンテナ：特定小電力無線(446 MHz)なら約16 cm</string>
     <string name="home_need_adsb">アンテナ：約7 cm、窓際か屋外(1090 MHz)</string>
     <string name="home_need_ais">アンテナ：約44 cm、海や川が見える場所(162 MHz)</string>
-    <string name="home_need_tetra">アンテナ：約18 cm(380～430 MHz)</string>
     <string name="home_need_dmr">アンテナ：約16 cm(446 MHz)</string>
     <string name="home_need_lora">アンテナ：約8 cm(欧州は868 MHz)</string>
     <string name="home_need_antenna">設計に受信機は不要。測定には試すアンテナ</string>

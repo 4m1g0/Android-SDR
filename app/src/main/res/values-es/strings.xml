@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Android SDR</string>
+    <string name="app_name">Lizard SDR</string>
     <string name="demo">Demo</string>
     <string name="usb">Receptor</string>
     <string name="stop">Parar</string>
@@ -29,7 +29,6 @@
     <string name="app_scanner">Escáner</string>
     <string name="app_adsb">ADS-B</string>
     <string name="app_ais">AIS</string>
-    <string name="app_tetra">TETRA</string>
     <string name="app_dmr">DMR</string>
     <string name="no_demo">Esta aplicación no tiene señales de demostración: conecta un receptor</string>
     <string name="close">Cerrar</string>
@@ -39,7 +38,6 @@
     <string name="range_fm">FM 88–108</string>
     <string name="range_air">Banda aérea</string>
     <string name="range_vhf">VHF 137–174</string>
-    <string name="range_tetra">TETRA 380–400</string>
     <string name="range_ham70">70 cm</string>
     <string name="range_uhf">UHF 440–470</string>
     <string name="range_868">868 MHz</string>
@@ -58,7 +56,6 @@
     <string name="sig_ham">Radioaficionados</string>
     <string name="sig_ais">AIS (barcos)</string>
     <string name="sig_marine">Banda marina</string>
-    <string name="sig_tetra">TETRA</string>
     <string name="sig_sonde">Radiosonda</string>
     <string name="sig_pmr">Radio profesional</string>
     <string name="sig_dmr">DMR</string>
@@ -100,10 +97,6 @@
     <string name="encrypted">cifrado</string>
     <string name="voice">voz</string>
     <string name="no_signal">Sin señal en este canal</string>
-    <string name="network_encrypted">Red cifrada: se ven las llamadas, pero no se pueden oír</string>
-    <string name="codec_preparing">Preparando el códec de voz (se descarga de ETSI, solo una vez)…</string>
-    <string name="codec_offline">Sin voz: hay que descargar su códec de ETSI, una vez. Toca para reintentar.</string>
-    <string name="codec_failed">Sin voz: no se ha podido preparar su códec. Toca para reintentar.</string>
     <string name="idle_usb">Conecta un RTL-SDR o un HackRF</string>
     <string name="map_range">" · máximo %1$.0f km"</string>
     <string name="traffic">TRÁFICO</string>
@@ -142,7 +135,7 @@
     <string name="sat_position">%1$s: acimut %2$.0f°, elevación %3$.0f°, Doppler %4$+.1f kHz</string>
     <string name="no_images">Aquí se guardarán las imágenes recibidas</string>
     <string name="to_gallery">Guardar en galería</string>
-    <string name="saved_gallery">Guardada en Pictures/AndroidSDR</string>
+    <string name="saved_gallery">Guardada en Pictures/LizardSDR</string>
     <string name="not_saved">No se ha podido guardar</string>
     <string name="language">Idioma</string>
     <string name="language_phone">El del móvil</string>

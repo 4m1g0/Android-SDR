@@ -481,7 +481,7 @@
         <item>Reflector wire|Hilo del reflector</item>
         <item>Direct # ohm feed at the centre of the driven element, with a #:# choke.|Alimentación directa de # ohm en el centro del excitado, con un choque #:#.</item>
         <item>Very good front-to-back ratio in a small size; no metal boom correction is needed on a plastic or wooden frame.|Muy buena relación delante/detrás en poco tamaño; sobre un marco de plástico o madera no hace falta corrección por soporte.</item>
-        <item>Vertical mounting suits FM voice, AIS and TETRA; the pattern is then a wide cardioid in azimuth.|El montaje vertical va bien para voz en FM, AIS y TETRA; el diagrama es entonces una cardioide ancha en acimut.</item>
+        <item>Vertical mounting suits FM voice and AIS; the pattern is then a wide cardioid in azimuth.|El montaje vertical va bien para voz en FM y AIS; el diagrama es entonces una cardioide ancha en acimut.</item>
         <item>The wire diameter is outside the range of the Moxon formulas (# to # wavelengths).|El diámetro del hilo queda fuera del rango de las fórmulas de Moxon (de # a # longitudes de onda).</item>
         <item>right-hand circular|circular a derechas</item>
         <item>left-hand circular|circular a izquierdas</item>
@@ -605,7 +605,6 @@
     <string name="ant_want_sensors">Sensores 433 MHz</string>
     <string name="ant_want_lora">LoRa 868 MHz</string>
     <string name="ant_want_aprs">APRS</string>
-    <string name="ant_want_tetra">TETRA</string>
     <string name="ant_length">Dos brazos de %1$s cm</string>
     <string name="ant_length_how">Un dipolo: un brazo hacia arriba y otro hacia abajo, unidos a los dos hilos del cable. También sirve una sola varilla de %1$s cm sobre algo metálico.</string>
     <string name="ant_length_satellite">Un dipolo en V para satélites: los dos brazos de %1$s cm en horizontal, abiertos 120°, en dirección norte–sur y a cielo abierto.</string>

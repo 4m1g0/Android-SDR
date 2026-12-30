@@ -1442,7 +1442,7 @@ int rtlsdr_check_dongle_model(void *dev, char *manufact_check, char *product_che
 }
 
 
-/* ANDROID-SDR: common part of rtlsdr_open() and rtlsdr_open_fd(); fd < 0 = look the device up by index */
+/* LIZARD-SDR: common part of rtlsdr_open() and rtlsdr_open_fd(); fd < 0 = look the device up by index */
 static int rtlsdr_open_common(rtlsdr_dev_t **out_dev, uint32_t index, intptr_t fd)
 {
 	int r;

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(androidsdr C CXX)
+project(lizardsdr C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_EXTENSIONS OFF)            # as in the tests on the PC; with them `unix` is a macro
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -29,24 +29,16 @@ add_library(mbe STATIC ${TP}/mbelib/ambe3600x2450.c ${TP}/mbelib/ecc.c ${TP}/mbe
 target_include_directories(mbe PUBLIC ${TP}/mbelib)
 target_compile_options(mbe PRIVATE -O2 -w -Drand=mbe_noise)        # core/dmr_voice.cpp
 
-# The ETSI speech codec cannot be distributed: it is never linked here, even if fetch.py has left it for the tests. The phone downloads and compiles it.
-add_library(tetra_codec STATIC ${NATIVE}/tetra_codec/codec_run.cpp ${TP}/tinycc/libtcc.c)
-target_include_directories(tetra_codec PUBLIC ${NATIVE}/tetra_codec PRIVATE ${TP}/tinycc)
-target_compile_definitions(tetra_codec PRIVATE TETRA_CODEC_DIR="${NATIVE}/tetra_codec")
-target_compile_options(tetra_codec PRIVATE -O2 -w)
-set_source_files_properties(${NATIVE}/tetra_codec/codec_run.cpp PROPERTIES OBJECT_DEPENDS "${NATIVE}/tetra_codec/tetra_codec.c;${NATIVE}/tetra_codec/tetra_codec.h")
-
 add_subdirectory(${NATIVE}/ism ${CMAKE_CURRENT_BINARY_DIR}/ism)
 
 # The DSP is optimised in debug builds too: at -O0 it would not keep up with the dongle.
 set(CORE)
-foreach(part dsp rds engine rewind demo_source file_source sweep scanner adsb ais dmr tetra lora antenna aprs sonde sat)
+foreach(part dsp rds engine rewind demo_source file_source sweep scanner adsb ais dmr lora antenna aprs sonde sat)
     file(GLOB found CONFIGURE_DEPENDS ${NATIVE}/core/${part}.cpp ${NATIVE}/core/${part}_*.cpp)
     list(APPEND CORE ${found})
 endforeach()
-add_library(androidsdr SHARED ${CORE} rtl_source.cpp hackrf_source.cpp audio_out.cpp jni.cpp)
-target_include_directories(androidsdr PRIVATE ${NATIVE}/core)
-target_compile_options(androidsdr PRIVATE -O3 -ffast-math -Wall -Wextra)
-target_compile_definitions(androidsdr PRIVATE HAVE_TETRA_CODEC=1)
-target_link_libraries(androidsdr PRIVATE rtlsdr hackrf mbe ism tetra_codec aaudio log)
-target_link_options(androidsdr PRIVATE -Wl,-z,max-page-size=16384)
+add_library(lizardsdr SHARED ${CORE} rtl_source.cpp hackrf_source.cpp audio_out.cpp jni.cpp)
+target_include_directories(lizardsdr PRIVATE ${NATIVE}/core)
+target_compile_options(lizardsdr PRIVATE -O3 -ffast-math -Wall -Wextra)
+target_link_libraries(lizardsdr PRIVATE rtlsdr hackrf mbe ism aaudio log)
+target_link_options(lizardsdr PRIVATE -Wl,-z,max-page-size=16384)

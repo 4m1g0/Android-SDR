@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Android SDR</string>
+    <string name="app_name">Lizard SDR</string>
     <string name="demo">Demo</string>
     <string name="usb">Receiver</string>
     <string name="stop">Stop</string>
@@ -29,7 +29,6 @@
     <string name="app_scanner">Scanner</string>
     <string name="app_adsb">ADS-B</string>
     <string name="app_ais">AIS</string>
-    <string name="app_tetra">TETRA</string>
     <string name="app_dmr">DMR</string>
     <string name="no_demo">This application has no demo signals: connect a receiver</string>
     <string name="close">Close</string>
@@ -39,7 +38,6 @@
     <string name="range_fm">FM 88–108</string>
     <string name="range_air">Airband</string>
     <string name="range_vhf">VHF 137–174</string>
-    <string name="range_tetra">TETRA 380–400</string>
     <string name="range_ham70">70 cm</string>
     <string name="range_uhf">UHF 440–470</string>
     <string name="range_868">868 MHz</string>
@@ -58,7 +56,6 @@
     <string name="sig_ham">Amateur radio</string>
     <string name="sig_ais">AIS (ships)</string>
     <string name="sig_marine">Marine band</string>
-    <string name="sig_tetra">TETRA</string>
     <string name="sig_sonde">Radiosonde</string>
     <string name="sig_pmr">Professional radio</string>
     <string name="sig_dmr">DMR</string>
@@ -100,10 +97,6 @@
     <string name="encrypted">encrypted</string>
     <string name="voice">voice</string>
     <string name="no_signal">No signal on this channel</string>
-    <string name="network_encrypted">Encrypted network: calls are listed but cannot be heard</string>
-    <string name="codec_preparing">Preparing the voice codec (it is downloaded from ETSI, only once)…</string>
-    <string name="codec_offline">No voice: its codec has to be downloaded from ETSI, once. Tap to try again.</string>
-    <string name="codec_failed">No voice: its codec could not be prepared. Tap to try again.</string>
     <string name="idle_usb">Connect an RTL-SDR or a HackRF</string>
     <string name="map_range">" · farthest %1$.0f km"</string>
     <string name="traffic">TRAFFIC</string>
@@ -142,7 +135,7 @@
     <string name="sat_position">%1$s: azimuth %2$.0f°, elevation %3$.0f°, Doppler %4$+.1f kHz</string>
     <string name="no_images">Received images will be kept here</string>
     <string name="to_gallery">Save to gallery</string>
-    <string name="saved_gallery">Saved in Pictures/AndroidSDR</string>
+    <string name="saved_gallery">Saved in Pictures/LizardSDR</string>
     <string name="not_saved">It could not be saved</string>
     <string name="language">Language</string>
     <string name="language_phone">Phone</string>

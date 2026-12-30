@@ -30,7 +30,7 @@
     <string name="scan_erase_favourite">Erase this favourite recording?</string>
     <string name="scan_share">Share</string>
     <string name="scan_save">Save to Downloads</string>
-    <string name="scan_saved">Saved in Download/AndroidSDR</string>
+    <string name="scan_saved">Saved in Download/LizardSDR</string>
     <string name="scan_not_saved">The recording could not be saved or shared</string>
     <string name="scan_listen">Listen on the radio</string>
     <string name="scan_expire_notice">Recordings now expire. The earlier ones will be erased from %1$s on, unless you mark them with ★.</string>

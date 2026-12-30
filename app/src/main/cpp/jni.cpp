@@ -1,4 +1,4 @@
-// org.androidsdr.app.Native.  start/stop/tune and the hardware settings are called from the control thread of Radio.kt only.
+// org.lizardapps.sdr.Native.  start/stop/tune and the hardware settings are called from the control thread of Radio.kt only.
 #include <jni.h>
 
 #include <mutex>
@@ -6,7 +6,6 @@
 #include "antenna.h"
 #include "aprs.h"
 #include "audio_out.h"
-#include "codec_run.h"
 #include "engine.h"
 #include "hackrf_source.h"
 #include "ism.h"
@@ -37,7 +36,7 @@ sdr::Rewind& tape() {
 }
 }  // namespace
 
-#define JNI(ret, name) extern "C" JNIEXPORT ret JNICALL Java_org_androidsdr_app_Native_##name
+#define JNI(ret, name) extern "C" JNIEXPORT ret JNICALL Java_org_lizardapps_sdr_Native_##name
 
 static std::string text(JNIEnv* env, jstring s) {
     if (!s) return {};
@@ -60,14 +59,13 @@ static std::unique_ptr<sdr::Runner> runner(jint app) {
         case 2: return sdr::makeScanRunner();
         case 3: return sdr::makeDecoderRunner(sdr::makeAdsbDecoder());
         case 4: return sdr::makeDecoderRunner(sdr::makeAisDecoder());
-        case 5: return sdr::makeDecoderRunner(sdr::makeTetraDecoder());
-        case 6: return sdr::makeDecoderRunner(sdr::makeDmrDecoder());
-        case 7: return sdr::makeDecoderRunner(sdr::makeLoraDecoder());
-        case 8: return sdr::makeDecoderRunner(sdr::makeLevelDecoder());
-        case 9: return sdr::makeDecoderRunner(sdr::makeAprsDecoder());
-        case 10: return sdr::makeDecoderRunner(sdr::makeSondeDecoder());
-        case 11: return sdr::makeDecoderRunner(sdr::makeIsmDecoder());
-        case 12: return sdr::makeDecoderRunner(sdr::makeSatDecoder());
+        case 5: return sdr::makeDecoderRunner(sdr::makeDmrDecoder());
+        case 6: return sdr::makeDecoderRunner(sdr::makeLoraDecoder());
+        case 7: return sdr::makeDecoderRunner(sdr::makeLevelDecoder());
+        case 8: return sdr::makeDecoderRunner(sdr::makeAprsDecoder());
+        case 9: return sdr::makeDecoderRunner(sdr::makeSondeDecoder());
+        case 10: return sdr::makeDecoderRunner(sdr::makeIsmDecoder());
+        case 11: return sdr::makeDecoderRunner(sdr::makeSatDecoder());
         default: return sdr::makeRadioRunner(&tape());
     }
 }
@@ -236,22 +234,6 @@ JNI(jdouble, rewindSave)(JNIEnv*, jobject, jint fd, jdouble from, jdouble to, jb
 }
 JNI(void, rewindCancel)(JNIEnv*, jobject) { tape().cancelSave(); }
 JNI(jdouble, rewindSaved)(JNIEnv*, jobject) { return tape().saved(); }
-
-// null if it is ready
-JNI(jstring, tetraCodec)(JNIEnv* env, jobject, jobjectArray names, jobjectArray files) {
-    std::map<std::string, std::string> all;
-    for (jsize i = 0; i < env->GetArrayLength(names); ++i) {
-        auto name = static_cast<jstring>(env->GetObjectArrayElement(names, i));
-        auto data = static_cast<jbyteArray>(env->GetObjectArrayElement(files, i));
-        std::string s(static_cast<size_t>(env->GetArrayLength(data)), 0);
-        env->GetByteArrayRegion(data, 0, static_cast<jsize>(s.size()), reinterpret_cast<jbyte*>(s.data()));
-        all[text(env, name)] = std::move(s);
-        env->DeleteLocalRef(name);
-        env->DeleteLocalRef(data);
-    }
-    const std::string error = prepareTetraCodec(all);
-    return error.empty() ? nullptr : env->NewStringUTF(error.c_str());
-}
 
 JNI(void, aprsNetLine)(JNIEnv* env, jobject, jbyteArray line, jdouble now) {
     std::string l(static_cast<size_t>(env->GetArrayLength(line)), 0);

@@ -481,7 +481,7 @@
         <item>Reflector wire|反射器の線材</item>
         <item>Direct # ohm feed at the centre of the driven element, with a #:# choke.|放射器の中央に # Ω で直接給電し、#:# チョークを入れます。</item>
         <item>Very good front-to-back ratio in a small size; no metal boom correction is needed on a plastic or wooden frame.|小型で前後比がとても良好です。樹脂や木の枠ならブーム補正は不要です。</item>
-        <item>Vertical mounting suits FM voice, AIS and TETRA; the pattern is then a wide cardioid in azimuth.|FM 音声、AIS、TETRA には垂直取り付けが適します。水平面パターンは幅広いカージオイドになります。</item>
+        <item>Vertical mounting suits FM voice and AIS; the pattern is then a wide cardioid in azimuth.|FM 音声と AIS には垂直取り付けが適します。水平面パターンは幅広いカージオイドになります。</item>
         <item>The wire diameter is outside the range of the Moxon formulas (# to # wavelengths).|線径がモクソンの計算式の範囲外です（#～# 波長）。</item>
         <item>right-hand circular|右旋円</item>
         <item>left-hand circular|左旋円</item>
@@ -605,7 +605,6 @@
     <string name="ant_want_sensors">433 MHzセンサー</string>
     <string name="ant_want_lora">LoRa 868 MHz</string>
     <string name="ant_want_aprs">APRS</string>
-    <string name="ant_want_tetra">TETRA</string>
     <string name="ant_length">%1$s cmのエレメント2本</string>
     <string name="ant_length_how">ダイポール：1本を上、1本を下にして同軸の2線につなぎます。金属の上に%1$s cmのロッド1本でも使えます。</string>
     <string name="ant_length_satellite">衛星用Vダイポール：%1$s cmの2本を水平に120°開き、南北に向けて屋外に置きます。</string>

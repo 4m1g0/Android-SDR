@@ -14,9 +14,7 @@ import numpy as np
 sys.dont_write_bytecode = True
 WEB, BIN = sys.argv[1], Path(sys.argv[2])
 sys.path[:0] = [WEB, str(Path(__file__).resolve().parent)]
-import make_demo_tetra as T  # noqa: E402
 from make_demo_dmr import babble  # noqa: E402
-from tetra_sdr import codec  # noqa: E402
 from websdr.apps.dmr import synth as S  # noqa: E402
 
 FS, CHANNEL, OFF = 1_024_000, 446_156_250, -64_000
@@ -104,51 +102,6 @@ def heard_before(iq, slot):
     return np.round(np.fromfile(f"{f}.f32", np.float32) * 32768).astype(np.int16)
 
 
-def tetra():
-    voice = T.encode_speech(T.speech_like(6.6))
-    if voice is None or not codec.binaries():
-        print("skip TETRA: no ETSI codec")
-        return
-    calls = [dict(tn=2, start=100, frames=voice[:50], group=1001, talker=11, id=70, usage=5),
-             dict(tn=4, start=140, frames=voice[50:110], group=1002, talker=12, id=71, usage=6),
-             dict(tn=3, start=180, frames=voice[:60], group=1003, talker=13, id=72, usage=7, encrypted=1)]
-    iq = T.modulate(T.symbols_of(T.cell(calls, 640)), FS, T.CHANNEL - T.CENTER, 300, 10)
-    want = {tn: codec.SpeechDecoder().decode(f)[0] for tn, f in ((2, voice[:50]), (4, voice[50:110]))}
-    for slot in ("2", "4", "auto"):
-        recs, ends, heard = run("tetra", iq, f"channel_hz={T.CHANNEL}", f"slot={slot}", center=T.CENTER)
-        who = sorted((c["slot"], c["dst"], c["src"], c["call_id"]) for c, _ in recs)
-        check(who == [(2, 1001, 11, 70), (4, 1002, 12, 71)], f"TETRA, hearing {slot}: two calls at once, recordings {who}")
-        check(all(np.array_equal(p, want[c["slot"]]) for c, p in recs), "  bit-exact with the ETSI programs")
-        check(slot == "auto" or len(heard) == 6 * len(want[int(slot)]), "  what is heard has the length of its call")
-        enc = [(c["slot"], c["dst"], c["encrypted"], c["audio_s"]) for c in ends if c["slot"] == 3]
-        check(enc == [(3, 1003, True, 0)] and len(ends) == 3, f"  the encrypted one is only listed: {enc}")
-        check(all(abs(c["duration"] - n * 0.06) < 0.1 for c, n in zip(sorted(ends, key=lambda c: c["slot"]), (50, 60, 60))),
-              f"  durations {[c['duration'] for c in ends]}")
-
-
-def talkers():
-    """A new talker in the same call, without a pause: two recordings."""
-    voice = T.encode_speech(T.speech_like(6.6))
-    if voice is None:
-        return
-    one = dict(tn=2, start=100, frames=voice[:40], group=1001, talker=11, id=70, usage=5)
-    two = dict(tn=2, start=100 + 4 * 43, frames=voice[40:80], group=1001, talker=12, id=71, usage=6)
-    iq = T.modulate(T.symbols_of(T.cell([one, two], 560)), FS, T.CHANNEL - T.CENTER, 0, 10)
-    recs, _, _ = run("tetra", iq, f"channel_hz={T.CHANNEL}", "slot=1", center=T.CENTER)
-    got = [(c["src"], len(p)) for c, p in recs]
-    check(got == [(11, 19200), (12, 19200)], f"TETRA, two talkers in a row, nobody listening: {got}")
-    # The set-up of an encrypted call arrives when it has been on the air for a while: what was recorded goes.
-    late = [b.copy() for b in T.cell([dict(one, start=60)], 400)]
-    says = T.cell([dict(tn=2, start=60 + 80, frames=[], group=1001, talker=11, id=70, usage=5, encrypted=1)], 400)
-    for i in range(60 + 60, 60 + 84, 4):
-        late[i // 4 * 4] = says[i // 4 * 4]
-    recs, ends, _ = run("tetra", T.modulate(T.symbols_of(late), FS, T.CHANNEL - T.CENTER, 0, 10), f"channel_hz={T.CHANNEL}", "slot=1", center=T.CENTER)
-    most = max(m["call"]["audio_s"] for m in msgs if m["type"] == "call")
-    check(not recs and len(ends) == 1 and ends[0]["encrypted"] and not ends[0]["audio_s"] and most > 0.5, f"TETRA, known to be encrypted after {most:.2f} s: nothing is kept")
-
-
 dmr()
-tetra()
-talkers()
 print(f"{bad} failures")
 sys.exit(bad > 0)

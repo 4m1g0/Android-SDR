@@ -6,3 +6,4 @@ local.properties
 *.apk
 *.cu8
 .idea/
+__pycache__/

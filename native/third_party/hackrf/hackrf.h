@@ -1238,7 +1238,7 @@ extern ADDAPI void ADDCALL hackrf_device_list_free(hackrf_device_list_t* list);
  */
 extern ADDAPI int ADDCALL hackrf_open(hackrf_device** device);
 
-/* ANDROID-SDR: fd comes from UsbDeviceConnection and stays open until hackrf_close() */
+/* LIZARD-SDR: fd comes from UsbDeviceConnection and stays open until hackrf_close() */
 extern ADDAPI int ADDCALL hackrf_open_fd(intptr_t fd, hackrf_device** device);
 
 /**

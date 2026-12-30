@@ -7,7 +7,6 @@
     <string name="home_fm">Broadcast radio and any other voice</string>
     <string name="home_scanner">Goes through channels and stops where someone talks</string>
     <string name="home_dmr">Digital walkie-talkies of companies and amateurs</string>
-    <string name="home_tetra">Digital network of police, transport and industry</string>
     <string name="home_adsb">Aircraft: the planes around you</string>
     <string name="home_ais">Ships: who is sailing nearby</string>
     <string name="home_aprs">Radio amateurs sending where they are</string>
@@ -29,7 +28,6 @@
     <string name="home_need_scanner">Antenna: arms of about 16 cm for walkies (446 MHz)</string>
     <string name="home_need_adsb">Antenna: about 7 cm, by a window or outside (1090 MHz)</string>
     <string name="home_need_ais">Antenna: about 44 cm, with sight of the sea or a river (162 MHz)</string>
-    <string name="home_need_tetra">Antenna: about 18 cm (380–430 MHz)</string>
     <string name="home_need_dmr">Antenna: about 16 cm (446 MHz)</string>
     <string name="home_need_lora">Antenna: about 8 cm (868 MHz in Europe)</string>
     <string name="home_need_antenna">To design there is no need of a receiver; to measure, the antenna to test</string>
