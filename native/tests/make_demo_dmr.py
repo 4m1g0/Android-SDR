@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve()
-sys.path.insert(0, sys.argv[1] if len(sys.argv) > 1 else str(HERE.parents[3] / "web-sdr"))
+sys.path.insert(0, sys.argv[1] if len(sys.argv) > 1 else str(HERE.parents[3] / "Lizard-SDR"))
 from websdr.apps.dmr import coding as C  # noqa: E402
 from websdr.apps.dmr import synth as S  # noqa: E402
 from websdr.apps.dmr.voice import frame_bits  # noqa: E402

@@ -3,7 +3,7 @@
 # The parts of compare_lora.py run three at a time, in one and a half to two and a half minutes.
 set -e
 cd "$(dirname "$0")/.."
-WEB=${1:-../../web-sdr}
+WEB=${1:-../../Lizard-SDR}
 [ $# -eq 0 ] || shift
 OUT=../build/host
 mkdir -p "$OUT"

@@ -1,5 +1,6 @@
 package org.lizardapps.sdr.ui
 
+import androidx.compose.material3.OutlinedTextField
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -126,6 +127,8 @@ fun ColumnScope.MapScreen(radio: RadioState) = key(radio.app) {
         theirs.filter { it.id.substringBefore('/') !in mine }.distinctBy { it.id }
     }
     val targets = if (others.isEmpty()) s.targets else s.targets + others
+    var query by rememberSaveable { mutableStateOf("") }
+    var view by remember { mutableStateOf<MapView?>(null) }
 
     // With something selected its values need the room: a smaller map, and what is not about it comes back on closing.
     val open = targets.any { it.id == selected && !it.json.has("mark") }
@@ -153,6 +156,9 @@ fun ColumnScope.MapScreen(radio: RadioState) = key(radio.app) {
                 (if (range > 0) stringResource(R.string.map_range, range) else "") +
                 (if (listed.size > own.size) stringResource(R.string.hub_others, listed.size - own.size) else ""), Modifier.padding(12.dp, 4.dp), fontSize = 12.sp)
         }
+        // Aircraft in an emergency and the distress beacons of the sea: above everything, a tap opens who it is.
+        for ((id, line) in alarms(radio.app, s, LocalResources.current)) Text("⚠ $line", Modifier.fillMaxWidth().clickable { selected = id }.padding(12.dp, 4.dp),
+            fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
         // The details leave room for a line or two: the list is always seen.
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val room = maxOf(maxHeight - 72.dp, maxHeight * 0.6f)
@@ -160,18 +166,24 @@ fun ColumnScope.MapScreen(radio: RadioState) = key(radio.app) {
                 listed.find { it.id == selected }?.let { t -> key(t.id) { Details(t, radio.app, Modifier.heightIn(max = room), { selected = null }, { graphs = it }, { download = it }) } }
                 if (packets) PacketList(Feeds.aprs.collectAsStateWithLifecycle().value.let { p -> if (at == null) p else p.filter { it.time <= at } }, Modifier.weight(1f))
                 else LazyColumn(Modifier.weight(1f)) {
-                    items(listed.sortedBy { it.json.double("distance_km") ?: 1e9 }, key = { it.id }) { t -> TargetRow(t, radio.app, selected == t.id) { selected = if (selected == t.id) null else t.id } }
+                    if (listed.size > 5 || query.isNotEmpty()) item("search") {
+                        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 12.dp), singleLine = true,
+                            label = { Text(stringResource(R.string.map_search)) }, trailingIcon = { if (query.isNotEmpty()) TextButton({ query = "" }) { Text("✕") } })
+                    }
+                    items(listed.filter { matches(it, query) }.sortedBy { it.json.double("distance_km") ?: 1e9 }, key = { it.id }) { t -> TargetRow(t, radio.app, selected == t.id) { selected = if (selected == t.id) null else t.id } }
                 }
             }
         }
     }) {
         Box(Modifier.clipToBounds()) {
-            AndroidView({ c -> MapView(c).also { v -> v.app = radio.app; v.onSelect = { selected = it }; v.onLongPress = { la, lo -> place = la to lo } } }, Modifier.fillMaxSize()) {
+            AndroidView({ c -> MapView(c).also { v -> view = v; v.app = radio.app; v.onSelect = { selected = it }; v.onLongPress = { la, lo -> place = la to lo } } }, Modifier.fillMaxSize()) {
                 it.targets = targets
                 it.home = home
                 it.selected = selected
             }
             PositionButton(Modifier.padding(6.dp).background(Colors.surface.copy(alpha = 0.8f)))
+            MapMenu(radio.app, s.targets.filter { !it.json.has("mark") }, if (aprs) Feeds.aprs.collectAsStateWithLifecycle().value else emptyList(), home != null,
+                { view?.fit() }, Modifier.align(Alignment.TopEnd).padding(6.dp).background(Colors.surface.copy(alpha = 0.8f)))
         }
     }
     place?.let { (la, lo) ->
@@ -184,6 +196,21 @@ fun ColumnScope.MapScreen(radio: RadioState) = key(radio.app) {
     download?.let { DownloadDialog(it) { download = null } }
     if (hubOpen) SondeHubDialog { hubOpen = false }
 }
+
+/** The lines of the emergencies, each with the target it is about. */
+private fun alarms(app: AppId, s: MapState, r: Resources): List<Pair<String, String>> = when (app) {
+    AppId.ADSB -> s.targets.mapNotNull { t -> t.json.text("emergency")?.takeIf { it != "none" }?.let { t.id to r.getString(R.string.map_emergency, t.name, t.json.text("squawk") ?: it) } }
+    AppId.AIS -> s.stats.optJSONArray("alerts")?.objects().orEmpty().filter { it.optBoolean("active", true) }.map { a ->
+        val id = a.optString("mmsi")
+        id to listOfNotNull(a.text("title") ?: a.text("kind"), id, a.double("distance_km")?.let { r.getString(R.string.det_away, fixed(it, 1)) }, a.text("text")).joinToString("  ·  ")
+    }
+    else -> emptyList()
+}
+
+/** Whether a target is what was searched: its names, numbers and texts. */
+private fun matches(t: Target, query: String) = query.isBlank() || sequenceOf(t.name, t.id)
+    .plus(listOf("flight", "squawk", "callsign", "destination", "comment", "type", "symbol_name", "country").asSequence().mapNotNull { t.json.text(it) })
+    .any { it.contains(query.trim(), ignoreCase = true) }
 
 @Composable
 private fun TargetRow(t: Target, app: AppId, chosen: Boolean, click: () -> Unit) {

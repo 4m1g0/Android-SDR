@@ -16,6 +16,7 @@ object Native {
     external fun setBias(on: Boolean)
     external fun sourceName(): String
     external fun gains(): IntArray
+    external fun setDeemphasis(us: Double)
     external fun setDemod(mode: Int, vfo: Double, bandwidth: Double, squelch: Boolean, squelchDb: Double)
     external fun setVolume(v: Float)
     external fun set(key: String, value: String)

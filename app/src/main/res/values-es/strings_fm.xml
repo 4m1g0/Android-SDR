@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bm_save">☆ Guardar</string>
+    <string name="bm_edit">Favorito</string>
+    <string name="bm_delete">Borrar</string>
+    <string name="step">Paso</string>
+    <string name="deemph">Deénfasis</string>
+    <string name="deemph_help">Corrección de agudos de la radio FM: 50 µs en Europa, 75 µs en América.</string>
+    <string name="threshold">Umbral</string>
+    <string name="threshold_help">Cuánto debe sobresalir algo sobre el ruido para contar como señal.</string>
+    <string-array name="rds_pty">
+        <item></item>
+        <item>Noticias</item>
+        <item>Actualidad</item>
+        <item>Información</item>
+        <item>Deportes</item>
+        <item>Educación</item>
+        <item>Radioteatro</item>
+        <item>Cultura</item>
+        <item>Ciencia</item>
+        <item>Variado</item>
+        <item>Música pop</item>
+        <item>Música rock</item>
+        <item>Música ligera</item>
+        <item>Clásica ligera</item>
+        <item>Clásica</item>
+        <item>Otra música</item>
+        <item>El tiempo</item>
+        <item>Economía</item>
+        <item>Infantil</item>
+        <item>Sociedad</item>
+        <item>Religión</item>
+        <item>Llamadas</item>
+        <item>Viajes</item>
+        <item>Ocio</item>
+        <item>Jazz</item>
+        <item>Country</item>
+        <item>Música nacional</item>
+        <item>Éxitos de siempre</item>
+        <item>Folk</item>
+        <item>Documental</item>
+        <item>Prueba de alarma</item>
+        <item>Alarma</item>
+    </string-array>
+</resources>

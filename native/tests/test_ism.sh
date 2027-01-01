@@ -3,7 +3,7 @@
 # If the NDK is installed it also builds the library for arm64 with native/ism/CMakeLists.txt.
 set -e
 cd "$(dirname "$0")/.."
-WEB=${1:-../../web-sdr}
+WEB=${1:-../../Lizard-SDR}
 mkdir -p ../build/host
 OUT=$(cd ../build/host && pwd)
 RTL=$(pwd)/third_party/rtl_433

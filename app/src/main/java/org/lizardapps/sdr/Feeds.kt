@@ -72,6 +72,8 @@ object Feeds {
     private val _aprs = MutableStateFlow<List<Packet>>(emptyList())
     private val _home = MutableStateFlow<Pair<Double, Double>?>(null)
     val sweep = _sweep.asStateFlow()
+    private val _threshold = MutableStateFlow(8)                // analyzer: dB over the noise to count as a signal
+    val threshold = _threshold.asStateFlow()
     val scan = _scan.asStateFlow()
     val home = _home.asStateFlow()
     val rds = _rds.asStateFlow()
@@ -89,6 +91,7 @@ object Feeds {
         Legal.init(c)
         _home.value = prefs.getString("home", null)?.split(",")?.mapNotNull { it.toDoubleOrNull() }?.takeIf { it.size == 2 }?.let { it[0] to it[1] }
         _sweep.update { it.copy(start = prefs.getLong("sweep_start", 88_000_000).toDouble(), stop = prefs.getLong("sweep_stop", 108_000_000).toDouble()) }
+        _threshold.value = prefs.getInt("sweep_threshold", 8)
         Lora.init(c)
         val own = prefs.getStringSet("own", emptySet())!!.mapNotNull { s ->
             val p = s.split("|", limit = 5)
@@ -109,7 +112,7 @@ object Feeds {
 
     /** Commands an application needs before it runs. */
     fun settings(app: AppId): List<Pair<String, String>> = when (app) {
-        AppId.SWEEP -> listOf("range" to _sweep.value.run { "$start,$stop" })
+        AppId.SWEEP -> listOf("threshold" to "${_threshold.value}", "range" to _sweep.value.run { "$start,$stop" })
         AppId.SCANNER -> _scan.value.run {
             listOf("dir" to scanLog.dir.path, "open_db" to "$squelch", "close_db" to "${squelch - 3}", "channels" to lines(this), "pause" to if (paused) "1" else "0") +
                 locked.map { "lock" to "$it" }
@@ -150,6 +153,12 @@ object Feeds {
         send(AppId.SWEEP, "range", "$a,$b")
     }
 
+    fun setThreshold(db: Int) {
+        _threshold.value = db
+        prefs.edit { putInt("sweep_threshold", db) }
+        send(AppId.SWEEP, "threshold", "$db")
+    }
+
     /** The range of the analyzer, if the receiver just connected does not reach it. */
     fun fitRange() = _sweep.value.run { if (stop > Radio.state.value.highest) setRange(start, stop) }
 
@@ -157,6 +166,12 @@ object Feeds {
         _home.value = lat to lon
         prefs.edit { putString("home", homeText()) }
         for (a in maps.keys) send(a, "home", homeText())
+    }
+
+    fun clearHome() {
+        _home.value = null
+        prefs.edit { remove("home") }
+        for (a in maps.keys) send(a, "home", "")
     }
 
     fun clearVoice(app: AppId) = voices.getValue(app).update { it.copy(events = emptyList(), messages = emptyList(), carriers = emptyList()) }
@@ -349,6 +364,7 @@ object Feeds {
     }
 
     private fun mapMessage(app: AppId, m: JSONObject) {
+        if (app == AppId.AIS) MapExport.heard(m)
         if (!m.has("list")) return
         val state = maps.getValue(app)
         val old = state.value.targets.associateBy { it.id }
@@ -374,7 +390,7 @@ object Feeds {
             listOf(Target(id, t.text(name) ?: id, at?.first, at?.second, course, t, trail)) + marks
         }
         History.add(app, list, System.currentTimeMillis())
-        state.value = MapState(list, (m.optJSONObject("stats") ?: JSONObject()).also { if (m.has("channels")) it.put("channels", m.get("channels")) })
+        state.value = MapState(list, (m.optJSONObject("stats") ?: JSONObject()).also { if (m.has("channels")) it.put("channels", m.get("channels")); if (m.has("alerts")) it.put("alerts", m.get("alerts")) })
     }
 
     private fun place(t: JSONObject) = t.double("lat")?.let { la -> t.double("lon")?.let { lo -> la to lo } }

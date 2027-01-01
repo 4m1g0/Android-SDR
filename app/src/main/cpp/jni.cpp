@@ -1,4 +1,5 @@
 // org.lizardapps.sdr.Native.  start/stop/tune and the hardware settings are called from the control thread of Radio.kt only.
+#include <atomic>
 #include <jni.h>
 
 #include <mutex>
@@ -157,8 +158,13 @@ JNI(jintArray, gains)(JNIEnv* env, jobject) {
     return a;
 }
 
+static std::atomic<double> deemphasisUs{50};                   // WFM; also for what is saved
+
+JNI(void, setDeemphasis)(JNIEnv*, jobject, jdouble us) { deemphasisUs = us; }
+
 JNI(void, setDemod)(JNIEnv*, jobject, jint mode, jdouble vfo, jdouble bandwidth, jboolean squelch, jdouble squelchDb) {
     sdr::Settings s;
+    s.deemphasisUs = deemphasisUs;
     s.mode = static_cast<sdr::Mode>(mode);
     s.vfoHz = vfo;
     s.bandwidthHz = bandwidth;
@@ -225,6 +231,7 @@ JNI(void, rewindRows)(JNIEnv* env, jobject, jlong first, jbyteArray rows, jdoubl
 // Blocks until it is done.  Seconds written, or < 0.
 JNI(jdouble, rewindSave)(JNIEnv*, jobject, jint fd, jdouble from, jdouble to, jboolean iq, jdouble center, jint mode, jdouble vfo, jdouble bandwidth, jboolean squelch, jdouble squelchDb) {
     sdr::Settings s;
+    s.deemphasisUs = deemphasisUs;
     s.mode = static_cast<sdr::Mode>(mode);
     s.vfoHz = vfo;
     s.bandwidthHz = bandwidth;

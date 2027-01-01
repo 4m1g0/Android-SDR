@@ -221,6 +221,7 @@ public:
             cur = s;
             demod.setOffset(s.vfoHz - at);
             demod.setSquelch(s.squelchOn, s.squelchDb);
+            demod.setDeemphasis(s.deemphasisUs);
             demod.process(heard, block, audio);
             if (s.mode == Mode::WFM && demod.multiplexRate() >= 125000) {
                 if (!rds) rds.emplace(demod.multiplexRate());

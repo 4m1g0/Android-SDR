@@ -260,4 +260,12 @@
         <item>Pharmacy|薬局</item>
         <item>Yacht club|ヨットクラブ</item>
     </string-array>
+    <string name="map_fit">すべて表示</string>
+    <string name="map_export_csv">一覧を書き出す (CSV)</string>
+    <string name="map_export_kml">位置を書き出す (KML)</string>
+    <string name="map_export_packets">パケットを書き出す (CSV)</string>
+    <string name="map_export_nmea">メッセージを書き出す (NMEA)</string>
+    <string name="map_forget_position">現在地を消去</string>
+    <string name="map_search">検索</string>
+    <string name="map_emergency">緊急事態: %1$s (スコーク %2$s)</string>
 </resources>

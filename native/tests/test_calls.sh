@@ -2,7 +2,7 @@
 # Recording of the DMR calls of every slot at the same time.  Usage: native/tests/test_calls.sh [path to web-sdr]
 set -e
 cd "$(dirname "$0")/.."
-WEB=${1:-../../web-sdr}
+WEB=${1:-../../Lizard-SDR}
 OUT=../build/host
 M=third_party/mbelib
 mkdir -p "$OUT/mbe"

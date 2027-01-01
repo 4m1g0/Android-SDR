@@ -2,7 +2,7 @@
 # Builds the ADS-B and AIS decoders on the PC and compares them with web-sdr.  Usage: native/tests/test_adsb_ais.sh [path to web-sdr]
 set -e
 cd "$(dirname "$0")/.."
-WEB=${1:-../../web-sdr}
+WEB=${1:-../../Lizard-SDR}
 OUT=../build/host
 mkdir -p "$OUT"
 F="-std=c++17 -Wall -Wextra -Icore"

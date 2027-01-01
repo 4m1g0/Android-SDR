@@ -2,7 +2,7 @@
 # Builds the APRS and radiosonde decoders on the PC and compares them with web-sdr.  Usage: native/tests/test_aprs_sonde.sh [path to web-sdr]
 # Three parts run at the same time; about two minutes.
 cd "$(dirname "$0")/.." || exit 1
-WEB=${1:-../../web-sdr}
+WEB=${1:-../../Lizard-SDR}
 OUT=../build/host
 mkdir -p "$OUT"
 F="-std=c++17 -Wall -Wextra -Icore"

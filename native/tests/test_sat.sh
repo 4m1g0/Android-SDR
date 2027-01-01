@@ -3,7 +3,7 @@
 # With a folder, tests the sat_cli, sat_cli_checked and sat_orbit_cli that are there (e.g. made with clang).
 set -e
 cd "$(dirname "$0")/.."
-WEB=${1:-../../web-sdr}
+WEB=${1:-../../Lizard-SDR}
 OUT=../build/host
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd)

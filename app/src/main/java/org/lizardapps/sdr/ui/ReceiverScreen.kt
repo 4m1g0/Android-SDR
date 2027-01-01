@@ -55,6 +55,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
@@ -243,6 +244,7 @@ private fun ColumnScope.FmScreen(s: RadioState) {
         ChipRow { for (m in Mode.entries) SmallChip(m.name, s.mode == m) { Radio.setMode(m) } }
         Meter(s)
         if (s.mode == Mode.WFM) RdsText()
+        BookmarkRow(s)
     }, { if (wide()) Box(Modifier.verticalScroll(rememberScrollState())) { RewindControls(s) } }) { RewindPane(s) }
 }
 
@@ -254,6 +256,9 @@ private fun RdsText() {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         Text(listOfNotNull(m?.text("ps"), stringResource(R.string.traffic).takeIf { m?.optBoolean("ta") == true }).joinToString("  "), color = Accent, fontSize = 18.sp, maxLines = 1)
         Text(m?.text("rt").orEmpty(), fontSize = 13.sp, minLines = 2, maxLines = 2)
+        val kinds = stringArrayResource(R.array.rds_pty)
+        val more = listOfNotNull(m?.optInt("pty")?.let { kinds.getOrNull(it) }?.takeIf { it.isNotEmpty() }, m?.text("clock"))
+        if (more.isNotEmpty()) Text(more.joinToString(" · "), fontSize = 12.sp, color = Dim, maxLines = 1)
     }
 }
 
@@ -387,7 +392,22 @@ private fun Settings(s: RadioState, modifier: Modifier, close: () -> Unit) = Sur
             if (s.app == AppId.FM) Setting(stringResource(R.string.squelch), s.squelch?.let { "$it dB" } ?: off, stringResource(R.string.home_help_squelch)) {
                 Slider((s.squelch ?: -100).toFloat(), { v -> Radio.setSquelch(v.roundToInt().takeIf { it > -100 }) }, valueRange = -100f..-10f)
             }
-            if (s.app == AppId.FM) RewindSetting()
+            if (s.app == AppId.FM) {
+                Chips(stringResource(R.string.step)) {
+                    for (hz in listOf(100, 1_000, 5_000, 12_500, 25_000, 100_000))
+                        SmallChip(if (hz < 1000) "$hz Hz" else (if (hz % 1000 == 0) "${hz / 1000}" else "${hz / 1000.0}") + " kHz", s.step == hz) { Radio.setStep(hz) }
+                }
+                if (s.mode == Mode.WFM) Chips(stringResource(R.string.deemph), stringResource(R.string.deemph_help)) {
+                    for (us in listOf(50, 75, 0)) SmallChip(if (us == 0) off else "$us µs", s.deemphasis == us) { Radio.setDeemphasis(us) }
+                }
+                RewindSetting()
+            }
+            if (s.app == AppId.SWEEP) {
+                val db by Feeds.threshold.collectAsStateWithLifecycle()
+                Setting(stringResource(R.string.threshold), "$db dB", stringResource(R.string.threshold_help)) {
+                    Slider(db.toFloat(), { v -> if (v.roundToInt() != db) Feeds.setThreshold(v.roundToInt()) }, valueRange = 3f..30f)
+                }
+            }
             if (!s.demo) {
                 Head(stringResource(R.string.home_receiver))
                 Setting(stringResource(R.string.ppm), "${s.ppm} ppm", stringResource(R.string.home_help_ppm)) {

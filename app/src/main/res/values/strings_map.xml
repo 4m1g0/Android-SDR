@@ -82,4 +82,12 @@
     <string name="det_path">Path (who relayed it): %1$s</string>
     <string name="det_encrypted">This sonde encrypts its data.</string>
     <string-array name="native_map" />
+    <string name="map_fit">Show everything</string>
+    <string name="map_export_csv">Export the list (CSV)</string>
+    <string name="map_export_kml">Export the positions (KML)</string>
+    <string name="map_export_packets">Export the packets (CSV)</string>
+    <string name="map_export_nmea">Export the messages (NMEA)</string>
+    <string name="map_forget_position">Forget my position</string>
+    <string name="map_search">Search</string>
+    <string name="map_emergency">Emergency: %1$s (squawk %2$s)</string>
 </resources>
