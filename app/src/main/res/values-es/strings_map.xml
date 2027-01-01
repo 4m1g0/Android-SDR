@@ -260,4 +260,12 @@
         <item>Pharmacy|Farmacia</item>
         <item>Yacht club|Club náutico</item>
     </string-array>
+    <string name="map_fit">Ver todo</string>
+    <string name="map_export_csv">Exportar la lista (CSV)</string>
+    <string name="map_export_kml">Exportar las posiciones (KML)</string>
+    <string name="map_export_packets">Exportar los paquetes (CSV)</string>
+    <string name="map_export_nmea">Exportar los mensajes (NMEA)</string>
+    <string name="map_forget_position">Olvidar mi posición</string>
+    <string name="map_search">Buscar</string>
+    <string name="map_emergency">Emergencia: %1$s (squawk %2$s)</string>
 </resources>

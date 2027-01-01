@@ -3,7 +3,7 @@
 # All the groups of compare_dmr.py take about three minutes; calls, content, voice, demo, noise and limit can be run one by one.
 set -e
 cd "$(dirname "$0")/.."
-WEB=${1:-../../web-sdr}
+WEB=${1:-../../Lizard-SDR}
 [ $# -eq 0 ] || shift
 OUT=../build/host
 M=third_party/mbelib

@@ -79,6 +79,8 @@ data class RadioState(
     val mode: Mode = Mode.WFM,                  // mode, bandwidth and squelch: FM only
     val bandwidth: Int = Mode.WFM.bandwidths[0],
     val squelch: Int? = null,                   // dBFS
+    val stepChoice: Int = 0,                    // FM: tuning step in Hz, 0 = the one of the mode
+    val deemphasis: Int = 50,                   // WFM, microseconds; 0 = none
     val gain: Int = -1,                         // tenths of dB, -1 = automatic
     val gains: List<Int> = emptyList(),
     val ppm: Int = 0,
@@ -87,7 +89,7 @@ data class RadioState(
     val highest: Double = 1766e6,
 ) {
     val rate get() = if (demo && fileRate != null) fileRate else if (app == AppId.LORA && !demo) Lora.rate else app.rate            // LoRa: what its channel plan needs
-    val step get() = when (app) { AppId.FM -> mode.step; AppId.TETRA, AppId.LORA -> 25_000; AppId.SONDE -> 500_000; AppId.ISM -> 10_000; else -> 12_500 }
+    val step get() = when (app) { AppId.FM -> if (stepChoice > 0) stepChoice else mode.step; AppId.TETRA, AppId.LORA -> 25_000; AppId.SONDE -> 500_000; AppId.ISM -> 10_000; else -> 12_500 }
     /** Width of the tuned signal and where it starts, from [vfo]. */
     val width get() = when (app) { AppId.FM -> bandwidth; AppId.TETRA -> 25_000; AppId.LORA -> Lora.state.value.width; AppId.ANTENNA -> Antennas.width; AppId.SONDE -> 2_000_000; AppId.ISM -> 900_000
         AppId.SAT -> when (Satellites.state.value.mode) { "lrpt" -> 150_000; "apt" -> 40_000; else -> 16_000 }; else -> 12_500 }
@@ -139,7 +141,7 @@ object Radio {
         val mode = Mode.entries.getOrElse(prefs.getInt("mode", 0)) { Mode.WFM }
         _state.value = RadioState(
             mode = mode, bandwidth = prefs.getInt("bandwidth", mode.bandwidths[0]), ppm = prefs.getInt("ppm", 0),
-            squelch = prefs.getInt("squelch", 0).takeIf { it != 0 },
+            squelch = prefs.getInt("squelch", 0).takeIf { it != 0 }, deemphasis = prefs.getInt("deemphasis", 50),
         ).inApp(AppId.entries.getOrElse(prefs.getInt("app", 0)) { AppId.FM })     // the bias tee is not remembered: it feeds the antenna connector
         Feeds.init(app)
         Satellites.init(app)
@@ -331,12 +333,14 @@ object Radio {
     }
 
     fun setMode(mode: Mode) {
-        _state.update { it.copy(mode = mode, bandwidth = mode.bandwidths[0]) }
+        _state.update { it.copy(mode = mode, bandwidth = mode.bandwidths[0], stepChoice = 0) }
         changed()
     }
 
     fun setBandwidth(hz: Int) { _state.update { it.copy(bandwidth = hz) }; changed() }
     fun setSquelch(db: Int?) { _state.update { it.copy(squelch = db) }; changed() }
+    fun setStep(hz: Int) { _state.update { it.copy(stepChoice = hz) } }
+    fun setDeemphasis(us: Int) { _state.update { it.copy(deemphasis = us) }; changed() }
 
     fun setGain(tenths: Int) {
         _state.update { it.copy(gain = tenths) }
@@ -365,6 +369,7 @@ object Radio {
     }
 
     private fun applyDemod() = _state.value.run {
+        Native.setDeemphasis(deemphasis.toDouble())
         if (app == AppId.FM) Native.setDemod(mode.ordinal, vfo, bandwidth.toDouble(), squelch != null, (squelch ?: 0).toDouble())
         else if (app.frequency != null) Native.set("channel_hz", String.format(Locale.US, "%.0f", vfo))
     }
@@ -373,7 +378,7 @@ object Radio {
         prefs.edit {
             if (app.frequency != null) putLong(if (app == AppId.FM) "vfo" else "vfo_$app", vfo.toLong())
             putInt(if (app == AppId.FM) "gain" else "gain_$app", gain)
-            putInt("mode", mode.ordinal); putInt("bandwidth", bandwidth); putInt("ppm", ppm); putInt("squelch", squelch ?: 0)
+            putInt("mode", mode.ordinal); putInt("bandwidth", bandwidth); putInt("ppm", ppm); putInt("squelch", squelch ?: 0); putInt("deemphasis", deemphasis)
         }
     }
 }

@@ -40,7 +40,7 @@ std::unique_ptr<Source> makeFileSource(const std::string& path, double centerHz,
 
 struct Settings {
     Mode mode = Mode::WFM;
-    double vfoHz = 100.1e6, bandwidthHz = 0, squelchDb = -60;
+    double vfoHz = 100.1e6, bandwidthHz = 0, squelchDb = -60, deemphasisUs = 50;
     bool squelchOn = false;
 };
 

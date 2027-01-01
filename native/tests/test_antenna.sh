@@ -2,7 +2,7 @@
 # Builds the antennas application on the PC and compares it with web-sdr.  Usage: native/tests/test_antenna.sh [path to web-sdr] [random designs per type]
 set -e
 cd "$(dirname "$0")/.."
-WEB=${1:-../../web-sdr}
+WEB=${1:-../../Lizard-SDR}
 OUT=../build/host
 mkdir -p "$OUT"
 SRC="core/dsp.cpp core/antenna.cpp core/antenna_mom.cpp core/antenna_designs.cpp core/antenna_station.cpp core/antenna_level.cpp tests/antenna_cli.cpp"

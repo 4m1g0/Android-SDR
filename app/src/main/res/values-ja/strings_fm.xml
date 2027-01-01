@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bm_save">☆ 保存</string>
+    <string name="bm_edit">ブックマーク</string>
+    <string name="bm_delete">削除</string>
+    <string name="step">ステップ</string>
+    <string name="deemph">ディエンファシス</string>
+    <string name="deemph_help">FM放送の高音の補正です。欧州は50 µs、南北アメリカは75 µs（日本は50 µs）。</string>
+    <string name="threshold">しきい値</string>
+    <string name="threshold_help">ノイズよりどれだけ強ければ信号とみなすかを決めます。</string>
+    <string-array name="rds_pty">
+        <item></item>
+        <item>ニュース</item>
+        <item>時事</item>
+        <item>情報</item>
+        <item>スポーツ</item>
+        <item>教育</item>
+        <item>ドラマ</item>
+        <item>文化</item>
+        <item>科学</item>
+        <item>バラエティ</item>
+        <item>ポップ</item>
+        <item>ロック</item>
+        <item>イージーリスニング</item>
+        <item>軽いクラシック</item>
+        <item>クラシック</item>
+        <item>その他の音楽</item>
+        <item>天気</item>
+        <item>経済</item>
+        <item>子供向け</item>
+        <item>社会</item>
+        <item>宗教</item>
+        <item>電話参加</item>
+        <item>旅行</item>
+        <item>レジャー</item>
+        <item>ジャズ</item>
+        <item>カントリー</item>
+        <item>国内の音楽</item>
+        <item>懐メロ</item>
+        <item>フォーク</item>
+        <item>ドキュメンタリー</item>
+        <item>緊急放送テスト</item>
+        <item>緊急放送</item>
+    </string-array>
+</resources>

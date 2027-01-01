@@ -2,7 +2,7 @@
 # Builds the native core on the PC and tests it.  Usage: native/tests/run.sh [path to web-sdr]
 # The rest have their own: test_adsb_ais.sh, test_dmr.sh, test_tetra.sh, test_antenna.sh, test_lora.sh, test_aprs_sonde.sh, test_sat.sh, test_ism.sh, test_hackrf.sh.
 cd "$(dirname "$0")/.." || exit 1
-WEB=${1:-../../web-sdr}
+WEB=${1:-../../Lizard-SDR}
 OUT=../build/host
 F="-std=c++17 -Wall -Wextra -Icore -O3 -ffast-math"
 APPS="core/dsp.cpp core/rds.cpp core/engine.cpp core/demo_source.cpp core/sweep.cpp core/scanner.cpp"

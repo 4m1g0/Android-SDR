@@ -3,7 +3,7 @@
 # TETRA needs the ETSI codec: python3 native/tetra_codec/fetch.py
 set -e
 cd "$(dirname "$0")/.."
-WEB=${1:-../../web-sdr}
+WEB=${1:-../../Lizard-SDR}
 OUT=../build/host
 M=third_party/mbelib
 mkdir -p "$OUT/mbe"
