@@ -239,7 +239,10 @@ class TimeLookTest {
     @Test fun theSensors() {
         ui.runOnUiThread { Radio.open(AppId.ISM) }
         wait { Radio.state.value.app == AppId.ISM }           // the change goes apart: tuned before, it would tune the one before
-        ui.runOnUiThread { Radio.tune(433.92e6) }
+        ui.runOnUiThread {
+            Radio.tune(433.92e6)
+            Feeds.clearIsm()          // other tests of the same run leave theirs in the list
+        }
         ui.onNodeWithText(text(R.string.ism_empty)).assertExists()
         picture("ism_empty")
         val file = File(ui.activity.filesDir, "ism.cu8")

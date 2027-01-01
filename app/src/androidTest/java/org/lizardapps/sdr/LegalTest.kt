@@ -1,5 +1,7 @@
 package org.lizardapps.sdr
 
+import androidx.test.platform.app.InstrumentationRegistry
+import android.accessibilityservice.AccessibilityService
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -32,7 +34,9 @@ class LegalTest {
         ui.runOnUiThread { Legal.init(ui.activity) }
         assertFalse(Legal.accepted.value)
         ui.onNodeWithText(ui.activity.getString(R.string.legal_title)).assertIsDisplayed()
-        ui.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        // the button of the system, which goes to the notice: the dispatcher of the activity is under it and would close the application
+        InstrumentationRegistry.getInstrumentation().uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
+        Thread.sleep(600)
         ui.onNodeWithTag("legal_accept").assertIsDisplayed()
         assertEquals(Phase.IDLE, Radio.state.value.phase)
         ui.onNodeWithTag("legal_accept").performClick()
