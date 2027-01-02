@@ -56,6 +56,13 @@
     <string name="call_f_alias">Alias</string>
     <string name="call_f_encryption">Encryption</string>
     <string name="call_f_key">key %1$s</string>
+    <string name="call_f_algorithm">Algorithm</string>
+    <string name="call_security_class">class %1$s</string>
+    <string name="call_algorithm_own">proprietary (KSG %1$d)</string>
+    <string name="call_algorithm_seen">seen %1$s</string>
+    <string name="call_algorithm_unknown">not seen yet</string>
+    <string name="call_h_security">Security class. 2: fixed keys, the same for everybody. 3: keys that change, and one for each radio. In direct mode, 2-A, 2-B or 2-C: each one hides more.</string>
+    <string name="call_h_algorithm">Encryption algorithm (KSG number): TEA1 to TEA7 or a proprietary one. In direct mode every transmission says it. A network only says it in some registration messages, so it can take hours to appear, or never do. Once seen it is remembered for this network.</string>
     <string name="call_f_late">Joined late</string>
     <string name="call_f_offset">Frequency offset</string>
     <string name="call_f_level">Level</string>

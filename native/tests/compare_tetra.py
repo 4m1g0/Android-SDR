@@ -104,6 +104,21 @@ def test_signals():
         same(f"DMO, -6 dB, {cfo:+d} Hz", pad_end(sy.make_dmo_sync(cfo_hz=cfo)))
 
 
+def test_algorithm():
+    """The encryption algorithm, in every message that says it: the same events, and the state says it too."""
+    for name, mm, want in (("reject", sy.location_reject(1), ("3", 1, "TEA2", None)), ("command", sy.location_command(0, 2, 9), ("2", 0, "TEA1", 9)),
+                           ("accept", sy.location_accept(4), ("3", 4, "TEA5", None)), ("OTAR CCKX", sy.otar_cckx(6), ("3", 6, "TEA7", None)),
+                           ("OTAR NEWCELL-X", sy.otar_cckx(9, True), ("3", 9, "proprietary (KSG 9)", None)), ("reject in clear", sy.location_reject(None), ("3", None, None, None))):
+        a, b = same(f"algorithm, {name}", pad_end(sy.make_downlink(seconds=3.0, snr_db=-3, enc=1, security=int(want[0]), mm=mm)))
+        s = b[2][-1]
+        check((s["security_class"], s["ksg"], s["algorithm"], s["key_number"]) == want and (a[2].security_class, a[2].ksg, a[2].key_number) == (want[0], want[1], want[3]),
+              f"  state {s['security_class']} {s['algorithm']} {s['key_number']}")
+    for enc, sc in ((2, "2-A"), (3, "2-B"), (1, "2-C"), (0, None)):
+        a, b = same(f"algorithm, DMO {sc}", pad_end(sy.make_dmo_sync(enc=enc, ksg=2, sckn=32)))
+        got = {(s["encryption"], s["security_class"], s["algorithm"], s["key_number"]) for s in b[2] if s["mode"] == "DMO"}
+        check(got == {(True, sc, "TEA3", 32) if enc else (False, None, None, None)}, f"  state {got}")
+
+
 def test_rates():
     iq = pad_end(sy.make_downlink(seconds=4.0, snr_db=-3))
     ref = plain(python(iq)[0])
@@ -275,8 +290,30 @@ def random_pdu(rng):
     return out
 
 
+def random_mm(rng):
+    """Registration and key messages with random contents."""
+    r = lambda n: rng.integers(0, 2, n).astype(np.uint8)  # noqa: E731
+    kind, ptype = rng.integers(0, 3), int(rng.choice([0, 5, 6, 7, rng.integers(0, 16)]))
+    body = r(rng.integers(0, 200))
+    if ptype == 0 and len(body) > 8:
+        body[:8] = sy.cat(sy.b(15, 4), sy.b(int(rng.choice([0, 4, 1])), 4))
+    if ptype == 5 and kind:
+        body = sy.cat(sy.location_accept(int(rng.integers(0, 16)))[11:], r(rng.integers(0, 40)))
+        body[rng.integers(0, len(body))] ^= 1
+    return cmce(int(rng.integers(1, 1 << 24)), sy.mm_pdu(ptype, body))
+
+
 def test_parser():
-    rng = np.random.default_rng(11)
+    parser("random PDUs", random_pdu, np.random.default_rng(11))
+
+
+def test_registration():
+    a = parser("random registration messages", random_mm, np.random.default_rng(12), dmo=False)
+    said = {e[2]["mm"] for e in a[0] if "ksg" in e[2]}
+    check(len(said) == 4, f"  algorithm said in {sorted(said)}")
+
+
+def parser(name, random_pdu, rng, dmo=True):
     scr = cd.scrambler_init_tmo(214, 9, 17)
     bits = []
     for s in range(72 * 25):
@@ -289,7 +326,9 @@ def test_parser():
             a = int(rng.integers(0, 2))
             bits.append(sy.build_burst("NDB2", scr, aach=sy.aach_bits(a, 9 * a, 0), bkn=random_pdu(rng)[:124], bkn2=random_pdu(rng)[:124]))
     iq = pad_end(modulate(symbols_of(bits), FS, OFF, 0, 0))
-    a, _ = same("random PDUs", iq, prog="tetra_cli_checked")
+    a, _ = same(name, iq, prog="tetra_cli_checked")
+    if not dmo:
+        return a
     pdus = [sy.cat(sy.b(0 if i % 8 else 1, 2), rng.integers(0, 2, 266)) for i in range(300)]
     same("random DMO PDUs", pad_end(modulate(dmo_call(pdus, True), FS, OFF, 500, 3)), prog="tetra_cli_checked")
     print("     ", {k: sum(e[0] == k for e in a[0]) for k in ("call", "sds", "mac", "sysinfo", "carrier")})

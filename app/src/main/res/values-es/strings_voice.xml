@@ -56,6 +56,13 @@
     <string name="call_f_alias">Alias</string>
     <string name="call_f_encryption">Cifrado</string>
     <string name="call_f_key">clave %1$s</string>
+    <string name="call_f_algorithm">Algoritmo</string>
+    <string name="call_security_class">clase %1$s</string>
+    <string name="call_algorithm_own">propietario (KSG %1$d)</string>
+    <string name="call_algorithm_seen">visto %1$s</string>
+    <string name="call_algorithm_unknown">aún no visto</string>
+    <string name="call_h_security">Clase de seguridad. 2: claves fijas, las mismas para todos. 3: claves que cambian, y una para cada radio. En modo directo, 2-A, 2-B o 2-C: cada una oculta más.</string>
+    <string name="call_h_algorithm">Algoritmo de cifrado (número KSG): de TEA1 a TEA7 o uno propietario. En modo directo lo dice cada transmisión. Una red solo lo dice en algunos mensajes de registro, así que puede tardar horas en aparecer, o no hacerlo nunca. Una vez visto se recuerda para esta red.</string>
     <string name="call_f_late">Captada ya empezada</string>
     <string name="call_f_offset">Desvío de frecuencia</string>
     <string name="call_f_level">Nivel</string>

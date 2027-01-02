@@ -67,6 +67,8 @@ private:
 int64_t bitsToInt(const Bits& b, size_t offset, size_t n);     // what is beyond the end is not there (shorter number)
 int64_t bandFrequency(int64_t band, int64_t carrier, int64_t offset);
 const char* communicationType(int64_t v, const char* missing);
+std::string ksgName(int64_t ksg);                  // encryption algorithm: "TEA1" ... (TS 100 392-7, table A.73)
+const char* dmoClass(int64_t state);               // security class of a direct mode transmission: "2-A" ...; null if it is clear
 std::string dmoMessage(int64_t type);              // "DM-SETUP" ...; empty if unknown
 
 struct Aach { int header = 0, field1 = 0, field2 = 0; const char* channel = "common"; };

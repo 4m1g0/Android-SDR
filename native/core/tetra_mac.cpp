@@ -242,6 +242,10 @@ Fields MacParser::syncPdu(const Bits& bits) {
         f.setText("mode", "DMO");
         f.set("sync_pdu_type", bitsToInt(bits, 4, 2));
         if (!f.get("sync_pdu_type")) parse(bits, 6, kDmacSyncSchS, f);
+        if (f.get("air_interface_encryption")) {   // the 39 reserved bits are then: time variant parameter (29), reserved (1), ...
+            f.set("ksg", bitsToInt(bits, 51, 4));
+            f.set("key_number", bitsToInt(bits, 55, 5) + 1);
+        }
     }
     return f;
 }
@@ -300,10 +304,58 @@ static void sds(const Bits& bits, Fields& f) {
     f.setText("sds_text", std::move(text));
 }
 
+std::string ksgName(int64_t ksg) {
+    return ksg < 7 ? "TEA" + std::to_string(ksg + 1) : ksg > 7 ? "proprietary (KSG " + std::to_string(ksg) + ")" : "reserved (KSG 7)";
+}
+
+const char* dmoClass(int64_t state) {              // EN 300 396-6, table 4.2
+    return state == 2 ? "2-A" : state == 3 ? "2-B" : state == 1 ? "2-C" : nullptr;
+}
+
+// Registration and key messages: only which encryption algorithm they name (EN 300 392-2 clause 16.9.2, TS 100 392-7 annex A).
+static void mm(const Bits& bits, size_t off, Fields& f) {
+    static const char* const kMm[16] = {"D-OTAR", "D-AUTHENTICATION", "D-CK-CHANGE-DEMAND", "D-DISABLE", "D-ENABLE", "D-LOCATION-UPDATE-ACCEPT",
+                                        "D-LOCATION-UPDATE-COMMAND", "D-LOCATION-UPDATE-REJECT", nullptr, "D-LOCATION-UPDATE-PROCEEDING",
+                                        "D-ATTACH-DETACH-GROUP-IDENTITY", "D-ATTACH-DETACH-GROUP-IDENTITY-ACK", "D-MM-STATUS", nullptr, nullptr,
+                                        "MM-NOT-SUPPORTED"};
+    auto u = [&](size_t at, size_t n) { return at + n <= bits.size() ? bitsToInt(bits, at, n) : 0; };                    // 0 if it is not there
+    const int64_t type = u(off, 4);
+    f.setText("mm", kMm[type & 15] ? kMm[type & 15] : "MM-" + std::to_string(type));
+    off += 4;
+    size_t at = 0;                                 // where the KSG number is
+    bool params = false;                           // the security class and the key follow it
+    if (type == 6 && u(off + 1, 1)) {              // group identity report (1), cipher control (1), ciphering parameters (10)
+        at = off + 2, params = true;
+    } else if (type == 7 && u(off + 8, 1)) {       // location update type (3), reject cause (5), cipher control (1), ciphering parameters (10)
+        at = off + 9, params = true;
+    } else if (type == 0 && u(off, 4) == 15) {     // keys for TEA5 to TEA7: CCKX provide, and NEWCELL-X with the DCK forwarding result first
+        const int64_t ext = u(off + 4, 4);
+        if (ext == 0 && u(off + 8, 1)) at = off + 9;
+        else if (ext == 4 && u(off + 9, 1)) at = off + 10;
+    } else if (type == 5 && u(off + 3, 1)) {       // accept type (3), O-bit, optional elements of fixed length, and then those with an identifier
+        off += 4;
+        for (size_t n : {24, 24, 16, 14, 6}) off += 1 + (u(off, 1) ? n : 0);
+        while (u(off, 1)) {
+            const size_t size = static_cast<size_t>(u(off + 5, 11)), body = off + 16;
+            if (u(off + 1, 4) == 3) {              // security downlink: 5 flags, additional security (1), CK provision (1), KSG number
+                if (size >= 11 && u(body + 5, 2) == 3) at = body + 7;
+                break;
+            }
+            off = body + size;
+        }
+    }
+    if (!at || at + (params ? 10 : 4) > bits.size()) return;
+    f.set("ksg", bitsToInt(bits, at, 4));
+    if (!params) return;
+    f.set("security_class", bits[at + 4] ? 3 : 2);
+    if (!bits[at + 4]) f.set("key_number", bitsToInt(bits, at + 5, 5) + 1);
+}
+
 static void mle(const Bits& bits, size_t off, Fields& f) {
     const int64_t proto = bitsToInt(bits, off, 3);
     off += 3;
     f.setText("mle_protocol", kMle[proto & 7]);
+    if (proto == 1) mm(bits, off, f);
     if (proto != 2) return;
     const int64_t type = bitsToInt(bits, off, 5);
     off += 5;

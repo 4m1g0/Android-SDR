@@ -291,7 +291,11 @@ object Feeds {
         AppId.APRS -> if (m.getString("type") == "packet") aprsMessage(m) else mapMessage(app, m)
         AppId.ISM -> ismMessage(m)
         AppId.SAT -> Satellites.message(m)
-        AppId.TETRA, AppId.DMR -> VoiceText.update(app, m, voices.getValue(app))
+        AppId.TETRA -> {
+            if (m.getString("type") == "state") TetraNetworks.recall(m, prefs)
+            VoiceText.update(app, m, voices.getValue(app))
+        }
+        AppId.DMR -> VoiceText.update(app, m, voices.getValue(app))
         AppId.LORA -> Lora.message(m)
         AppId.ANTENNA -> Antennas.message(m)
         AppId.FM -> _rds.value = m

@@ -185,9 +185,17 @@ private fun Status(app: AppId, s: VoiceState) = Row(Modifier.fillMaxWidth().back
         R.string.call_h_errors, R.string.call_h_late).map { stringResource(it) }).joinToString("\n\n")) { help = false }
 }
 
+/** The encryption algorithm, null if nobody has said it yet. */
+@Composable
+private fun algorithm(m: JSONObject) = if (m.isNull("ksg")) null else m.getInt("ksg").let { if (it < 7) "TEA${it + 1}" else if (it > 7) stringResource(R.string.call_algorithm_own, it) else "KSG $it" }
+
+/** When it was seen, if it was not now. */
+private fun seen(m: JSONObject) = m.double("ksg_time")?.let { (it * 1000).toLong() }?.takeIf { System.currentTimeMillis() - it > 600_000 }
+    ?.let { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(it) }
+
 @Composable
 private fun Notes(dmr: Boolean, locked: Boolean, m: JSONObject?) {
-    if (locked && !dmr && m!!.optBoolean("encryption")) Text(stringResource(R.string.network_encrypted), fontSize = 12.sp, color = Amber)
+    if (locked && !dmr && m!!.optBoolean("encryption")) Text(stringResource(R.string.network_encrypted) + (algorithm(m)?.let { " · $it" } ?: ""), fontSize = 12.sp, color = Amber)
     if (dmr) return
     val codec by TetraCodec.state.collectAsStateWithLifecycle()
     when (codec) {
@@ -465,7 +473,11 @@ private fun Network(app: AppId, s: VoiceState) = Column(Modifier.padding(vertica
             listOf(
                 v(R.string.call_f_mode, m.text("mode")), v(R.string.call_f_mcc, m.text("mcc"), network), v(R.string.call_f_mnc, m.text("mnc"), network),
                 v(R.string.call_f_colour, m.text("cc"), colour), v(R.string.call_f_area, m.text("la"), area), v(R.string.call_f_downlink, m.double("dl_freq_hz")?.let { mhz(it, 4) + " MHz" }),
-                v(R.string.call_f_encryption, flag(m, "encryption")), v(R.string.call_f_voice_service, flag(m, "voice_service")), v(R.string.call_f_level, db(m, "level_db")),
+                v(R.string.call_f_encryption, flag(m, "encryption")?.let { e -> e + (m.text("security_class")?.let { " · " + stringResource(R.string.call_security_class, it) } ?: "") }, stringResource(R.string.call_h_security)),
+                v(R.string.call_f_algorithm, if (!m.optBoolean("encryption")) null else algorithm(m)?.let { a ->
+                    a + (m.text("key_number")?.takeIf { m.text("mode") == "DMO" }?.let { ", " + stringResource(R.string.call_f_key, it) } ?: "") + (seen(m)?.let { " (" + stringResource(R.string.call_algorithm_seen, it) + ")" } ?: "")
+                } ?: stringResource(R.string.call_algorithm_unknown), stringResource(R.string.call_h_algorithm)),
+                v(R.string.call_f_voice_service, flag(m, "voice_service")), v(R.string.call_f_level, db(m, "level_db")),
                 v(R.string.call_f_quality, String.format(Locale.US, "%.0f %%", m.optDouble("quality", 0.0) * 100)), v(R.string.call_f_offset, hz(m, "freq_error_hz")),
                 v(R.string.call_f_bursts, "${m.optLong("bursts_ok")} / ${m.optLong("bursts_bad")}"), v(R.string.call_f_voice_slots, m.text("traffic_slots")),
             )

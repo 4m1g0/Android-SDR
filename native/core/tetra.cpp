@@ -99,6 +99,9 @@ struct Slot {
 struct Network {
     std::optional<int64_t> mcc, mnc, cc, la, dlFreq, band, offset;
     std::optional<bool> encryption, voiceService;
+    std::string securityClass;                     // "2" / "3"; empty: not known
+    std::optional<int64_t> ksg, keyNumber;         // encryption algorithm: a network only says it in some messages
+    double ksgTime = 0;                            // Unix time: when it was last said
 };
 
 std::string mhz(int64_t hz) { return Json::number(static_cast<double>(hz) / 1e6, 4); }
@@ -316,6 +319,7 @@ private:
                 forgetNetwork();
                 okBlocks_ = ok;
             }
+            if (dmo_) net_ = Network();            // what was said in direct mode is of others
             dmo_ = false;
             synced_ = true;
             mode_ = "TMO";
@@ -338,8 +342,13 @@ private:
             mode_ = "DMO";
             syncStart_ = t_;
             dmoEncrypted_ = f.get("air_interface_encryption") != 0;
+            const char* sc = dmoClass(f.get("air_interface_encryption"));
+            net_.securityClass = sc ? sc : "";
+            net_.ksg = f.opt("ksg");
+            net_.keyNumber = f.opt("key_number");
+            net_.ksgTime = timeOf(t_);
             const std::string who = std::string("DMO sync  ") + communicationType(f.has("communication_type") ? f.get("communication_type") : -1, "?") + "  " +
-                                    (f.get("master_slave_link") ? "master" : "slave"), enc = std::string("  encryption=") + (dmoEncrypted_ ? "ON" : "off");
+                                    (f.get("master_slave_link") ? "master" : "slave"), enc = std::string("  encryption=") + (dmoEncrypted_ ? "ON (" + ksgName(f.get("ksg")) + ")" : "off");
             if (fresh(who + enc, 10))
                 emit("sync", who + "  TN=" + std::to_string(f.get("timeslot") + 1) + " FN=" + std::to_string(f.get("frame")) + enc + err, &f);
             const Block h = decodeBlock(bkn2Dmo(b.bits), kDefaultScrambler, kSchH);
@@ -660,11 +669,24 @@ private:
                 if (fresh(text, 10)) emit("mac", text, &f);
             } else if (f.has("cmce")) {
                 cmce(f, ssi, s);
+            } else if (f.has("ksg")) {
+                algorithm(f, ssi);
             } else if (kind == "DMAC-DATA") {
                 const std::string text = "DMO " + f.text("message") + "  " + f.show("src_address", "") + " -> " + f.show("dst_address", "");
                 if (fresh(text, 5)) emit("mac", text, &f);
             }
         }
+    }
+
+    void algorithm(const Fields& f, std::optional<int64_t> ssi) {
+        net_.ksg = f.opt("ksg");
+        net_.keyNumber = f.opt("key_number");
+        net_.ksgTime = timeOf(t_);
+        const bool params = f.has("security_class");
+        if (params) net_.securityClass = f.show("security_class");
+        const std::string text = f.text("mm") + " to " + (ssi ? std::to_string(*ssi) : "None") + "  encryption " + ksgName(*net_.ksg) +
+                                 (params ? "  security class " + net_.securityClass : "");
+        if (fresh(text, 10)) emit("mac", text, &f);
     }
 
     void sysinfo(const Fields& f) {
@@ -673,6 +695,8 @@ private:
         net_.band = f.opt("frequency_band");
         net_.offset = f.opt("offset");
         net_.encryption = f.get("air_interface_encryption") != 0;
+        if (!*net_.encryption) net_.securityClass.clear();
+        else if (f.has("sec_class3")) net_.securityClass = f.get("sec_class3") ? "3" : "2";                                // only in some of the SYSINFO
         net_.voiceService = f.get("voice_service") != 0;
         noteCarrier(*net_.dlFreq, true);
         const std::string text = "SYSINFO  DL " + mhz(*net_.dlFreq) + " MHz  LA=" + f.show("location_area") + "  encryption=" +
@@ -764,6 +788,12 @@ private:
         number(j, "la", net_.la);
         number(j, "dl_freq_hz", net_.dlFreq);
         flag(j, "encryption", mode_[0] == 'D' ? std::optional<bool>(dmoEncrypted_) : net_.encryption);
+        if (net_.securityClass.empty()) j.null("security_class");
+        else j.add("security_class", net_.securityClass);
+        number(j, "ksg", net_.ksg);
+        number(j, "key_number", net_.keyNumber);
+        if (net_.ksg) j.add("algorithm", ksgName(*net_.ksg)).add("ksg_time", net_.ksgTime, 3);
+        else j.null("algorithm"), j.null("ksg_time");
         flag(j, "voice_service", net_.voiceService);
         j.add("level_db", 10 * std::log10(static_cast<double>(power_) + 1e-13), 1);
         if (lock && freqError_) j.add("freq_error_hz", *freqError_, 0);

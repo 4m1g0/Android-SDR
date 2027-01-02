@@ -56,6 +56,13 @@
     <string name="call_f_alias">エイリアス</string>
     <string name="call_f_encryption">暗号化</string>
     <string name="call_f_key">鍵 %1$s</string>
+    <string name="call_f_algorithm">アルゴリズム</string>
+    <string name="call_security_class">クラス %1$s</string>
+    <string name="call_algorithm_own">独自方式 (KSG %1$d)</string>
+    <string name="call_algorithm_seen">%1$s に確認</string>
+    <string name="call_algorithm_unknown">未確認</string>
+    <string name="call_h_security">セキュリティクラス。2: 全員共通の固定鍵。3: 変化する鍵と端末ごとの鍵。ダイレクトモードでは 2-A、2-B、2-C の順に隠される情報が増えます。</string>
+    <string name="call_h_algorithm">暗号化アルゴリズム (KSG 番号): TEA1 から TEA7、または独自方式。ダイレクトモードでは送信ごとに示されます。ネットワークは一部の登録メッセージでしか示さないため、現れるまで数時間かかることも、現れないこともあります。一度確認するとこのネットワークについて記憶します。</string>
     <string name="call_f_late">途中から受信</string>
     <string name="call_f_offset">周波数ずれ</string>
     <string name="call_f_level">レベル</string>
